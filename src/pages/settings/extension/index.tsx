@@ -3,13 +3,12 @@ import {
   AlertIcon,
   Avatar,
   AvatarBadge,
-  Badge,
   HStack,
   Text,
 } from "@chakra-ui/react";
 import { appDataDir, join } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
-import { openPath, openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
+import { openPath, revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
 import { Trans, useTranslation } from "react-i18next";
 import { LuCircleCheck, LuCircleMinus } from "react-icons/lu";
@@ -247,58 +246,8 @@ const ExtensionSettingsPage = () => {
     )
   );
 
-  const extensionDocItems: OptionItemGroupProps["items"] = [
-    {
-      title: t("ExtensionSettingsPage.top.settings.extensionDocs.title"),
-      description: t(
-        "ExtensionSettingsPage.top.settings.extensionDocs.description"
-      ),
-      children: (
-        <CommonIconButton
-          label={t("ExtensionSettingsPage.top.settings.extensionDocs.url")}
-          icon="external"
-          withTooltip
-          tooltipPlacement="bottom-end"
-          size="xs"
-          h={18}
-          onClick={() =>
-            openUrl(t("ExtensionSettingsPage.top.settings.extensionDocs.url"))
-          }
-        />
-      ),
-    },
-    {
-      title: t("ExtensionSettingsPage.top.settings.awesomeExtensions.title"),
-      description: t(
-        "ExtensionSettingsPage.top.settings.awesomeExtensions.description"
-      ),
-      children: (
-        <CommonIconButton
-          label={t("ExtensionSettingsPage.top.settings.awesomeExtensions.url")}
-          icon="external"
-          withTooltip
-          tooltipPlacement="bottom-end"
-          size="xs"
-          h={18}
-          onClick={() =>
-            openUrl(
-              t("ExtensionSettingsPage.top.settings.awesomeExtensions.url")
-            )
-          }
-        />
-      ),
-    },
-  ];
-
   return (
     <>
-      <Section
-        title={t("SettingsLayout.settingsDomainList.extension")}
-        titleExtra={<Badge colorScheme="purple">Beta</Badge>}
-        isAccordion
-      >
-        <OptionItemGroup items={extensionDocItems} />
-      </Section>
       <Section
         title={t("ExtensionSettingsPage.installed")}
         titleExtra={<CountTag count={extensions.length} />}

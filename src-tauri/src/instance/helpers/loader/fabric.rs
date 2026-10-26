@@ -1,5 +1,5 @@
 use regex::Regex;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs;
 use std::path::Path;
 use std::path::PathBuf;

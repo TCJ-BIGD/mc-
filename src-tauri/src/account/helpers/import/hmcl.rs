@@ -12,7 +12,7 @@ use tauri::{AppHandle, Manager};
 use url::Url;
 use uuid::Uuid;
 
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 
 use crate::account::helpers::authlib_injector::common::parse_profile;
 use crate::account::helpers::authlib_injector::models::{

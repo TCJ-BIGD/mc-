@@ -1,7 +1,7 @@
+use sdcl_macros::Partial;
+use sdcl_types::partial::PartialUpdate;
+use sdcl_types::storage::Storage;
 use serde::{Deserialize, Serialize};
-use sjmcl_macros::Partial;
-use sjmcl_types::partial::PartialUpdate;
-use sjmcl_types::storage::Storage;
 use smart_default::SmartDefault;
 use std::path::PathBuf;
 use strum_macros::{Display, EnumString};
@@ -294,7 +294,7 @@ structstruck::strike! {
         deserialize_with = "deserialize_background"
       )]
       pub background: struct AppearanceBackgroundConfig {
-        #[default = "%built-in:Florwyn"]
+        #[default = "%built-in:SDCL"]
         pub choice: String,
         pub random_custom: bool,
         pub auto_darken: bool,
@@ -357,6 +357,9 @@ structstruck::strike! {
           pub enabled: bool,
           #[default = 18970]
           pub port: u16,
+          // Bearer token required to access the MCP server. Empty means one will be
+          // auto-generated and persisted on first run (see mcp_server/launcher/mod.rs).
+          pub token: String,
         },
       }
     },
@@ -371,9 +374,7 @@ structstruck::strike! {
       default,
       deserialize_with = "deserialize_discover_sources"
     )]
-    #[default(_code="vec![(\"https://mc.sjtu.cn/api-sjmcl/article\".to_string(), true),
-    (\"https://mc.sjtu.cn/api-sjmcl/article/mua\".to_string(), true),
-    (\"https://api.jsumc.fun/sjmcl?type=tribee&src=535\".to_string(), true)]")]
+    #[default(_code="vec![]")]
     pub discover_source_endpoints: Vec<(String, bool)>,
     pub extra_java_paths: Vec<String>,
     pub suppressed_dialogs: Vec<String>,

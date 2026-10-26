@@ -9,7 +9,7 @@ use crate::resource::models::{ResourceType, SourceType};
 use crate::tasks::PTaskParam;
 use crate::tasks::commands::schedule_progressive_task_group;
 use crate::tasks::download::DownloadParam;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::collections::HashMap;
 use std::fs;
 use std::fs::File;

@@ -1,0 +1,96 @@
+/* frog mascot — sits on top of the grass block.
+   Voxel faces are shared with the block's "light from upper-left" look. */
+
+.blockSlot {
+  position: absolute;
+  left: 23px;
+  bottom: 18px;
+}
+
+/* one voxel = 3 visible faces (top / front / right) */
+.voxel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+.vFace {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    inset 2px 0 0 rgba(255, 255, 255, 0.08),
+    inset -2px 0 0 rgba(0, 0, 0, 0.12);
+  backface-visibility: hidden;
+}
+
+/* physics-driven wrapper (the point the frog hinges on) */
+.frogWrap {
+  position: absolute;
+  left: 50%;
+  bottom: 131px;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  z-index: 2;
+  will-change: transform;
+}
+.frogWrap:active {
+  cursor: grabbing;
+}
+
+/* 3/4 view orientation, shared 3D context with the block */
+.frog3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  /* scale 1.18: slightly larger frog, per user request */
+  transform: translate(-50%, -50%) scale3d(1.18, 1.18, 1.18) rotateX(-14deg)
+    rotateY(-30deg);
+}
+.frogBreath {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  animation: frogBreath 3.2s ease-in-out infinite;
+}
+@keyframes frogBreath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* cast shadow on the block top — shrinks/fades as the frog is lifted */
+.shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 123px;
+  width: 66px;
+  height: 21px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 28, 14, 0.55),
+    rgba(18, 28, 14, 0) 70%
+  );
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frogBreath {
+    animation: none;
+  }
+}

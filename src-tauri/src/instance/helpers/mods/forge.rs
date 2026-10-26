@@ -3,9 +3,9 @@
 // https://docs.neoforged.net/docs/gettingstarted/modfiles/#neoforgemodstoml
 
 use async_trait::async_trait;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 use zip::ZipArchive;

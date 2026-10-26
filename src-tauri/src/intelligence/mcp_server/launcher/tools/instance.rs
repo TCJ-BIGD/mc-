@@ -15,7 +15,7 @@ use crate::resource::models::{ModLoaderResourceInfo, OptiFineResourceInfo, Resou
 
 fn parse_mod_loader_type(
   loader_type: Option<String>,
-) -> Result<ModLoaderType, sjmcl_types::error::SJMCLError> {
+) -> Result<ModLoaderType, sdcl_types::error::SJMCLError> {
   match loader_type {
     Some(loader_type) if !loader_type.trim().is_empty() => {
       ModLoaderType::from_str(&loader_type).map_err(|_| ResourceError::NoDownloadApi.into())
@@ -29,7 +29,7 @@ async fn resolve_mod_loader(
   game_version: String,
   loader_type: ModLoaderType,
   loader_version: Option<String>,
-) -> Result<ModLoaderResourceInfo, sjmcl_types::error::SJMCLError> {
+) -> Result<ModLoaderResourceInfo, sdcl_types::error::SJMCLError> {
   if loader_type == ModLoaderType::Unknown {
     return Ok(ModLoaderResourceInfo {
       loader_type: ModLoaderType::Unknown,
@@ -60,7 +60,7 @@ async fn resolve_optifine(
   app: tauri::AppHandle,
   game_version: String,
   optifine_version: Option<String>,
-) -> Result<Option<OptiFineResourceInfo>, sjmcl_types::error::SJMCLError> {
+) -> Result<Option<OptiFineResourceInfo>, sdcl_types::error::SJMCLError> {
   let Some(optifine_version) = optifine_version.filter(|version| !version.trim().is_empty()) else {
     return Ok(None);
   };

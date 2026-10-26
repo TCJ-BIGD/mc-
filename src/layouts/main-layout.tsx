@@ -4,18 +4,16 @@ import {
   Center,
   Flex,
   HStack,
-  Link,
   Text,
   useColorModeValue,
   useDisclosure,
 } from "@chakra-ui/react";
 import { exit } from "@tauri-apps/api/app";
 import { appLogDir, join } from "@tauri-apps/api/path";
-import { openPath, openUrl } from "@tauri-apps/plugin-opener";
+import { openPath } from "@tauri-apps/plugin-opener";
 import { t } from "i18next";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef } from "react";
-import { Trans } from "react-i18next";
 import {
   LuGrid2X2Plus,
   LuLanguages,
@@ -25,10 +23,10 @@ import {
 import { BeatLoader } from "react-spinners";
 import AdvancedCard from "@/components/common/advanced-card";
 import DevToolbar from "@/components/dev/dev-toolbar";
-import HeadNavBar from "@/components/head-navbar-v2";
+import SideNav from "@/components/side-nav";
 import LanguageMenu from "@/components/language-menu";
-import StarUsModal from "@/components/modals/star-us-modal";
 import WelcomeAndTermsModal from "@/components/modals/welcome-and-terms-modal";
+import cardStyles from "@/styles/card.module.css";
 import {
   FileDnDProvider,
   useFileDnD,
@@ -37,7 +35,7 @@ import WindowTitlebar from "@/components/window-titlebar";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
 import { useSharedModals } from "@/contexts/shared-modal";
-import { isDev } from "@/utils/env";
+import { isDev, isTauri } from "@/utils/env";
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -56,12 +54,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     isOpen: isWelcomeAndTermsModalOpen,
     onOpen: onWelcomeAndTermsModalOpen,
     onClose: onWelcomeAndTermsModalClose,
-  } = useDisclosure();
-
-  const {
-    isOpen: isStarUsModalOpen,
-    onOpen: onStarUsModalOpen,
-    onClose: onStarUsModalClose,
   } = useDisclosure();
 
   const openUnavailableExePathDialog = useCallback(
@@ -99,27 +91,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         onCancelCallback: onContinue,
         body: (
           <Text color="gray.500">
-            <Trans
-              i18nKey="LastExitedAbnormallyDialog.dialog.content"
-              components={{
-                community: (
-                  <Link
-                    color={`${primaryColor}.500`}
-                    onClick={() =>
-                      openUrl(t("HelpSettingsPage.top.settings.UserGroup.url"))
-                    }
-                  />
-                ),
-                github: (
-                  <Link
-                    color={`${primaryColor}.500`}
-                    onClick={() =>
-                      openUrl("https://github.com/UNIkeEN/SJMCL/issues")
-                    }
-                  />
-                ),
-              }}
-            />
+            {t("LastExitedAbnormallyDialog.dialog.content")}
           </Text>
         ),
         footerLeft: (
@@ -170,11 +142,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         }, 300); // some delay to avoid sudden popup
       } else {
         let newCount = config.runCount + 1;
-        if (newCount === 10) {
-          setTimeout(() => {
-            onStarUsModalOpen();
-          }, 300);
-        }
         update("runCount", newCount);
       }
     };
@@ -189,9 +156,17 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     openLastExitedAbnormallyDialog,
     openUnavailableExePathDialog,
     onWelcomeAndTermsModalOpen,
-    onStarUsModalOpen,
     update,
   ]);
+
+  // toggle the "glass panels" mode: translucent panels that reveal the
+  // background board through a blur, styled in card.module.css.
+  useEffect(() => {
+    document.body.classList.toggle(
+      "glass-panels",
+      config.appearance.theme.glassPanels
+    );
+  }, [config.appearance.theme.glassPanels]);
 
   // update font family to body CSS by config.
   useEffect(() => {
@@ -276,7 +251,11 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     );
   }
 
-  if (config.mocked)
+  // In the real Tauri shell, `config.mocked` stays true only until the backend
+  // config arrives; show a spinner meanwhile. In a plain-browser preview there
+  // is no backend to load config from, so we render the full UI with the
+  // built-in `defaultConfig` instead of spinning forever.
+  if (config.mocked && isTauri())
     return (
       <Center h="100vh" style={getGlobalExtraStyle(config)}>
         <BeatLoader size={16} color="gray" />
@@ -291,49 +270,67 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       bgSize="cover"
       bgPosition="center"
       bgRepeat="no-repeat"
-      bgColor={isBgDarken ? "rgba(0,0,0,0.45)" : "transparent"}
+      bgColor={isBgDarken ? "rgba(11, 18, 32, 0.55)" : "transparent"}
       bgBlendMode={isBgDarken ? "darken" : "normal"}
       {...(config.basicInfo.osType === "linux" && linuxBorderStyle)}
       overflow="hidden"
       style={getGlobalExtraStyle(config)}
     >
       <WindowTitlebar />
-      <Box
-        position="relative"
-        display="flex"
-        flex="1"
-        flexDir="column"
-        minH={0}
-      >
-        <FileDnDProvider>
-          <MainLayoutFileDnD />
-          <HeadNavBar />
-          {router.pathname === "/launch" ? (
-            <>{children}</>
-          ) : (
-            <AdvancedCard
-              level="back"
-              flex="1"
-              overflow="auto"
-              mt={1}
-              mb={4}
-              mx={4}
-            >
-              {children}
-            </AdvancedCard>
-          )}
+      <Box position="relative" display="flex" flex="1" minH={0}>
+        <Box
+          className="sdcl-ambient"
+          position="absolute"
+          inset={0}
+          zIndex={0}
+          pointerEvents="none"
+        />
+        <Flex
+          position="relative"
+          zIndex={1}
+          flex="1"
+          minH={0}
+          align="stretch"
+          gap={0}
+        >
+          <SideNav />
+          <Box
+            display="flex"
+            flexDir="column"
+            flex="1"
+            minW={0}
+            minH={0}
+            // The launch page is a full-bleed hero: no padding so it touches
+            // the side nav and window edges; other pages keep the framed look.
+            p={router.pathname === "/launch" ? 0 : 3}
+            pt={router.pathname === "/launch" ? 0 : 2}
+          >
+            <FileDnDProvider>
+              <MainLayoutFileDnD />
+              {router.pathname === "/launch" ? (
+                <>{children}</>
+              ) : (
+                <AdvancedCard
+                  level="back"
+                  flex="1"
+                  overflow="auto"
+                  className={cardStyles.pageBoard}
+                >
+                  {children}
+                </AdvancedCard>
+              )}
 
-          <WelcomeAndTermsModal
-            isOpen={isWelcomeAndTermsModalOpen}
-            onClose={onWelcomeAndTermsModalClose}
-          />
-          <StarUsModal
-            isOpen={isStarUsModalOpen}
-            onClose={onStarUsModalClose}
-          />
+              <WelcomeAndTermsModal
+                isOpen={isWelcomeAndTermsModalOpen}
+                onClose={onWelcomeAndTermsModalClose}
+              />
 
-          {isDev && <DevToolbar />}
-        </FileDnDProvider>
+              {isDev && router.pathname.startsWith("/settings") && (
+                <DevToolbar />
+              )}
+            </FileDnDProvider>
+          </Box>
+        </Flex>
       </Box>
     </Flex>
   );

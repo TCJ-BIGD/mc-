@@ -1,5 +1,5 @@
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::storage::Storage;
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::storage::Storage;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_http::reqwest::{self, RequestBuilder};

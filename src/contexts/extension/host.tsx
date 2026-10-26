@@ -441,18 +441,51 @@ const ActiveExtensionHostContextProvider: React.FC<{
 
   const invoke = useCallback<ExtensionAbilityActions["invoke"]>(
     async <T,>(command: string, payload?: Record<string, unknown>) => {
-      if (
-        [
-          "delete_file",
-          "delete_directory",
-          "read_file",
-          "write_file",
-          "schedule_progressive_task_group",
-          "add_extension",
-          "delete_extension",
-        ].includes(command)
-      ) {
-        throw new Error(`Direct invoke is not allowed for ${command}`);
+      // Deny-list of sensitive/destructive backend commands an extension must never
+      // invoke directly. The extension sandbox is page-injected and theoretically
+      // bypassable, so this is defense-in-depth; the real boundary is the Tauri
+      // capability model (see capabilities/extension.json).
+      const blockedCommands = [
+        // account / auth server
+        "add_player_offline", "fetch_oauth_code", "add_player_oauth",
+        "relogin_player_oauth", "cancel_oauth", "add_player_3rdparty_password",
+        "relogin_player_3rdparty_password", "add_player_from_selection",
+        "update_player_skin_offline_preset", "update_player_skin_offline_local",
+        "delete_player", "refresh_player", "update_microsoft_friend",
+        "retrieve_other_launcher_account_info", "import_external_account_info",
+        "add_auth_server", "delete_auth_server", "fetch_auth_server",
+        // instance / game
+        "create_instance", "update_instance_config", "reset_instance_game_config",
+        "read_instance_file", "delete_instance", "rename_instance",
+        "copy_resources_to_instances", "move_resource_to_instance",
+        "delete_game_server", "add_game_server", "toggle_mod_by_extension",
+        "create_launch_desktop_shortcut", "finish_mod_loader_install",
+        "finish_optifine_loader_install", "change_mod_loader", "change_optifine",
+        "remove_mod_loader", "remove_optifine", "export_modpack",
+        "add_custom_instance_icon",
+        // launcher config
+        "update_launcher_config", "reset_launcher_config", "export_launcher_config",
+        "import_launcher_config", "reveal_launcher_config",
+        "add_custom_background", "delete_custom_background",
+        // launch
+        "launch_game", "cancel_launch_process", "open_game_log_window",
+        "export_game_crash_info",
+        // resource downloads
+        "download_game_server", "update_mods",
+        // extension management
+        "add_extension", "delete_extension",
+        // task control
+        "schedule_progressive_task_group", "cancel_progressive_task",
+        "resume_progressive_task", "stop_progressive_task",
+        "create_transient_task", "set_transient_task_state",
+        "cancel_transient_task", "cancel_progressive_task_group",
+        "stop_progressive_task_group", "resume_progressive_task_group",
+        "delete_progressive_task_group",
+        // raw fs / window creation
+        "delete_file", "delete_directory", "read_file", "write_file", "create_window",
+      ];
+      if (blockedCommands.includes(command)) {
+        throw new Error(`Extension is not allowed to invoke command: ${command}`);
       }
 
       return await tauriInvoke<T>(command, payload);
@@ -1052,8 +1085,29 @@ const ActiveExtensionHostContextProvider: React.FC<{
     (extension: ExtensionInfo): ExtensionAbilityActions => ({
       getPlayerList: (sync) => hostActionRefs.current.getPlayerList(sync),
       getInstanceList: (sync) => hostActionRefs.current.getInstanceList(sync),
-      updateConfig: (path, value) =>
-        hostActionRefs.current.updateConfig(path, value),
+      updateConfig: (path, value) => {
+        // Prevent extensions from writing sensitive launcher config subtrees
+        // (credentials, game directories, active selections, intelligence/MCP).
+        const deniedPrefixes = [
+          "basic_info",
+          "account",
+          "local_game_directories",
+          "intelligence",
+          "global_game_config",
+        ];
+        const deniedExact = [
+          "extension.enabled",
+          "states.shared.selectedPlayerId",
+          "states.shared.selectedInstanceId",
+        ];
+        if (
+          deniedPrefixes.some((p) => path === p || path.startsWith(`${p}.`)) ||
+          deniedExact.includes(path)
+        ) {
+          throw new Error(`Extension is not allowed to update config path: ${path}`);
+        }
+        return hostActionRefs.current.updateConfig(path, value);
+      },
       navigate: async (route: string) => await navigate(extension, route),
       navBack: () => router.back(),
       openWindow: (route: string, title: string) =>

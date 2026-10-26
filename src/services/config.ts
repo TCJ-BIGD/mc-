@@ -4,6 +4,7 @@ import { LauncherConfig, VersionMetaInfo } from "@/models/config";
 import { JavaInfo } from "@/models/misc";
 import { InvokeResponse } from "@/models/response";
 import { responseHandler } from "@/utils/response";
+import { isTauri } from "@/utils/env";
 
 export const CONFIG_PARTIAL_UPDATE_EVENT = "config:partial-update";
 
@@ -222,6 +223,8 @@ export class ConfigService {
   static async onConfigPartialUpdate(
     callback: (payload: { path: string; value: any }) => void
   ) {
+    if (!isTauri()) return () => {};
+
     const unlisten = await getCurrentWebview().listen<{
       path: string;
       value: any;

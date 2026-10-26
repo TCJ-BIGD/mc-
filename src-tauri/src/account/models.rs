@@ -1,6 +1,6 @@
+use sdcl_types::storage::Storage;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sjmcl_types::storage::Storage;
 use std::path::PathBuf;
 use strum_macros::{Display, EnumIter, EnumString};
 use uuid::Uuid;

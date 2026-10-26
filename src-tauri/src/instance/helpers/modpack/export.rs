@@ -1,6 +1,6 @@
 use regex::{Regex, RegexSet};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::collections::HashSet;
 use std::io::{self, Write};
 use std::path::PathBuf;

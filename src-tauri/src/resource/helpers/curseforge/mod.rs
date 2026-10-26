@@ -8,9 +8,9 @@ use misc::{
   map_curseforge_file_to_version_pack,
 };
 use murmur2::murmur2;
+use sdcl_types::error::SJMCLResult;
 use serde_json::json;
 use sha1::{Digest, Sha1};
-use sjmcl_types::error::SJMCLResult;
 use std::collections::HashMap;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_http::reqwest;

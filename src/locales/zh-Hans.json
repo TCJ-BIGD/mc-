@@ -73,6 +73,17 @@
           "description": "本项目遵循 GNU General Public License v3.0 协议（包含附加条款）"
         }
       }
+    },
+    "workDeclaration": {
+      "changelog": {
+        "description": "记录 SDCL 自身的修改内容，独立于 SJMCL 的原始变更历史。",
+        "title": "SDCL 更新日志"
+      },
+      "modifiedCopyright": {
+        "description": "本软件在 SJMCL 基础上所做的修改部分，版权归 SDCL 贡献者所有。",
+        "title": "修改部分版权归属"
+      },
+      "title": "SDCL 作品声明"
     }
   },
   "AccountsPage": {
@@ -89,6 +100,14 @@
     "viewTypeList": {
       "grid": "网格视图",
       "list": "列表视图"
+    },
+    "title": "账户",
+    "view": {
+      "players": "角色",
+      "worlds": "世界"
+    },
+    "worlds": {
+      "instanceAll": "全部实例"
     }
   },
   "AddAndImportInstancePage": {
@@ -290,6 +309,10 @@
             "simplified": "简约",
             "adaptive": "自适应"
           }
+        },
+        "glassPanels": {
+          "description": "开启后，各页面的板块将变为半透明玻璃质感，可以透视下方背景",
+          "title": "板块玻璃化"
         }
       }
     },
@@ -333,6 +356,12 @@
         },
         "SJTU-eastgate": {
           "name": "SJTU 紫气东来门"
+        },
+        "HeroBlue": {
+          "name": "首页蓝"
+        },
+        "SDCL": {
+          "name": "SDCL 深青"
         }
       }
     },
@@ -1401,7 +1430,11 @@
       "accounts": "账户",
       "discover": "发现",
       "search": "搜索",
-      "settings": "设置"
+      "settings": "设置",
+      "assets": "财产",
+      "downloads": "下载",
+      "home": "主页",
+      "mods": "模组"
     }
   },
   "HelpSettingsPage": {
@@ -1741,7 +1774,8 @@
   "LaunchPage": {
     "button": {
       "launch": "启动游戏",
-      "instanceSettings": "实例设置"
+      "instanceSettings": "实例设置",
+      "addInstance": "添加游戏实例"
     },
     "SwitchButton": {
       "tooltip": {
@@ -1753,7 +1787,8 @@
     },
     "Text": {
       "noSelectedPlayer": "尚未选择角色",
-      "noSelectedGame": "尚未选择游戏实例"
+      "noSelectedGame": "尚未选择游戏实例",
+      "noSelectedGameHint": "新建或导入一个游戏实例，然后点击右下角按钮即可启动游玩。"
     }
   },
   "LaunchProcessModal": {
@@ -1769,6 +1804,11 @@
     "toast": {
       "noSelectedPlayer": "请先添加并选择游戏角色",
       "noSelectedInstance": "请先添加并选择游戏实例"
+    },
+    "noPlayer": {
+      "description": "启动游戏前，请先添加一个游戏角色（账号）。你可以创建离线角色，或登录微软 / 第三方验证服务器。",
+      "goCreate": "去创建角色",
+      "title": "需要先创建游戏角色"
     }
   },
   "LoaderSelector": {
@@ -3238,7 +3278,8 @@
       "title": "欢迎！"
     },
     "body": {
-      "text": "欢迎使用 SJMCL！在开始使用之前，请务必阅读并同意我们的<terms>用户协议</terms>。"
+      "text": "欢迎使用 SJMCL！在开始使用之前，请务必阅读并同意我们的<terms>用户协议</terms>。",
+      "declaration": "SDCL 是基于 SJMCL 二次开发的 Minecraft 启动器，其修改部分版权归 SDCL 贡献者所有。"
     },
     "warning": {
       "unstableVersion": "您正在使用{{versionLabel}}的 SJMCL，部分功能可能不稳定或未开发完成，欢迎报告使用问题与功能建议。",
@@ -3255,5 +3296,31 @@
     "header": {
       "title": "世界基础数据 - {{worldName}}"
     }
+  },
+  "DownloadsPage": {
+    "game": {
+      "button": "选择游戏版本",
+      "description": "选择任意正式版、快照或旧版本，并可同时安装 Fabric、Forge、NeoForge、Quilt 等模组加载器。",
+      "modpack": {
+        "description": "从 CurseForge / Modrinth 搜索并下载整合包",
+        "title": "整合包"
+      },
+      "moreOptions": "更多下载",
+      "server": {
+        "description": "下载指定版本的服务端文件",
+        "title": "服务端"
+      },
+      "title": "下载 Minecraft",
+      "version": {
+        "description": "浏览 Minecraft 版本列表并安装到新实例",
+        "title": "游戏版本"
+      }
+    },
+    "tab": {
+      "game": "游戏版本",
+      "mod": "模组",
+      "tasks": "下载任务"
+    },
+    "title": "下载"
   }
 }

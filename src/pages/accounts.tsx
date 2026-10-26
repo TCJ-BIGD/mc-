@@ -1,8 +1,10 @@
 import {
   Box,
   Button,
+  Flex,
   Grid,
   GridItem,
+  Heading,
   HStack,
   Icon,
   IconButton,
@@ -34,6 +36,7 @@ import SegmentedControl from "@/components/common/segmented";
 import AddPlayerModal from "@/components/modals/add-player-modal";
 import ImportAccountInfoModal from "@/components/modals/import-account-info-modal";
 import PlayersView from "@/components/players-view";
+import WorldsView, { AggregatedWorld } from "@/components/worlds-view";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { useSharedModals } from "@/contexts/shared-modal";
@@ -41,6 +44,7 @@ import { useToast } from "@/contexts/toast";
 import { PlayerType } from "@/enums/account";
 import { AuthServer, Player } from "@/models/account";
 import { AccountService } from "@/services/account";
+import { InstanceService } from "@/services/instance";
 
 const AccountsPage = () => {
   const { t } = useTranslation();
@@ -51,11 +55,19 @@ const AccountsPage = () => {
   const { openSharedModal, closeSharedModal, openGenericConfirmDialog } =
     useSharedModals();
 
-  const { getPlayerList, getAuthServerList, selectedPlayer } = useGlobalData();
+  const { getPlayerList, getAuthServerList, selectedPlayer, getInstanceList } =
+    useGlobalData();
 
   const [selectedPlayerType, setSelectedPlayerType] = useState<string>("all");
   const [playerList, setPlayerList] = useState<Player[]>([]);
   const [authServerList, setAuthServerList] = useState<AuthServer[]>([]);
+
+  const [accountView, setAccountView] = useState<"players" | "worlds">(
+    "players"
+  );
+  const [selectedWorldInstance, setSelectedWorldInstance] =
+    useState<string>("all");
+  const [worlds, setWorlds] = useState<AggregatedWorld[]>([]);
 
   const {
     isOpen: isAddPlayerModalOpen,
@@ -84,6 +96,42 @@ const AccountsPage = () => {
       router.replace("/accounts", undefined, { shallow: true });
     }
   }, [onAddPlayerModalOpen]);
+
+  const instanceList = getInstanceList() || [];
+
+  // Aggregate world saves from all local instances.
+  useEffect(() => {
+    let cancelled = false;
+    const list = getInstanceList() || [];
+    if (list.length === 0) {
+      setWorlds([]);
+      return;
+    }
+    Promise.all(
+      list.map(async (inst) => {
+        try {
+          const res = await InstanceService.retrieveWorldList(inst.id);
+          if (res.status === "success") {
+            return res.data.map((w) => ({
+              ...w,
+              instanceId: inst.id,
+              instanceName: inst.name,
+            }));
+          }
+        } catch {
+          /* not a Tauri runtime or instance has no worlds */
+        }
+        return [];
+      })
+    ).then((arrays) => {
+      if (!cancelled) {
+        setWorlds(arrays.flat());
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [getInstanceList]);
 
   const playerTypeList = [
     {
@@ -178,129 +226,232 @@ const AccountsPage = () => {
     closeSharedModal("generic-confirm");
   };
 
+  const worldInstanceNavItems = [
+    {
+      label: (
+        <Text fontSize="sm" className="ellipsis-text">
+          {t("AccountsPage.worlds.instanceAll")}
+        </Text>
+      ),
+      value: "all",
+      tooltip: t("AccountsPage.worlds.instanceAll"),
+    },
+    ...instanceList.map((inst) => ({
+      label: (
+        <HStack spacing={2} overflow="hidden">
+          <Text fontSize="sm" className="ellipsis-text">
+            {inst.name}
+          </Text>
+        </HStack>
+      ),
+      value: inst.id,
+      tooltip: inst.name,
+    })),
+  ];
+
+  const filteredWorlds =
+    selectedWorldInstance === "all"
+      ? worlds
+      : worlds.filter((w) => w.instanceId === selectedWorldInstance);
+
+  const worldSectionTitle =
+    selectedWorldInstance === "all"
+      ? t("AccountsPage.worlds.instanceAll")
+      : instanceList.find((i) => i.id === selectedWorldInstance)?.name;
+
   return (
-    <>
-      <Grid templateColumns="1fr 3fr" gap={4} h="100%">
+    <Flex direction="column" h="100%" minH={0}>
+      <Flex align="center" justify="space-between" mb={4} flexWrap="wrap" gap={2}>
+        <Heading size="sm" fontWeight="bold">
+          {t("AccountsPage.title")}
+        </Heading>
+        <SegmentedControl
+          size="sm"
+          colorScheme="blue"
+          items={[
+            { label: t("AccountsPage.view.players"), value: "players" },
+            { label: t("AccountsPage.view.worlds"), value: "worlds" },
+          ]}
+          selected={accountView}
+          onSelectItem={(value) => setAccountView(value as "players" | "worlds")}
+        />
+      </Flex>
+
+      <Grid templateColumns="1fr 3fr" gap={4} flex="1" minH={0}>
         <GridItem className="content-full-y">
-          <VStack align="stretch" h="100%">
-            <Box flex="1" overflowY="auto">
+          {accountView === "players" ? (
+            <VStack align="stretch" h="100%">
+              <Box flex="1" overflowY="auto">
+                <NavMenu
+                  selectedKeys={[selectedPlayerType]}
+                  onClick={(value) => {
+                    setSelectedPlayerType(value);
+                  }}
+                  items={playerTypeList.map((item) => ({
+                    label: (
+                      <HStack spacing={2} overflow="hidden">
+                        <Icon as={item.icon} />
+                        <Text fontSize="sm" className="ellipsis-text">
+                          {item.label}
+                        </Text>
+                      </HStack>
+                    ),
+                    value: item.key,
+                    tooltip: item.label,
+                  }))}
+                />
+              </Box>
               <NavMenu
-                selectedKeys={[selectedPlayerType]}
-                onClick={(value) => {
-                  setSelectedPlayerType(value);
-                }}
-                items={playerTypeList.map((item) => ({
+                mt="auto"
+                items={bottomNavMenuItems.map((item) => ({
                   label: (
                     <HStack spacing={2} overflow="hidden">
                       <Icon as={item.icon} />
                       <Text fontSize="sm" className="ellipsis-text">
-                        {item.label}
+                        {t(`AccountsPage.button.${item.key}`)}
                       </Text>
                     </HStack>
                   ),
                   value: item.key,
-                  tooltip: item.label,
+                  tooltip: t(`AccountsPage.button.${item.key}`),
                 }))}
+                onClick={(value) => {
+                  const item = bottomNavMenuItems.find((i) => i.key === value);
+                  item?.onClick();
+                }}
               />
-            </Box>
-            <NavMenu
-              mt="auto"
-              items={bottomNavMenuItems.map((item) => ({
-                label: (
-                  <HStack spacing={2} overflow="hidden">
-                    <Icon as={item.icon} />
-                    <Text fontSize="sm" className="ellipsis-text">
-                      {t(`AccountsPage.button.${item.key}`)}
-                    </Text>
-                  </HStack>
-                ),
-                value: item.key,
-                tooltip: t(`AccountsPage.button.${item.key}`),
-              }))}
-              onClick={(value) => {
-                const item = bottomNavMenuItems.find((i) => i.key === value);
-                item?.onClick();
-              }}
-            />
-          </VStack>
+            </VStack>
+          ) : (
+            <VStack align="stretch" h="100%">
+              <Box flex="1" overflowY="auto">
+                <NavMenu
+                  selectedKeys={[selectedWorldInstance]}
+                  onClick={(value) => setSelectedWorldInstance(value)}
+                  items={worldInstanceNavItems}
+                />
+              </Box>
+            </VStack>
+          )}
         </GridItem>
         <GridItem className="content-full-y">
-          <Section
-            display="flex"
-            flexDirection="column"
-            height="100%"
-            title={
-              playerTypeList.find((item) => item.key === selectedPlayerType)
-                ?.label
-            }
-            description={
-              !["all", "offline", "microsoft"].includes(selectedPlayerType)
-                ? selectedPlayerType
-                : undefined
-            }
-            headExtra={
-              <HStack spacing={2} alignItems="flex-start">
-                {!["all", "offline", "microsoft"].includes(
-                  selectedPlayerType
-                ) && (
-                  <Tooltip label={t("AccountsPage.button.sourceHomepage")}>
-                    <IconButton
-                      aria-label="home"
-                      size="xs"
-                      fontSize="sm"
-                      variant="ghost"
-                      icon={<LuHouse />}
-                      onClick={() => {
-                        const homepageUrl = authServerList.find(
-                          (server) => server.authUrl === selectedPlayerType
-                        )?.homepageUrl;
-                        if (homepageUrl) {
-                          openUrl(homepageUrl);
-                        }
-                      }}
-                    />
-                  </Tooltip>
-                )}
-                {!["all", "offline", "microsoft"].includes(
-                  selectedPlayerType
-                ) && (
-                  <Tooltip label={t("AccountsPage.button.deleteServer")}>
-                    <IconButton
-                      aria-label="deleteServer"
-                      size="xs"
-                      fontSize="sm"
-                      colorScheme="red"
-                      variant="ghost"
-                      icon={<LuServerOff />}
-                      onClick={() => {
-                        openGenericConfirmDialog({
-                          title: t("DeleteAuthServerAlertDialog.dialog.title"),
-                          body: t(
-                            "DeleteAuthServerAlertDialog.dialog.content",
-                            {
-                              name: authServerList.find(
-                                (server) =>
-                                  server.authUrl === selectedPlayerType
-                              )?.name,
-                            }
-                          ),
-                          btnOK: t("General.delete"),
-                          isAlert: true,
-                          onOKCallback: handleDeleteAuthServer,
-                          showSuppressBtn: true,
-                          suppressKey: "deleteAuthServerAlert",
-                        });
-                      }}
-                    />
-                  </Tooltip>
-                )}
+          {accountView === "players" ? (
+            <Section
+              display="flex"
+              flexDirection="column"
+              height="100%"
+              title={
+                playerTypeList.find((item) => item.key === selectedPlayerType)
+                  ?.label
+              }
+              description={
+                !["all", "offline", "microsoft"].includes(selectedPlayerType)
+                  ? selectedPlayerType
+                  : undefined
+              }
+              headExtra={
+                <HStack spacing={2} alignItems="flex-start">
+                  {!["all", "offline", "microsoft"].includes(
+                    selectedPlayerType
+                  ) && (
+                    <Tooltip label={t("AccountsPage.button.sourceHomepage")}>
+                      <IconButton
+                        aria-label="home"
+                        size="xs"
+                        fontSize="sm"
+                        variant="ghost"
+                        icon={<LuHouse />}
+                        onClick={() => {
+                          const homepageUrl = authServerList.find(
+                            (server) => server.authUrl === selectedPlayerType
+                          )?.homepageUrl;
+                          if (homepageUrl) {
+                            openUrl(homepageUrl);
+                          }
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                  {!["all", "offline", "microsoft"].includes(
+                    selectedPlayerType
+                  ) && (
+                    <Tooltip label={t("AccountsPage.button.deleteServer")}>
+                      <IconButton
+                        aria-label="deleteServer"
+                        size="xs"
+                        fontSize="sm"
+                        colorScheme="red"
+                        variant="ghost"
+                        icon={<LuServerOff />}
+                        onClick={() => {
+                          openGenericConfirmDialog({
+                            title: t(
+                              "DeleteAuthServerAlertDialog.dialog.title"
+                            ),
+                            body: t(
+                              "DeleteAuthServerAlertDialog.dialog.content",
+                              {
+                                name: authServerList.find(
+                                  (server) =>
+                                    server.authUrl === selectedPlayerType
+                                )?.name,
+                              }
+                            ),
+                            btnOK: t("General.delete"),
+                            isAlert: true,
+                            onOKCallback: handleDeleteAuthServer,
+                            showSuppressBtn: true,
+                            suppressKey: "deleteAuthServerAlert",
+                          });
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                  <SegmentedControl
+                    selected={selectedViewType}
+                    onSelectItem={(s) => {
+                      update("states.accountsPage.viewType", s as string);
+                    }}
+                    size="2xs"
+                    ml={1}
+                    items={viewTypeList.map((item) => ({
+                      ...item,
+                      value: item.key,
+                      label: <Icon as={item.icon} />,
+                    }))}
+                    withTooltip
+                  />
+                  <Button
+                    leftIcon={<LuPlus />}
+                    size="xs"
+                    colorScheme={primaryColor}
+                    onClick={onAddPlayerModalOpen}
+                  >
+                    {t("AccountsPage.button.addPlayer")}
+                  </Button>
+                </HStack>
+              }
+            >
+              <Box overflow="auto" flexGrow={1} rounded="md">
+                <PlayersView
+                  selectedPlayer={selectedPlayer}
+                  players={filterPlayersByType(selectedPlayerType)}
+                  viewType={selectedViewType}
+                />
+              </Box>
+            </Section>
+          ) : (
+            <Section
+              display="flex"
+              flexDirection="column"
+              height="100%"
+              title={worldSectionTitle}
+              headExtra={
                 <SegmentedControl
                   selected={selectedViewType}
                   onSelectItem={(s) => {
                     update("states.accountsPage.viewType", s as string);
                   }}
                   size="2xs"
-                  ml={1}
                   items={viewTypeList.map((item) => ({
                     ...item,
                     value: item.key,
@@ -308,25 +459,16 @@ const AccountsPage = () => {
                   }))}
                   withTooltip
                 />
-                <Button
-                  leftIcon={<LuPlus />}
-                  size="xs"
-                  colorScheme={primaryColor}
-                  onClick={onAddPlayerModalOpen}
-                >
-                  {t("AccountsPage.button.addPlayer")}
-                </Button>
-              </HStack>
-            }
-          >
-            <Box overflow="auto" flexGrow={1} rounded="md">
-              <PlayersView
-                selectedPlayer={selectedPlayer}
-                players={filterPlayersByType(selectedPlayerType)}
-                viewType={selectedViewType}
-              />
-            </Box>
-          </Section>
+              }
+            >
+              <Box overflow="auto" flexGrow={1} rounded="md">
+                <WorldsView
+                  worlds={filteredWorlds}
+                  viewType={selectedViewType}
+                />
+              </Box>
+            </Section>
+          )}
         </GridItem>
       </Grid>
       <AddPlayerModal
@@ -351,7 +493,7 @@ const AccountsPage = () => {
         currAuthServers={authServerList}
         currPlayers={playerList}
       />
-    </>
+    </Flex>
   );
 };
 

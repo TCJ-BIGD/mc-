@@ -17,7 +17,7 @@ const DEFAULT_PORT: u16 = 18970;
 const DEFAULT_CONNECT_TIMEOUT_MS: u64 = 5000;
 const RETRY_INTERVAL_MS: u64 = 250;
 
-const EXPECTED_SERVER_NAME: &str = "sjmcl-mcp";
+const EXPECTED_SERVER_NAME: &str = "sdcl-mcp";
 const MCP_SERVER_HOST: &str = "127.0.0.1";
 const MCP_SERVER_PATH: &str = "/mcp";
 const RUN_SJMCL_DEEPLINK: &str = "sjmcl://run-silently";
@@ -214,8 +214,8 @@ fn print_help(tools: Option<&[Tool]>, hint: Option<&str>) {
   println!("SJMCL CLI {}", env!("CARGO_PKG_VERSION"));
   println!();
   println!("Usage:");
-  println!("  sjmcl-cli -h | --help");
-  println!("  sjmcl-cli [-p | --port <port>] <tool> [json-object]");
+  println!("  sdcl-cli -h | --help");
+  println!("  sdcl-cli [-p | --port <port>] <tool> [json-object]");
 
   if let Some(hint) = hint {
     println!();

@@ -73,6 +73,17 @@
           "description": "このプロジェクトは GNU General Public License v3.0 （追加条項が適用）に準拠"
         }
       }
+    },
+    "workDeclaration": {
+      "changelog": {
+        "description": "Records SDCL's own modifications, separate from SJMCL's original history.",
+        "title": "SDCL changelog"
+      },
+      "modifiedCopyright": {
+        "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors.",
+        "title": "Copyright of modifications"
+      },
+      "title": "SDCL work declaration"
     }
   },
   "AccountsPage": {
@@ -89,6 +100,14 @@
     "viewTypeList": {
       "grid": "グリッドビュー",
       "list": "リストビュー"
+    },
+    "title": "Accounts",
+    "view": {
+      "players": "Players",
+      "worlds": "Worlds"
+    },
+    "worlds": {
+      "instanceAll": "All Instances"
     }
   },
   "AddAndImportInstancePage": {
@@ -290,6 +309,10 @@
             "simplified": "ミニマル",
             "adaptive": "自動"
           }
+        },
+        "glassPanels": {
+          "description": "有効にすると、各パネルが半透明のガラスになり、背景が透けて見えます。",
+          "title": "パネルのガラス化"
         }
       }
     },
@@ -333,6 +356,12 @@
         },
         "SJTU-eastgate": {
           "name": "紫気東来（ SJTU 東門）"
+        },
+        "HeroBlue": {
+          "name": "ホームブルー"
+        },
+        "SDCL": {
+          "name": "SDCL ティール"
         }
       }
     },
@@ -1401,7 +1430,11 @@
       "accounts": "アカウント",
       "discover": "ディスカバー",
       "search": "メタサーチ",
-      "settings": "設定"
+      "settings": "設定",
+      "assets": "資産",
+      "downloads": "ダウンロード",
+      "home": "ホーム",
+      "mods": "Mod"
     }
   },
   "HelpSettingsPage": {
@@ -1741,7 +1774,8 @@
   "LaunchPage": {
     "button": {
       "launch": "ゲーム起動",
-      "instanceSettings": "インスタンス設定"
+      "instanceSettings": "インスタンス設定",
+      "addInstance": "Add Game Instance"
     },
     "SwitchButton": {
       "tooltip": {
@@ -1753,7 +1787,8 @@
     },
     "Text": {
       "noSelectedPlayer": "キャラクターを選択していない",
-      "noSelectedGame": "インスタンスを選択していない"
+      "noSelectedGame": "インスタンスを選択していない",
+      "noSelectedGameHint": "Create or import a game instance, then click the button at the bottom right to launch."
     }
   },
   "LaunchProcessModal": {
@@ -1769,6 +1804,11 @@
     "toast": {
       "noSelectedPlayer": "キャラクターを追加して選択してください",
       "noSelectedInstance": "インスタンスを追加して選択してください"
+    },
+    "noPlayer": {
+      "description": "Before launching, please add a game profile (account). You can create an offline profile, or sign in with Microsoft / a third-party auth server.",
+      "goCreate": "Create a profile",
+      "title": "A game profile is required first"
     }
   },
   "LoaderSelector": {
@@ -3238,7 +3278,8 @@
       "title": "ようこそ！"
     },
     "body": {
-      "text": "SJMCL をご利用いただき、ありがとうございます。開始前に、必ず下記の<terms>利用規約</terms>をお読みいただき、同意をお願いいたします。"
+      "text": "SJMCL をご利用いただき、ありがとうございます。開始前に、必ず下記の<terms>利用規約</terms>をお読みいただき、同意をお願いいたします。",
+      "declaration": "SDCL is a Minecraft launcher based on SJMCL; the modified portions are copyrighted by SDCL contributors."
     },
     "warning": {
       "unstableVersion": "{{versionLabel}}の SJMCL を使用しています。一部の機能が不安定または開発未完了の可能性があります。使用上の問題や機能の提案を報告いただければ幸いです。",
@@ -3255,5 +3296,31 @@
     "header": {
       "title": "ワールド情報 - {{worldName}}"
     }
+  },
+  "DownloadsPage": {
+    "game": {
+      "button": "ゲームバージョンを選択",
+      "description": "リリース版・スナップショット・旧バージョンから選択でき、Fabric・Forge・NeoForge・Quilt などの Mod ローダーも同時にインストールできます。",
+      "modpack": {
+        "description": "CurseForge / Modrinth で Modpack を検索・ダウンロード",
+        "title": "Modpack"
+      },
+      "moreOptions": "その他のダウンロード",
+      "server": {
+        "description": "指定バージョンのサーバーファイルをダウンロード",
+        "title": "サーバー"
+      },
+      "title": "Minecraft をダウンロード",
+      "version": {
+        "description": "Minecraft のバージョン一覧から新規インスタンスへインストール",
+        "title": "ゲームバージョン"
+      }
+    },
+    "tab": {
+      "game": "ゲームバージョン",
+      "mod": "Mod",
+      "tasks": "ダウンロードタスク"
+    },
+    "title": "ダウンロード"
   }
 }

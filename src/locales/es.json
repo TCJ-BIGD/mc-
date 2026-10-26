@@ -73,6 +73,17 @@
           "description": "Licenciado bajo la GNU General Public License v3.0, con términos adicionales."
         }
       }
+    },
+    "workDeclaration": {
+      "changelog": {
+        "description": "Records SDCL's own modifications, separate from SJMCL's original history.",
+        "title": "SDCL changelog"
+      },
+      "modifiedCopyright": {
+        "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors.",
+        "title": "Copyright of modifications"
+      },
+      "title": "SDCL work declaration"
     }
   },
   "AccountsPage": {
@@ -89,6 +100,14 @@
     "viewTypeList": {
       "grid": "Vista de Cuadrícula",
       "list": "Vista de Lista"
+    },
+    "title": "Accounts",
+    "view": {
+      "players": "Players",
+      "worlds": "Worlds"
+    },
+    "worlds": {
+      "instanceAll": "All Instances"
     }
   },
   "AddAndImportInstancePage": {
@@ -290,6 +309,10 @@
             "simplified": "Simplificado",
             "adaptive": "Adaptativo"
           }
+        },
+        "glassPanels": {
+          "description": "Cuando está habilitado, los paneles se vuelven de vidrio translúcido y dejan ver el fondo.",
+          "title": "Paneles de cristal"
         }
       }
     },
@@ -333,6 +356,12 @@
         },
         "SJTU-eastgate": {
           "name": "SJTU Eastgate"
+        },
+        "HeroBlue": {
+          "name": "Azul Portada"
+        },
+        "SDCL": {
+          "name": "SDCL Verde azulado"
         }
       }
     },
@@ -1401,7 +1430,11 @@
       "accounts": "Cuentas",
       "discover": "Descubrir",
       "search": "Buscar",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "assets": "Bienes",
+      "downloads": "Descargas",
+      "home": "Inicio",
+      "mods": "Mods"
     }
   },
   "HelpSettingsPage": {
@@ -1741,7 +1774,8 @@
   "LaunchPage": {
     "button": {
       "launch": "Iniciar juego",
-      "instanceSettings": "Configuración de instancia"
+      "instanceSettings": "Configuración de instancia",
+      "addInstance": "Add Game Instance"
     },
     "SwitchButton": {
       "tooltip": {
@@ -1753,7 +1787,8 @@
     },
     "Text": {
       "noSelectedPlayer": "Ningún jugador seleccionado",
-      "noSelectedGame": "Ninguna instancia del juego seleccionada"
+      "noSelectedGame": "Ninguna instancia del juego seleccionada",
+      "noSelectedGameHint": "Create or import a game instance, then click the button at the bottom right to launch."
     }
   },
   "LaunchProcessModal": {
@@ -1769,6 +1804,11 @@
     "toast": {
       "noSelectedPlayer": "Por favor, agrega y selecciona un jugador primero",
       "noSelectedInstance": "Por favor, agrega y selecciona una instancia del juego primero"
+    },
+    "noPlayer": {
+      "description": "Before launching, please add a game profile (account). You can create an offline profile, or sign in with Microsoft / a third-party auth server.",
+      "goCreate": "Create a profile",
+      "title": "A game profile is required first"
     }
   },
   "LoaderSelector": {
@@ -3238,7 +3278,8 @@
       "title": "¡Bienvenido!"
     },
     "body": {
-      "text": "¡Bienvenido a SJMCL! Antes de comenzar, por favor asegúrate de leer y aceptar nuestro <terms>Acuerdo de Usuario</terms>."
+      "text": "¡Bienvenido a SJMCL! Antes de comenzar, por favor asegúrate de leer y aceptar nuestro <terms>Acuerdo de Usuario</terms>.",
+      "declaration": "SDCL is a Minecraft launcher based on SJMCL; the modified portions are copyrighted by SDCL contributors."
     },
     "warning": {
       "unstableVersion": "Estás usando la versión {{versionLabel}} de SJMCL. Algunas funciones pueden ser inestables o incompletas. Los reportes de errores y solicitudes de funciones son bienvenidos.",
@@ -3255,5 +3296,31 @@
     "header": {
       "title": "Datos de Nivel del Mundo - {{worldName}}"
     }
+  },
+  "DownloadsPage": {
+    "game": {
+      "button": "Elegir versión del juego",
+      "description": "Elige cualquier versión estable, snapshot o antigua, e instala a la vez Fabric, Forge, NeoForge, Quilt y otros loaders de mods.",
+      "modpack": {
+        "description": "Busca y descarga modpacks desde CurseForge / Modrinth",
+        "title": "Modpacks"
+      },
+      "moreOptions": "Más descargas",
+      "server": {
+        "description": "Descarga los archivos del servidor de una versión específica",
+        "title": "Servidor"
+      },
+      "title": "Descargar Minecraft",
+      "version": {
+        "description": "Explora la lista de versiones de Minecraft e instálalas en una nueva instancia",
+        "title": "Versiones del juego"
+      }
+    },
+    "tab": {
+      "game": "Versiones del juego",
+      "mod": "Mods",
+      "tasks": "Tareas de descarga"
+    },
+    "title": "Descargas"
   }
 }

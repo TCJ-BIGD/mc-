@@ -1,4 +1,5 @@
 import { debug, error, info, trace, warn } from "@tauri-apps/plugin-log";
+import { isTauri } from "@/utils/env";
 
 function formatArg(arg: any): string {
   if (arg instanceof Error) return `${arg.name}: ${arg.message}\n${arg.stack}`;
@@ -6,12 +7,29 @@ function formatArg(arg: any): string {
   return String(arg);
 }
 
+// Outside the Tauri shell (e.g. plain-browser preview of `next dev`) the
+// log plugin has no `invoke` backend; fall back to console so logging
+// never becomes the source of unhandled rejections.
+function routeLog(
+  tauriFn: (message: string) => Promise<void>,
+  consoleFn: (message?: any, ...optionalParams: any[]) => void
+) {
+  return async (...args: any[]) => {
+    const message = args.map(formatArg).join(" ");
+    if (!isTauri()) {
+      consoleFn(message);
+      return;
+    }
+    await tauriFn(message);
+  };
+}
+
 export const logger = {
-  info: async (...args: any[]) => info(args.map(formatArg).join(" ")),
-  warn: async (...args: any[]) => warn(args.map(formatArg).join(" ")),
-  error: async (...args: any[]) => error(args.map(formatArg).join(" ")),
-  debug: async (...args: any[]) => debug(args.map(formatArg).join(" ")),
-  trace: async (...args: any[]) => trace(args.map(formatArg).join(" ")),
+  info: routeLog(info, console.info),
+  warn: routeLog(warn, console.warn),
+  error: routeLog(error, console.error),
+  debug: routeLog(debug, console.debug),
+  trace: routeLog(trace, console.trace),
 };
 
 export function setupLogger() {

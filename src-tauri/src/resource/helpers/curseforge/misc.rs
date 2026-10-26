@@ -1,6 +1,6 @@
 use lazy_static::lazy_static;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::collections::HashMap;
 use std::env;
 use tauri::{AppHandle, Manager};

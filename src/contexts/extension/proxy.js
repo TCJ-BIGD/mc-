@@ -4,7 +4,14 @@
  */
 export const buildProxiedExtensionScript = (source) => {
   return `;((__sjmclRealWindow, __sjmclRealDocument) => {
-  const __sjmclBlockedGlobalNames = new Set(["__TAURI__", "__TAURI_INTERNALS__"]);
+  const __sjmclBlockedGlobalNames = new Set([
+    "__TAURI__",
+    "__TAURI_INTERNALS__",
+    // Block code-execution primitives reachable via window.Function / window.eval
+    // so a malicious extension script cannot recover the real global scope.
+    "Function",
+    "eval",
+  ]);
   const __sjmclBlockedPropertyNames = new Set(["constructor"]);
   const __sjmclTauriStub = Object.freeze({});
   let __sjmclWindowProxy;

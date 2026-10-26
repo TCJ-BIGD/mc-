@@ -1,7 +1,8 @@
-import { Flex, HStack } from "@chakra-ui/react";
+import { Box, HStack } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import HomeWidgetContainer from "@/components/extension/home-widget-container";
-import HomeButtonGroup from "@/components/home-button-group";
+import LaunchHero from "@/components/launch-hero";
+import GrassMascot from "@/components/special/grass-mascot";
 
 const LaunchPage = () => {
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -12,13 +13,10 @@ const LaunchPage = () => {
     if (!layoutEl) return;
 
     const updateMaxWidgetWidth = () => {
-      const spacing = 88; // main layout padding + spacing
-      const minButtonGroupWidth =
-        document.getElementById("main-launch-button")?.getBoundingClientRect()
-          .width ?? 14.5 * 16;
-      const available = layoutEl.clientWidth - minButtonGroupWidth - spacing;
-      const safeMax = Math.max(0, available);
-      setMaxWidgetWidth(safeMax);
+      const spacing = 36; // main layout padding + spacing
+      const minHeroWidth = 20 * 16;
+      const available = layoutEl.clientWidth - minHeroWidth - spacing;
+      setMaxWidgetWidth(Math.max(0, available));
     };
 
     updateMaxWidgetWidth();
@@ -28,12 +26,22 @@ const LaunchPage = () => {
   }, []);
 
   return (
-    <HStack ref={layoutRef} p={7} pt={1} align="stretch" h="100%" spacing={6}>
+    <HStack
+      ref={layoutRef}
+      align="stretch"
+      h="100%"
+      spacing={3}
+      position="relative"
+    >
       <HomeWidgetContainer maxWidth={maxWidgetWidth} />
 
-      <Flex justify="flex-end" align="flex-end" minW="14.5rem" w="100%">
-        <HomeButtonGroup />
-      </Flex>
+      <Box flex="1" minW="20rem" minH={0}>
+        <LaunchHero />
+      </Box>
+
+      {/* 3D grass block + frog mascot sitting on top, overlapping the side
+          navigation. The mascot is draggable and has a little physics. */}
+      <GrassMascot />
     </HStack>
   );
 };

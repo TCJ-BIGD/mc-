@@ -1,6 +1,6 @@
 use async_trait::async_trait;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;

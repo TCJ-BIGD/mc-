@@ -1,5 +1,6 @@
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useEffect } from "react";
+import { isTauri } from "@/utils/env";
 
 interface DragDropOptions {
   mimeTypes?: string[];
@@ -59,6 +60,8 @@ export const useTauriFileDrop = ({
   onMatch,
 }: TauriFileDropOptions) => {
   useEffect(() => {
+    if (!isTauri()) return;
+
     let regex: RegExp;
     try {
       regex = new RegExp(pattern, "i");

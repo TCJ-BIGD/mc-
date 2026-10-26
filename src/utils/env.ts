@@ -2,6 +2,14 @@ export const isDev = process.env.NODE_ENV === "development";
 
 export const isProd = process.env.NODE_ENV === "production";
 
+/**
+ * True when running inside the Tauri webview (desktop shell).
+ * The plain-browser preview (e.g. `next dev` opened in a normal browser)
+ * has no `__TAURI_INTERNALS__`, so Tauri APIs must degrade gracefully.
+ */
+export const isTauri = (): boolean =>
+  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
 export const checkFrontendCompatibility = () => {
   const checkList = [
     {

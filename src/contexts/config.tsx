@@ -1,4 +1,4 @@
-import { ColorModeScript, useColorMode } from "@chakra-ui/react";
+import { useColorMode } from "@chakra-ui/react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { appDataDir } from "@tauri-apps/api/path";
 import i18n from "i18next";
@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { useToast } from "@/contexts/toast";
 import { useGetState } from "@/hooks/get-state";
+import { isTauri } from "@/utils/env";
 import { localeResources } from "@/locales";
 import {
   LauncherConfig,
@@ -21,6 +22,15 @@ import {
 import { JavaInfo } from "@/models/misc";
 import { ConfigService } from "@/services/config";
 import { updateByKeyPath } from "@/utils/partial";
+
+// built-in wallpaper presets: key -> file extension (files live in
+// /public/images/backgrounds as `${key}-${colorMode}.${ext}`).
+export const BUILT_IN_BG_FILES: Record<string, string> = {
+  HeroBlue: "svg",
+  SDCL: "svg",
+  Florwyn: "jpg",
+  "SJTU-eastgate": "jpg",
+};
 
 interface LauncherConfigContextType {
   config: LauncherConfig;
@@ -101,6 +111,10 @@ export const LauncherConfigContextProvider: React.FC<{
 
   // retrieve config after partial update listener is set, to avoid missing updates during the initial loading phase. (#1615)
   useEffect(() => {
+    // In a plain-browser preview there is no backend to fetch config from;
+    // keep the built-in `defaultConfig` and skip the (doomed) retrieve + toast.
+    if (!isTauri()) return;
+
     let cancelled = false;
     let unlisten: (() => void) | undefined;
 
@@ -157,13 +171,19 @@ export const LauncherConfigContextProvider: React.FC<{
       const choice = config.appearance.background.choice;
       let src: string;
       if (choice.startsWith("%built-in:")) {
-        const builtInKey = choice.replace("%built-in:", "");
-        src = `/images/backgrounds/${builtInKey}-${colorMode}.jpg`;
-      } else {
+        const key = choice.replace("%built-in:", "");
+        // legacy upstream preset keys fall back to the SDCL wallpaper
+        // instead of showing a broken image.
+        const resolved = key in BUILT_IN_BG_FILES ? key : "SDCL";
+        src = `/images/backgrounds/${resolved}-${colorMode}.${BUILT_IN_BG_FILES[resolved]}`;
+      } else if (isTauri()) {
         const directory = await appDataDir();
         src =
           convertFileSrc(`${directory}/UserContent/Backgrounds/${choice}`) +
           `?t=${Date.now()}`;
+      } else {
+        // plain-browser preview has no app data dir; fall back to built-in.
+        src = `/images/backgrounds/SDCL-${colorMode}.svg`;
       }
       if (!cancelled) setBgImageSrc(src);
     };
@@ -224,7 +244,6 @@ export const LauncherConfigContextProvider: React.FC<{
         handleCheckLauncherUpdate,
       }}
     >
-      <ColorModeScript initialColorMode={userSelectedColorMode} />
       {children}
     </LauncherConfigContext.Provider>
   );

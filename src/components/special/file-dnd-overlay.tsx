@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { IconType } from "react-icons";
 import { LuFileUp } from "react-icons/lu";
+import { isTauri } from "@/utils/env";
 
 export type FileDnDRegistry = {
   extensions: string[];
@@ -167,6 +168,8 @@ export const FileDnDProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Listen to drag-drop events from the webview.
   useEffect(() => {
+    if (!isTauri()) return;
+
     let cancelled = false;
 
     (async () => {

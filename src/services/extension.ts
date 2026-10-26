@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ExtensionInfo } from "@/models/extension";
 import { InvokeResponse } from "@/models/response";
+import { isTauri } from "@/utils/env";
 import { responseHandler } from "@/utils/response";
 
 export const EXTENSION_REFRESH_EVENT = "extension:refresh-list";
@@ -52,6 +53,8 @@ export class ExtensionService {
    * @param callback - The callback to be invoked when an extension refresh event occurs.
    */
   static onExtensionRefresh(callback: () => void): () => void {
+    if (!isTauri()) return () => {};
+
     const unlisten = getCurrentWebview().listen<void>(
       EXTENSION_REFRESH_EVENT,
       () => {

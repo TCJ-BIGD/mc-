@@ -1,5 +1,5 @@
 use regex::Regex;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::fmt::Arguments;
 use std::fs::create_dir_all;
 use std::path::PathBuf;

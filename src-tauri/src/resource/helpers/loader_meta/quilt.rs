@@ -1,6 +1,6 @@
+use sdcl_types::error::SJMCLResult;
 use semver::Version;
 use serde::{Deserialize, Serialize};
-use sjmcl_types::error::SJMCLResult;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_http::reqwest;
 

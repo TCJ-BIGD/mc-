@@ -63,7 +63,7 @@ mod tests {
   #[tokio::test]
   async fn async_json_round_trips_through_nested_parent_directory() {
     let file_path = std::env::temp_dir().join(format!(
-      "sjmcl-types-storage-test-{}-async/nested/value.json",
+      "sdcl-types-storage-test-{}-async/nested/value.json",
       std::process::id()
     ));
     let _ = std::fs::remove_file(&file_path);
@@ -91,7 +91,7 @@ mod tests {
   impl Storage for StoredValue {
     fn file_path() -> PathBuf {
       std::env::temp_dir().join(format!(
-        "sjmcl-types-storage-test-{}-trait/stored.json",
+        "sdcl-types-storage-test-{}-trait/stored.json",
         std::process::id()
       ))
     }

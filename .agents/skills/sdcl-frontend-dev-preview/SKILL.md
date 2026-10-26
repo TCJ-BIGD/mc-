@@ -1,5 +1,5 @@
 ---
-name: sjmcl-frontend-dev-preview
+name: sdcl-frontend-dev-preview
 description: Preview SJMCL components in a browser without tauri dev. Use when developing frontend styles and interactions, or showing changes to a developer.
 ---
 
@@ -18,13 +18,13 @@ description: Preview SJMCL components in a browser without tauri dev. Use when d
 安装好项目依赖后，在仓库根目录执行，将 TSX 文件传入启动脚本：
 
 ```bash
-node .agents/skills/sjmcl-frontend-dev-preview/scripts/serve.mjs /tmp/my-preview.tsx
+node .agents/skills/sdcl-frontend-dev-preview/scripts/serve.mjs /tmp/my-preview.tsx
 ```
 
 使用 mock 时，传入配置文件：
 
 ```bash
-node .agents/skills/sjmcl-frontend-dev-preview/scripts/serve.mjs /tmp/my-preview/preview.mjs
+node .agents/skills/sdcl-frontend-dev-preview/scripts/serve.mjs /tmp/my-preview/preview.mjs
 ```
 
 不传参数时，会默认启动添加服务器弹窗的示例。打开终端输出的地址即可查看，修改源码后页面自动刷新、修改配置后需要重启服务。

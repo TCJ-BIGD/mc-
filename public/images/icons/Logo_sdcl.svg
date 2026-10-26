@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- SDCL logo: regular pointy-top hexagon on a white card.
+       Black edges: top-left, bottom-left, right vertical; the other three edges are white. -->
+  <rect width="128" height="128" rx="30" fill="#ffffff"/>
+
+  <!-- white edges (drawn first so black edge caps sit on top at the vertices) -->
+  <g stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M64 16 L105.6 40"/>
+    <path d="M105.6 88 L64 112"/>
+    <path d="M22.4 88 L22.4 40"/>
+  </g>
+
+  <!-- black edges -->
+  <g stroke="#000000" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M22.4 40 L64 16"/>
+    <path d="M64 112 L22.4 88"/>
+    <path d="M105.6 40 L105.6 88"/>
+  </g>
+
+  <text x="64" y="78" font-family="Trebuchet MS, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1" text-anchor="middle" fill="#000000">SD</text>
+</svg>

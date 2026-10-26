@@ -1,7 +1,7 @@
 use reqwest::redirect::Policy;
 use reqwest::{Client, Error};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::Read;

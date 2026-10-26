@@ -1,30 +1,47 @@
 import {
+  Box,
+  Button,
   Flex,
   HStack,
+  Heading,
+  Icon,
   IconButton,
   Progress,
   Text,
   Tooltip,
   VStack,
+  useDisclosure,
 } from "@chakra-ui/react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuChevronRight, LuSettings, LuTrash2 } from "react-icons/lu";
 import {
+  LuArrowRight,
+  LuBoxes,
   LuChevronDown,
+  LuChevronRight,
+  LuLayers,
   LuPause,
   LuPlay,
   LuRotateCcw,
+  LuServer,
+  LuSettings,
+  LuTrash2,
   LuX,
 } from "react-icons/lu";
-import { CommonIconButton } from "@/components/common/common-icon-button";
 import Empty from "@/components/common/empty";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
+import SegmentedControl from "@/components/common/segmented";
+import { CommonIconButton } from "@/components/common/common-icon-button";
+import { CreateInstanceModal } from "@/components/modals/create-instance-modal";
+import { DownloadGameServerModal } from "@/components/modals/download-game-server-modal";
+import DownloadModpackModal from "@/components/modals/download-modpack-modal";
+import ResourceDownloader from "@/components/resource-downloader";
 import { useLauncherConfig } from "@/contexts/config";
 import { parseTaskGroup, useTaskContext } from "@/contexts/task";
+import { OtherResourceType } from "@/enums/resource";
 import {
   GTaskEventStatusEnums,
   TaskDesc,
@@ -33,8 +50,11 @@ import {
 } from "@/models/task";
 import { formatTimeInterval } from "@/utils/datetime";
 import { formatByteSize } from "@/utils/string";
+import cardStyles from "@/styles/card.module.css";
 
-export const DownloadTasksPage = () => {
+type DownloadTab = "game" | "mod";
+
+const DownloadTasksView = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const { config } = useLauncherConfig();
@@ -96,9 +116,11 @@ export const DownloadTasksPage = () => {
 
   return (
     <Section
-      className="content-full-y"
       title={t("DownloadTasksPage.title")}
-      withBackButton
+      display="flex"
+      flexDirection="column"
+      h="100%"
+      minH={0}
       headExtra={
         <HStack>
           <CommonIconButton
@@ -127,9 +149,10 @@ export const DownloadTasksPage = () => {
         </HStack>
       }
     >
-      <VStack align="stretch" px="10%" spacing={4}>
-        {taskGroupList.length === 0 && <Empty withIcon={false} size="sm" />}
-        {taskGroupList.map(([group, expanded]) => (
+      <Box flex="1" minH={0} overflowY="auto" pr={2}>
+        <VStack align="stretch" spacing={5}>
+          {taskGroupList.length === 0 && <Empty withIcon={false} size="sm" />}
+          {taskGroupList.map(([group, expanded]) => (
           <OptionItemGroup
             key={group.taskGroup}
             items={[
@@ -335,9 +358,173 @@ export const DownloadTasksPage = () => {
             enableShowAll={false}
           />
         ))}
-      </VStack>
+        </VStack>
+      </Box>
     </Section>
   );
 };
 
-export default DownloadTasksPage;
+const DownloadsPage = () => {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<DownloadTab>("game");
+
+  const {
+    isOpen: isCreateInstanceModalOpen,
+    onOpen: onOpenCreateInstanceModal,
+    onClose: onCloseCreateInstanceModal,
+  } = useDisclosure();
+  const {
+    isOpen: isDownloadModpackModalOpen,
+    onOpen: onOpenDownloadModpackModal,
+    onClose: onCloseDownloadModpackModal,
+  } = useDisclosure();
+  const {
+    isOpen: isDownloadGameServerModalOpen,
+    onOpen: onOpenDownloadGameServerModal,
+    onClose: onCloseDownloadGameServerModal,
+  } = useDisclosure();
+
+  const gameEntries = [
+    {
+      icon: LuBoxes,
+      title: t("DownloadsPage.game.version.title"),
+      description: t("DownloadsPage.game.version.description"),
+      onClick: onOpenCreateInstanceModal,
+    },
+    {
+      icon: LuLayers,
+      title: t("DownloadsPage.game.modpack.title"),
+      description: t("DownloadsPage.game.modpack.description"),
+      onClick: onOpenDownloadModpackModal,
+    },
+    {
+      icon: LuServer,
+      title: t("DownloadsPage.game.server.title"),
+      description: t("DownloadsPage.game.server.description"),
+      onClick: onOpenDownloadGameServerModal,
+    },
+  ];
+
+  return (
+    <Flex direction="column" h="100%" minH={0}>
+      <Flex align="center" justify="space-between" mb={4} flexWrap="wrap" gap={2}>
+        <Heading size="sm" fontWeight="bold">
+          {t("DownloadsPage.title")}
+        </Heading>
+        <SegmentedControl
+          size="sm"
+          colorScheme="blue"
+          items={[
+            { label: t("DownloadsPage.tab.game"), value: "game" },
+            { label: t("DownloadsPage.tab.mod"), value: "mod" },
+          ]}
+          selected={tab}
+          onSelectItem={(value) => setTab(value as DownloadTab)}
+        />
+      </Flex>
+
+      <Flex
+        flex="1"
+        minH={0}
+        gap={6}
+        align="stretch"
+        direction={{ base: "column", lg: "row" }}
+      >
+        <Box flex="1" minW={0} minH={0} overflow="auto" pr={2}>
+          {tab === "game" && (
+            <VStack align="stretch" spacing={5}>
+              <Box
+                borderRadius="6px"
+                borderWidth="1px"
+                borderColor="var(--sdcl-hairline)"
+                bgGradient="linear(to-br, blue.500, blue.700)"
+                color="white"
+                p={6}
+                position="relative"
+                overflow="hidden"
+                _after={{
+                  content: '""',
+                  position: "absolute",
+                  right: "-8%",
+                  top: "-40%",
+                  w: "18rem",
+                  h: "18rem",
+                  borderRadius: "full",
+                  bg: "whiteAlpha.200",
+                }}
+              >
+                <VStack align="flex-start" spacing={2} position="relative" zIndex={1}>
+                  <Text fontSize="xs" letterSpacing="0.28em" opacity={0.85}>
+                    MINECRAFT
+                  </Text>
+                  <Heading size="md">{t("DownloadsPage.game.title")}</Heading>
+                  <Text fontSize="sm" maxW="34rem" opacity={0.92}>
+                    {t("DownloadsPage.game.description")}
+                  </Text>
+                  <Button
+                    mt={2}
+                    colorScheme="whiteAlpha"
+                    bg="white"
+                    color="blue.700"
+                    _hover={{ bg: "blue.50" }}
+                    onClick={onOpenCreateInstanceModal}
+                    rightIcon={<Icon as={LuArrowRight} />}
+                  >
+                    {t("DownloadsPage.game.button")}
+                  </Button>
+                </VStack>
+              </Box>
+
+              <OptionItemGroup
+                title={t("DownloadsPage.game.moreOptions")}
+                items={gameEntries.map((entry) => ({
+                  title: entry.title,
+                  description: entry.description,
+                  prefixElement: <Icon as={entry.icon} boxSize={4} />,
+                  children: <Icon as={LuArrowRight} boxSize={3.5} />,
+                  isFullClickZone: true,
+                  onClick: entry.onClick,
+                }))}
+              />
+            </VStack>
+          )}
+
+          {tab === "mod" && (
+            <Box h="100%" minH="28rem">
+              <ResourceDownloader
+                resourceType={OtherResourceType.Mod}
+                displayInModal={false}
+              />
+            </Box>
+          )}
+        </Box>
+
+        <Box
+          w={{ base: "100%", lg: "420px" }}
+          flex={{ base: "0 0 auto", lg: "0 0 420px" }}
+          minH={0}
+          maxH={{ base: "40vh", lg: "none" }}
+          className={cardStyles["card-front"]}
+          overflow="hidden"
+        >
+          <DownloadTasksView />
+        </Box>
+      </Flex>
+
+      <CreateInstanceModal
+        isOpen={isCreateInstanceModalOpen}
+        onClose={onCloseCreateInstanceModal}
+      />
+      <DownloadModpackModal
+        isOpen={isDownloadModpackModalOpen}
+        onClose={onCloseDownloadModpackModal}
+      />
+      <DownloadGameServerModal
+        isOpen={isDownloadGameServerModalOpen}
+        onClose={onCloseDownloadGameServerModal}
+      />
+    </Flex>
+  );
+};
+
+export default DownloadsPage;

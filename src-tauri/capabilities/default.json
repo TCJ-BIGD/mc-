@@ -5,8 +5,7 @@
   "windows": [
     "main", 
     "game_log*", 
-    "game_error*", 
-    "extension_standalone*"
+    "game_error*"
   ],
   "permissions": [
     "clipboard-manager:allow-write-text",

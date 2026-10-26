@@ -1,5 +1,5 @@
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde_json::Value;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -14,6 +14,13 @@ use crate::tasks::commands::schedule_progressive_task_group;
 use crate::tasks::download::DownloadParam;
 
 type SourceTuple = (&'static str, &'static str, fn(&str, &str) -> String);
+
+// SDCL: 启动器自动更新检查已禁用。
+// 上游的发布源指向 SJMCL 官方渠道（mc.sjtu.cn/api-sjmcl、UNIkeEN/SJMCL），
+// 直接沿用会导致 SDCL 被提示更新并被替换为 SJMCL。
+// 待 SDCL 拥有自己的发布源后，再改为 SDCL 的地址并置为 true。
+pub const UPDATE_CHECK_ENABLED: bool = false;
+
 const SOURCES: [SourceTuple; 2] = [
   (
     "https://mc.sjtu.cn/api-sjmcl/releases/latest",
@@ -68,6 +75,10 @@ fn build_local_new_filename(old_name: &str, old_version: &str, new_version: &str
 pub async fn fetch_latest_version(
   app: &AppHandle,
 ) -> SJMCLResult<Option<(String, String, String, String)>> {
+  if !UPDATE_CHECK_ENABLED {
+    return Ok(None);
+  }
+
   let config_binding = app.state::<Mutex<LauncherConfig>>();
   let (os, arch, is_portable, is_china_mainland_ip) = {
     let config_state = config_binding.lock()?;
@@ -119,6 +130,10 @@ pub async fn download_target_version(
   version: String,
   fname: String,
 ) -> SJMCLResult<()> {
+  if !UPDATE_CHECK_ENABLED {
+    return Ok(());
+  }
+
   let config_binding = app.state::<Mutex<LauncherConfig>>();
   let (download_cache_dir, is_china_mainland_ip) = {
     let config_state = config_binding.lock()?;

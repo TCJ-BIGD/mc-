@@ -99,6 +99,7 @@ export interface LauncherConfig {
       primaryColor: string;
       colorMode: "light" | "dark" | "system";
       useLiquidGlassDesign: boolean;
+      glassPanels: boolean;
       headNavStyle: "standard" | "simplified" | "adaptive";
     };
     font: {
@@ -292,6 +293,7 @@ export const defaultConfig: LauncherConfig = {
       primaryColor: "blue",
       colorMode: "light",
       useLiquidGlassDesign: false,
+      glassPanels: false,
       headNavStyle: "adaptive",
     },
     font: {
@@ -300,7 +302,7 @@ export const defaultConfig: LauncherConfig = {
       logFontFamily: "%built-in",
     },
     background: {
-      choice: "%built-in:Florwyn",
+      choice: "%built-in:HeroBlue",
       randomCustom: false,
       autoDarken: false,
     },
@@ -360,10 +362,7 @@ export const defaultConfig: LauncherConfig = {
   },
   localGameDirectories: [{ name: "Current", dir: ".minecraft/" }],
   globalGameConfig: defaultGameConfig,
-  discoverSourceEndpoints: [
-    ["https://www.mualliance.cn/news/api-sjmcl/article", true],
-    ["https://api.jsumc.fun/sjmcl?type=tribee&src=535", true],
-  ],
+  discoverSourceEndpoints: [],
   extraJavaPaths: [],
   suppressedDialogs: [],
   states: {

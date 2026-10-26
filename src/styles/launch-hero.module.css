@@ -1,0 +1,319 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  /* full-bleed on the launch page: touch the side nav and window edges */
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  background-color: #0b1220;
+  background-image:
+    radial-gradient(
+      58% 74% at 84% 26%,
+      rgba(59, 130, 246, 0.42) 0%,
+      rgba(37, 99, 235, 0.18) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 60% at 62% 92%,
+      rgba(30, 58, 138, 0.7) 0%,
+      transparent 72%
+    ),
+    linear-gradient(120deg, #070d1a 0%, #0d1b36 46%, #122a52 100%);
+  animation: hero-glow 14s ease-in-out infinite alternate;
+}
+
+/* engineering grid, faded toward the artwork side */
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(147, 197, 253, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.14) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(
+    78% 86% at 82% 34%,
+    #000 0%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(78% 86% at 82% 34%, #000 0%, transparent 76%);
+}
+
+/* oversized brand watermark standing in for character art */
+.art::after {
+  content: "SDCL";
+  position: absolute;
+  right: 3%;
+  bottom: -6%;
+  font-size: clamp(6rem, 16vw, 19rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(147, 197, 253, 0.28);
+  user-select: none;
+  pointer-events: none;
+}
+
+.artScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 13, 26, 0.96) 0%,
+      rgba(7, 13, 26, 0.82) 38%,
+      rgba(7, 13, 26, 0.24) 70%,
+      rgba(7, 13, 26, 0) 100%
+    ),
+    linear-gradient(0deg, rgba(7, 13, 26, 0.86) 0%, rgba(7, 13, 26, 0) 56%);
+}
+
+/* pixel-art Minecraft tools drifting over the grid */
+.tools {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tool {
+  position: absolute;
+  opacity: 0.8;
+  filter: drop-shadow(0 6px 18px rgba(59, 130, 246, 0.45))
+    drop-shadow(0 0 26px rgba(96, 165, 250, 0.22));
+  animation: tool-float 7s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+/* inner layer that handles dragging; outer .tool keeps the float animation */
+.toolGrab {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+}
+
+.toolGrab.dragging {
+  cursor: grabbing;
+  filter: drop-shadow(0 10px 28px rgba(96, 165, 250, 0.6));
+}
+
+.tool:hover {
+  opacity: 1;
+}
+
+.tool_pickaxe {
+  width: clamp(96px, 10.5vw, 168px);
+  right: 6%;
+  top: 9%;
+  transform: rotate(-8deg);
+  animation-duration: 8s;
+}
+
+.tool_sword {
+  width: clamp(88px, 9.5vw, 152px);
+  right: 21%;
+  top: 30%;
+  transform: rotate(10deg);
+  animation-delay: -2.2s;
+  animation-duration: 6.4s;
+}
+
+.tool_axe {
+  width: clamp(84px, 9vw, 144px);
+  right: 7%;
+  bottom: 24%;
+  transform: rotate(7deg);
+  animation-delay: -4.1s;
+  animation-duration: 7.4s;
+}
+
+.tool_shovel {
+  width: clamp(80px, 8.5vw, 136px);
+  right: 23%;
+  bottom: 6%;
+  transform: rotate(-9deg);
+  animation-delay: -1.3s;
+  animation-duration: 8.8s;
+}
+
+.tool_crossbow {
+  width: clamp(92px, 10vw, 160px);
+  right: 14%;
+  top: 56%;
+  transform: rotate(6deg);
+  animation-delay: -3.4s;
+  animation-duration: 7.8s;
+}
+
+@keyframes tool-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool {
+    animation: none;
+  }
+}
+
+/* slow diagonal light sweep */
+.artScrim::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -45%;
+  width: 26%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(147, 197, 253, 0.18) 46%,
+    rgba(147, 197, 253, 0.03) 62%,
+    transparent 100%
+  );
+  transform: rotate(8deg);
+  animation: hero-sweep 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.eyebrow {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: #93c5fd;
+  text-transform: uppercase;
+  opacity: 0.95;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #bcd2f5;
+  opacity: 0.92;
+}
+
+.cta {
+  margin-top: 2px;
+  height: 2.25rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #ffffff;
+  background: linear-gradient(160deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  border: 1px solid rgba(191, 219, 254, 0.55);
+  box-shadow:
+    0 6px 18px rgba(37, 99, 235, 0.4),
+    inset 0 0 18px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+.cta:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 8px 24px rgba(37, 99, 235, 0.52),
+    inset 0 0 22px rgba(255, 255, 255, 0.12);
+}
+
+.cta:active {
+  filter: brightness(0.97);
+  transform: translateY(1px);
+}
+
+/* skin showcase card (bottom-left of hero, next to the home button group) */
+.skinCard {
+  flex: 0 0 auto;
+  width: fit-content;
+  border-radius: 12px;
+  padding: 10px 12px 8px;
+  background: rgba(8, 16, 34, 0.5);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.35),
+    inset 0 0 22px rgba(59, 130, 246, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.skinMeta {
+  margin-top: 4px;
+}
+
+.skinName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e7eefc;
+}
+
+.skinBadge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #06281a;
+  background: linear-gradient(160deg, #34d399 0%, #10b981 100%);
+  border: none;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.title {
+  color: #f2f7ff;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 26px rgba(59, 130, 246, 0.35);
+  line-height: 1.15;
+}
+
+@keyframes hero-glow {
+  from {
+    filter: brightness(1) saturate(1);
+  }
+  to {
+    filter: brightness(1.12) saturate(1.12);
+  }
+}
+
+@keyframes hero-sweep {
+  0% {
+    transform: translateX(0) rotate(8deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(680%) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .artScrim::after {
+    animation: none;
+  }
+}

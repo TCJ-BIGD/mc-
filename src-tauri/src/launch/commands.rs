@@ -1,5 +1,5 @@
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::storage::load_json_async;
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::storage::load_json_async;
 use std::collections::HashMap;
 use std::fs;
 use std::io::BufReader;

@@ -13,7 +13,6 @@ import {
   WrapItem,
 } from "@chakra-ui/react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCalendar } from "react-icons/lu";
 import { useLauncherConfig } from "@/contexts/config";
@@ -32,7 +31,6 @@ const PosterCard = ({ data }: PosterCardProps) => {
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const { title, abstract, keywords, imageSrc, source, createAt, link } = data;
-  const [isHovered, setIsHovered] = useState(false);
   const [src, width, height] = imageSrc || [];
   const validWidth = typeof width === "number" && width > 0 ? width : undefined;
   const validHeight =
@@ -43,14 +41,15 @@ const PosterCard = ({ data }: PosterCardProps) => {
       className={cardStyles["card-front"]}
       cursor="pointer"
       overflow="hidden" // show the border
-      style={{ padding: 0 }}
-      boxShadow={
-        isHovered ? `0 0 0 1px var(--chakra-colors-${primaryColor}-500)` : "xs"
-      }
-      transition="box-shadow 0.2s"
+      p={0}
+      borderWidth="1px"
+      borderColor="transparent"
+      transition="border-color 0.2s, box-shadow 0.2s"
+      _hover={{
+        borderColor: `${primaryColor}.500`,
+        boxShadow: "md",
+      }}
       onClick={() => openUrl(link)}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       {src && (
         <Skeleton isLoaded={!!src} height="auto">

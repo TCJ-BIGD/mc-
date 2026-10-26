@@ -247,6 +247,9 @@ const SkinPreview: React.FC<SkinPreviewProps> = ({
             mr={1}
             aria-label="color"
             icon={<LuChevronUp />}
+            color="white"
+            _hover={{ bg: "white", color: "black" }}
+            _active={{ bg: "white", color: "black" }}
             style={
               background === "panorama"
                 ? {
@@ -328,6 +331,9 @@ const SkinPreview: React.FC<SkinPreviewProps> = ({
                 aria-label="Switch Animation"
                 icon={animationList[currentAnimation].icon}
                 variant="ghost"
+                color="white"
+                _hover={{ bg: "white", color: "black" }}
+                _active={{ bg: "white", color: "black" }}
                 onClick={() => {
                   const currentIndex = animationTypes.indexOf(currentAnimation);
                   const nextIndex = (currentIndex + 1) % animationTypes.length;
@@ -344,6 +350,9 @@ const SkinPreview: React.FC<SkinPreviewProps> = ({
                 aria-label="Toggle Rotation"
                 icon={autoRotate ? <LuRefreshCw /> : <LuRefreshCwOff />}
                 variant="ghost"
+                color="white"
+                _hover={{ bg: "white", color: "black" }}
+                _active={{ bg: "white", color: "black" }}
                 onClick={() => setAutoRotate(!autoRotate)}
               />
             </Tooltip>
@@ -354,6 +363,9 @@ const SkinPreview: React.FC<SkinPreviewProps> = ({
                 aria-label="Play/Pause Animation"
                 icon={isPlaying ? <LuPause /> : <LuPlay />}
                 variant="ghost"
+                color="white"
+                _hover={{ bg: "white", color: "black" }}
+                _active={{ bg: "white", color: "black" }}
                 onClick={() => {
                   setIsPlaying(!isPlaying);
                   if (isPlaying) {
@@ -364,7 +376,9 @@ const SkinPreview: React.FC<SkinPreviewProps> = ({
             </Tooltip>
           </HStack>
           <HStack>
-            <Text fontSize="sm">{t("SkinPreview.cape")}</Text>
+            <Text fontSize="sm" color="white">
+              {t("SkinPreview.cape")}
+            </Text>
             <Switch
               isChecked={isCapeVisible}
               onChange={(e) => onCapeVisibilityChange?.(e.target.checked)}
@@ -374,6 +388,9 @@ const SkinPreview: React.FC<SkinPreviewProps> = ({
               <CommonIconButton
                 icon={LuSave}
                 label={t("SkinPreview.button.saveToLocal")}
+                color="white"
+                _hover={{ bg: "white", color: "black" }}
+                _active={{ bg: "white", color: "black" }}
                 onClick={handleSaveSkin}
               />
             )}

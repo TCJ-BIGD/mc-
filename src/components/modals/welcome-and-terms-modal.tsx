@@ -1,6 +1,7 @@
 import {
   Alert,
   AlertIcon,
+  Box,
   Button,
   HStack,
   Image,
@@ -64,7 +65,15 @@ const WelcomeAndTermsModal: React.FC<Omit<ModalProps, "children">> = ({
       <ModalContent borderRadius="md" overflow="hidden">
         <Image alt="banner" src="/images/banner.png" />
         <ModalHeader>
-          🎉&nbsp;&nbsp;{t("WelcomeAndTermsModal.header.title")}
+          <HStack spacing={2}>
+            <Image
+              alt="SDCL"
+              src="/images/icons/Logo_sdcl.svg"
+              boxSize="24px"
+              borderRadius="4px"
+            />
+            <Box>🎉&nbsp;&nbsp;{t("WelcomeAndTermsModal.header.title")}</Box>
+          </HStack>
         </ModalHeader>
         <ModalBody mt={-1}>
           <Text color="gray.500">
@@ -85,6 +94,9 @@ const WelcomeAndTermsModal: React.FC<Omit<ModalProps, "children">> = ({
                 ),
               }}
             />
+          </Text>
+          <Text color="gray.500" mt={3} fontSize="xs" lineHeight="1.6">
+            {t("WelcomeAndTermsModal.body.declaration")}
           </Text>
           {matchedUnstableVersionLabel && (
             <Alert status="warning" mt={3} fontSize="xs-sm" borderRadius="md">

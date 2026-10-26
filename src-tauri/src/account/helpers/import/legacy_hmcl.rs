@@ -1,5 +1,5 @@
+use sdcl_types::error::SJMCLResult;
 use serde::Deserialize;
-use sjmcl_types::error::SJMCLResult;
 use std::collections::HashSet;
 use std::fs;
 use std::str::FromStr;

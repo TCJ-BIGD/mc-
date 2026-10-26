@@ -1,7 +1,7 @@
 pub mod yggdrasil_server;
 
 use rand::seq::IteratorRandom;
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use strum::IntoEnumIterator;
 use tauri::AppHandle;
 use uuid::Uuid;

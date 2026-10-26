@@ -1,9 +1,9 @@
 use futures::{StreamExt, TryStreamExt};
 use lazy_static::lazy_static;
 use regex::{Regex, RegexBuilder};
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::partial::{PartialError, PartialUpdate};
-use sjmcl_types::storage::{Storage, load_json_async, save_json_async};
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::partial::{PartialError, PartialUpdate};
+use sdcl_types::storage::{Storage, load_json_async, save_json_async};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -415,7 +415,7 @@ pub async fn copy_resources_to_instances(
     };
 
   futures::stream::iter(entries)
-    .map(Ok::<_, sjmcl_types::error::SJMCLError>)
+    .map(Ok::<_, sdcl_types::error::SJMCLError>)
     .try_for_each_concurrent(None, move |(src_path, tgt_path)| {
       let semaphore = semaphore.clone();
 
@@ -432,7 +432,7 @@ pub async fn copy_resources_to_instances(
         .await
         .map_err(|_| InstanceError::FileCopyFailed)??;
 
-        Ok::<(), sjmcl_types::error::SJMCLError>(())
+        Ok::<(), sdcl_types::error::SJMCLError>(())
       }
     })
     .await?;
@@ -1016,7 +1016,7 @@ pub fn create_launch_desktop_shortcut(
     .append_pair("id", &instance.id)
     .finish()
     .replace("+", "%20");
-  let url = format!("sjmcl://launch?{}", encoded_id);
+  let url = format!("sdcl://launch?{}", encoded_id);
 
   #[cfg(any(target_os = "windows", target_os = "linux"))]
   let icon_path = {

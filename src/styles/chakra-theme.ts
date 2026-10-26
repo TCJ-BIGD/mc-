@@ -1,6 +1,20 @@
 import { extendTheme } from "@chakra-ui/react";
 import { mode } from "@chakra-ui/theme-tools";
 
+// SDCL design language: white / light-blue surfaces with a saturated blue accent.
+const blueScale = {
+  50: "#EFF6FF",
+  100: "#DBEAFE",
+  200: "#BFDBFE",
+  300: "#93C5FD",
+  400: "#60A5FA",
+  500: "#3B82F6",
+  600: "#2563EB",
+  700: "#1D4ED8",
+  800: "#1E40AF",
+  900: "#1E3A8A",
+};
+
 const subtleButtonVariant = (props: any) => ({
   bg: mode(`${props.colorScheme}.100`, `${props.colorScheme}.700`)(props),
   color: mode(`${props.colorScheme}.700`, `${props.colorScheme}.100`)(props),
@@ -50,9 +64,63 @@ const customGraySolidButtonTheme = {
   },
 };
 
+// Primary actions are a saturated blue with a soft blue glow.
+const primarySolidButtonTheme = {
+  bg: "#2563EB",
+  color: "white",
+  borderWidth: "1px",
+  borderColor: "#3B82F6",
+  boxShadow: "0 4px 14px rgba(37, 99, 235, 0.28)",
+  _hover: {
+    bg: "#1D4ED8",
+    borderColor: "#60A5FA",
+    boxShadow: "0 6px 20px rgba(37, 99, 235, 0.38)",
+    _disabled: {
+      bg: "#93C5FD",
+      borderColor: "#93C5FD",
+      boxShadow: "none",
+    },
+  },
+  _active: {
+    bg: "#1E40AF",
+    borderColor: "#93C5FD",
+    boxShadow: "0 2px 8px rgba(37, 99, 235, 0.4)",
+  },
+  _disabled: {
+    bg: "#BFDBFE",
+    color: "white",
+    borderColor: "#BFDBFE",
+    boxShadow: "none",
+    cursor: "not-allowed",
+    opacity: 0.8,
+    _hover: {
+      bg: "#BFDBFE !important",
+      borderColor: "#BFDBFE !important",
+    },
+    _active: {
+      bg: "#BFDBFE !important",
+    },
+  },
+};
+
+const darkSurfaceStyle = {
+  borderWidth: "1px",
+  borderColor: "rgba(59, 130, 246, 0.16)",
+  bg: "#0E1628",
+  boxShadow: "0 18px 44px rgba(0, 0, 0, 0.55)",
+};
+
 const chakraExtendTheme = extendTheme({
-  initialColorMode: "dark",
-  useSystemColorMode: false,
+  config: {
+    initialColorMode: "light",
+    useSystemColorMode: false,
+  },
+  colors: {
+    blue: blueScale,
+  },
+  shadows: {
+    outline: "0 0 0 3px rgba(59, 130, 246, 0.45)",
+  },
   components: {
     Alert: {
       baseStyle: {
@@ -73,7 +141,9 @@ const chakraExtendTheme = extendTheme({
     },
     Button: {
       baseStyle: {
-        fontWeight: "normal",
+        fontWeight: "600",
+        letterSpacing: "0.01em",
+        borderRadius: "4px",
       },
       defaultProps: {
         size: "sm",
@@ -81,13 +151,35 @@ const chakraExtendTheme = extendTheme({
       variants: {
         subtle: subtleButtonVariant,
         solid: (props: any) => {
-          return props.colorScheme === "gray" ? customGraySolidButtonTheme : {};
+          if (props.colorScheme === "gray") return customGraySolidButtonTheme;
+          if (props.colorScheme === "blue") return primarySolidButtonTheme;
+          return {};
         },
+      },
+    },
+    Card: {
+      baseStyle: {
+        container: {
+          borderRadius: "6px",
+        },
+      },
+    },
+    Checkbox: {
+      defaultProps: {
+        colorScheme: "teal",
+        size: "sm",
       },
     },
     Divider: {
       baseStyle: {
-        borderColor: "var(--chakra-colors-chakra-border-color)", // prevent overwrite
+        borderColor: "var(--sdcl-hairline)",
+        opacity: 1,
+      },
+    },
+    Radio: {
+      defaultProps: {
+        colorScheme: "teal",
+        size: "sm",
       },
     },
     FormLabel: {
@@ -108,12 +200,23 @@ const chakraExtendTheme = extendTheme({
         list: {
           minWidth: "auto",
           py: 1,
+          borderWidth: "1px",
+          borderColor: "blackAlpha.100",
+          borderRadius: "4px",
+          _dark: {
+            bg: "#0E1628",
+            borderColor: "rgba(59, 130, 246, 0.18)",
+          },
         },
       },
     },
     Modal: {
       baseStyle: {
         dialog: {
+          borderRadius: "6px",
+          _dark: {
+            ...darkSurfaceStyle,
+          },
           header: {
             fontSize: "md",
             paddingLeft: 4,
@@ -153,13 +256,21 @@ const chakraExtendTheme = extendTheme({
     Popover: {
       baseStyle: {
         content: {
-          boxShadow: "md",
+          boxShadow: "0 18px 44px rgba(0, 0, 0, 0.45)",
+          borderWidth: "1px",
+          borderColor: "blackAlpha.100",
+          borderRadius: "4px",
+          _dark: {
+            bg: "#0E1628",
+            borderColor: "rgba(59, 130, 246, 0.18)",
+          },
         },
       },
     },
     Switch: {
       defaultProps: {
         size: "sm",
+        colorScheme: "teal",
       },
     },
     Tag: {
@@ -172,6 +283,13 @@ const chakraExtendTheme = extendTheme({
       baseStyle: {
         userSelect: "none",
         fontSize: "xs-sm",
+        bg: "#0B1220",
+        color: "#DBEAFE",
+        borderRadius: "4px",
+        borderWidth: "1px",
+        borderColor: "rgba(59, 130, 246, 0.24)",
+        px: 2,
+        py: 1,
       },
     },
   },

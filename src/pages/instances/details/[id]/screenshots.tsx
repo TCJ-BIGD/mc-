@@ -1,4 +1,5 @@
 import {
+  Box,
   Center,
   IconButton,
   Image,
@@ -83,11 +84,12 @@ const InstanceScreenshotsPage: React.FC = () => {
   const ScreenshotsCard = ({ screenshot }: { screenshot: ScreenshotInfo }) => {
     const [isHovered, setIsHovered] = useState(false);
     return (
-      <div
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        style={{ width: "100%", height: "100%" }}
-      >
+    <Box
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      w="100%"
+      h="100%"
+    >
         <Image
           src={convertFileSrc(screenshot.filePath)}
           alt={screenshot.fileName}
@@ -118,7 +120,7 @@ const InstanceScreenshotsPage: React.FC = () => {
             />
           </Tooltip>
         )}
-      </div>
+      </Box>
     );
   };
 
@@ -133,9 +135,7 @@ const InstanceScreenshotsPage: React.FC = () => {
           cardAspectRatio={16 / 9}
           items={screenshots.map((screenshot) => ({
             cardContent: <ScreenshotsCard screenshot={screenshot} />,
-            sx: {
-              padding: "0 !important",
-            },
+            padding: 0,
           }))}
         />
       ) : (

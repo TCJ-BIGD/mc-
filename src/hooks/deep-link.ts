@@ -1,7 +1,8 @@
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { useEffect, useRef } from "react";
+import { isTauri } from "@/utils/env";
 
-const SJMCL_LINK_PREFIX = "sjmcl://";
+const SDCL_LINK_PREFIX = "sdcl://";
 const EMIT_DEEPLINK_EVENT = "deeplink:emit";
 
 type TriggerRule = RegExp | ((subpath: string) => boolean);
@@ -37,8 +38,8 @@ export const useDeepLink = ({ trigger, onCall }: UseDeepLinkOptions) => {
 
     const handleUrls = (urls: string[]) => {
       urls.forEach((url) => {
-        if (url.startsWith(SJMCL_LINK_PREFIX)) {
-          const subpath = url.slice(SJMCL_LINK_PREFIX.length);
+        if (url.startsWith(SDCL_LINK_PREFIX)) {
+          const subpath = url.slice(SDCL_LINK_PREFIX.length);
           if (matchSubpath(subpath, trigger)) {
             onCall(url, subpath);
           }
@@ -52,6 +53,8 @@ export const useDeepLink = ({ trigger, onCall }: UseDeepLinkOptions) => {
     };
 
     const setup = async () => {
+      if (!isTauri()) return; // no deep-link backend in plain-browser preview
+
       if (!didInit.current) {
         didInit.current = true;
 

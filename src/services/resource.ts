@@ -15,6 +15,7 @@ import {
 import { InvokeResponse } from "@/models/response";
 import { getResourceCompatibleModLoader } from "@/utils/resource";
 import { responseHandler } from "@/utils/response";
+import { isTauri } from "@/utils/env";
 
 export const RESOURCE_REFRESH_EVENT = "instance:refresh-resource-list";
 
@@ -201,6 +202,8 @@ export class ResourceService {
   static onResourceRefresh(
     callback: (payload: OtherResourceType) => void
   ): () => void {
+    if (!isTauri()) return () => {};
+
     const unlisten = getCurrentWebview().listen<OtherResourceType>(
       RESOURCE_REFRESH_EVENT,
       (event) => {

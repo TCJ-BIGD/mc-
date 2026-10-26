@@ -1,6 +1,4 @@
 import {
-  Avatar,
-  AvatarGroup,
   Button,
   HStack,
   Text,
@@ -66,9 +64,26 @@ const AboutSettingsPage = () => {
     setCheckingUpdate(false);
   }, [handleCheckLauncherUpdate, t, toast, closeToast, openSharedModal]);
 
-  const avatarUserList = ["UNIkeEN", "xunying123", "SundayChen"];
-
   const aboutSettingGroups: OptionItemGroupProps[] = [
+    {
+      title: t("AboutSettingsPage.workDeclaration.title"),
+      items: [
+        {
+          title: t("AboutSettingsPage.workDeclaration.modifiedCopyright.title"),
+          description: t(
+            "AboutSettingsPage.workDeclaration.modifiedCopyright.description"
+          ),
+          children: <></>,
+        },
+        {
+          title: t("AboutSettingsPage.workDeclaration.changelog.title"),
+          description: t(
+            "AboutSettingsPage.workDeclaration.changelog.description"
+          ),
+          children: <></>,
+        },
+      ],
+    },
     {
       title: t("AboutSettingsPage.about.title"),
       items: [
@@ -108,35 +123,6 @@ const AboutSettingsPage = () => {
           ),
         },
         {
-          title: t("AboutSettingsPage.about.settings.contributors.title"),
-          children: (
-            <HStack spacing={2.5}>
-              <AvatarGroup size="xs" spacing={-2}>
-                {avatarUserList.map((username) => (
-                  <Avatar
-                    key={username}
-                    name={username}
-                    src={`https://avatars.githubusercontent.com/${username}`}
-                  />
-                ))}
-              </AvatarGroup>
-              <CommonIconButton
-                label="https://github.com/UNIkeEN/SJMCL/graphs/contributors?all=1"
-                icon="external"
-                withTooltip
-                tooltipPlacement="bottom-end"
-                size="xs"
-                h={18}
-                onClick={() => {
-                  openUrl(
-                    "https://github.com/UNIkeEN/SJMCL/graphs/contributors?all=1"
-                  );
-                }}
-              />
-            </HStack>
-          ),
-        },
-        {
           title: t("AboutSettingsPage.about.settings.sourceCode.title"),
           children: (
             <CommonIconButton
@@ -148,22 +134,6 @@ const AboutSettingsPage = () => {
               h={18}
               onClick={() => {
                 openUrl("https://github.com/UNIkeEN/SJMCL");
-              }}
-            />
-          ),
-        },
-        {
-          title: t("AboutSettingsPage.about.settings.aboutSJMC.title"),
-          children: (
-            <CommonIconButton
-              label="https://mc.sjtu.cn/welcome/content/3/"
-              icon="external"
-              withTooltip
-              tooltipPlacement="bottom-end"
-              size="xs"
-              h={18}
-              onClick={() => {
-                openUrl("https://mc.sjtu.cn/welcome/content/3/");
               }}
             />
           ),
@@ -195,31 +165,28 @@ const AboutSettingsPage = () => {
       title: t("AboutSettingsPage.legalInfo.title"),
       items: [
         {
-          title: t("AboutSettingsPage.legalInfo.settings.copyright.title"),
-          description: t(
-            "AboutSettingsPage.legalInfo.settings.copyright.description"
-          ),
-          children: <></>,
-        },
-        {
-          title: t("AboutSettingsPage.legalInfo.settings.userAgreement.title"),
+          title: "基于 SJMCL 二次开发 / Based on SJMCL",
+          description: "https://github.com/UNIkeEN/SJMCL",
           children: (
             <CommonIconButton
-              label={t(
-                "AboutSettingsPage.legalInfo.settings.userAgreement.url"
-              )}
+              label="https://github.com/UNIkeEN/SJMCL"
               icon="external"
               withTooltip
               tooltipPlacement="bottom-end"
               size="xs"
               h={18}
               onClick={() => {
-                openUrl(
-                  t("AboutSettingsPage.legalInfo.settings.userAgreement.url")
-                );
+                openUrl("https://github.com/UNIkeEN/SJMCL");
               }}
             />
           ),
+        },
+        {
+          title: t("AboutSettingsPage.legalInfo.settings.copyright.title"),
+          description: t(
+            "AboutSettingsPage.legalInfo.settings.copyright.description"
+          ),
+          children: <></>,
         },
         {
           title: t(

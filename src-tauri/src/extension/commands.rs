@@ -1,6 +1,6 @@
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::storage::Storage;
 use semver::Version;
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::storage::Storage;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;

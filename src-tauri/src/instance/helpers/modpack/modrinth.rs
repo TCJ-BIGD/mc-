@@ -1,8 +1,8 @@
 use async_trait::async_trait;
+use sdcl_macros::serialize_skip_none;
+use sdcl_types::error::SJMCLResult;
 use serde::{Deserialize, Serialize};
 use sha1::Digest;
-use sjmcl_macros::serialize_skip_none;
-use sjmcl_types::error::SJMCLResult;
 use smart_default::SmartDefault;
 use std::collections::HashMap;
 use std::fs::File;
@@ -25,6 +25,7 @@ use crate::resource::helpers::{
 use crate::resource::models::OtherResourceSource;
 use crate::tasks::PTaskParam;
 use crate::tasks::download::DownloadParam;
+use crate::utils::fs::normalize_relative_path;
 
 structstruck::strike! {
 #[strikethrough[serialize_skip_none]]
@@ -136,10 +137,14 @@ impl ModpackManifest for ModrinthManifest {
           .downloads
           .first()
           .ok_or(InstanceError::InvalidSourcePath)?;
+        // Normalize the remote-controlled path to block `..` / absolute traversal
+        // that could write outside the instance directory (zip-slip style write).
+        let relative_path = normalize_relative_path(Path::new(&file.path))
+          .map_err(|_| InstanceError::InvalidSourcePath)?;
         Ok(PTaskParam::Download(DownloadParam {
           src: url::Url::parse(download_url).map_err(|_| InstanceError::InvalidSourcePath)?,
           sha1: Some(file.hashes.sha1.clone()),
-          dest: instance_path.join(&file.path),
+          dest: instance_path.join(relative_path),
           filename: None,
         }))
       })

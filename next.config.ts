@@ -7,6 +7,9 @@ const nextConfig = {
   // Ensure Next.js uses SSG instead of SSR
   // https://nextjs.org/docs/pages/building-your-application/deploying/static-exports
   output: "export",
+  // Allow running a throwaway dev build directory (used for quick previews
+  // when the default .next folder is locked by another process).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Note: This feature is required to use the Next.js Image component in SSG mode.
   // See https://nextjs.org/docs/messages/export-image-api for different workarounds.
   images: {

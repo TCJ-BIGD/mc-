@@ -144,7 +144,7 @@ const AppearanceSettingsPage = () => {
 
           let newSelectedBgKey;
           if (customBgList.length === 1) {
-            newSelectedBgKey = `${builtInBgPrefix}Florwyn`;
+            newSelectedBgKey = `${builtInBgPrefix}SDCL`;
             if (appearanceConfigs.background.randomCustom)
               update("appearance.background.randomCustom", false);
           } else {
@@ -319,24 +319,26 @@ const AppearanceSettingsPage = () => {
   };
 
   const PresetBackgroundList = () => {
-    const presetBgList = ["Florwyn", "SJTU-eastgate"];
+    const presetBgList = [
+      { key: "HeroBlue", ext: "svg" },
+      { key: "SDCL", ext: "svg" },
+      { key: "Florwyn", ext: "jpg" },
+      { key: "SJTU-eastgate", ext: "jpg" },
+    ];
 
     return (
       <Wrap spacing={3.5} justify="right">
-        {presetBgList.map((bg) => (
-          <WrapItem key={bg}>
+        {presetBgList.map(({ key, ext }) => (
+          <WrapItem key={key}>
             <BackgroundCard
-              bgAlt={bg}
-              bgSrc={`/images/backgrounds/${bg}-thumbnail.jpg`}
-              selected={selectedBgKey === bg}
+              bgAlt={key}
+              bgSrc={`/images/backgrounds/${key}-thumbnail.${ext}`}
+              selected={selectedBgKey === key}
               onSelect={() =>
-                update(
-                  "appearance.background.choice",
-                  `${builtInBgPrefix}${bg}`
-                )
+                update("appearance.background.choice", `${builtInBgPrefix}${key}`)
               }
               label={t(
-                `AppearanceSettingsPage.background.presetBgList.${bg}.name`
+                `AppearanceSettingsPage.background.presetBgList.${key}.name`
               )}
             />
           </WrapItem>
@@ -451,6 +453,21 @@ const AppearanceSettingsPage = () => {
                   "appearance.theme.useLiquidGlassDesign",
                   e.target.checked
                 );
+              }}
+            />
+          ),
+        },
+        {
+          title: t("AppearanceSettingsPage.theme.settings.glassPanels.title"),
+          description: t(
+            "AppearanceSettingsPage.theme.settings.glassPanels.description"
+          ),
+          children: (
+            <Switch
+              colorScheme={primaryColor}
+              isChecked={appearanceConfigs.theme.glassPanels}
+              onChange={(e) => {
+                update("appearance.theme.glassPanels", e.target.checked);
               }}
             />
           ),

@@ -84,9 +84,9 @@ const DevToolbarContent: React.FC = () => {
           }
           break;
         case "deeplink": {
-          const deeplink = trimmedPath.startsWith("sjmcl://")
+          const deeplink = trimmedPath.startsWith("sdcl://")
             ? trimmedPath
-            : `sjmcl://${trimmedPath}`;
+            : `sdcl://${trimmedPath}`;
           emitDeepLink([deeplink]);
           setInputValue("");
           break;
@@ -179,7 +179,7 @@ const DevToolbarContent: React.FC = () => {
         icon={<LuFlaskConical />}
         aria-label="Open dev test page"
         variant="ghost"
-        onClick={() => router.push("/dev-test")}
+        onClick={() => router.push("/settings/dev")}
       />
     </HStack>
   );

@@ -1,9 +1,4 @@
-import {
-  Button,
-  ButtonProps,
-  useColorModeValue,
-  useTheme,
-} from "@chakra-ui/react";
+import { Button, ButtonProps, useColorModeValue } from "@chakra-ui/react";
 import React from "react";
 
 interface SelectableButtonProps extends ButtonProps {
@@ -11,35 +6,42 @@ interface SelectableButtonProps extends ButtonProps {
   bgColorScheme?: string;
 }
 
+// SDCL signature: the selected entry flips to ink black with white text and a
+// blue hairline, so the active item reads instantly against the light shell.
 const SelectableButton: React.FC<SelectableButtonProps> = ({
   isSelected = false,
-  bgColorScheme = "",
-  colorScheme = "gray",
   children,
   ...props
 }) => {
-  const theme = useTheme();
-
-  const _bgColorScheme = useColorModeValue("blackAlpha", "whiteAlpha");
-  bgColorScheme = bgColorScheme || _bgColorScheme;
-
-  let selectedBg = theme.colors[bgColorScheme][200];
-  const selectedColor = theme.colors[colorScheme][useColorModeValue(900, 100)];
-  const defaultColor = theme.colors[colorScheme][useColorModeValue(600, 400)];
+  const hoverBg = useColorModeValue(
+    "rgba(37, 99, 235, 0.08)",
+    "rgba(59, 130, 246, 0.1)"
+  );
+  const activeBg = useColorModeValue(
+    "rgba(37, 99, 235, 0.14)",
+    "rgba(59, 130, 246, 0.16)"
+  );
 
   return (
     <Button
       variant="ghost"
-      bg={isSelected ? selectedBg : "transparent"}
-      color={isSelected ? selectedColor : defaultColor}
+      bg={isSelected ? "#000000" : "transparent"}
+      color={isSelected ? "white" : undefined}
+      borderWidth="1px"
+      borderColor={isSelected ? "rgba(59, 130, 246, 0.45)" : "transparent"}
+      boxShadow={isSelected ? "0 0 14px rgba(59, 130, 246, 0.2)" : "none"}
+      borderRadius="4px"
       textAlign="left"
       justifyContent="flex-start"
       overflow="hidden"
       _hover={{
-        bg: isSelected ? selectedBg : theme.colors[bgColorScheme][100],
+        bg: isSelected ? "#0a0a0a" : hoverBg,
+        borderColor: isSelected
+          ? "rgba(59, 130, 246, 0.7)"
+          : "rgba(59, 130, 246, 0.16)",
       }}
       _active={{
-        bg: theme.colors[bgColorScheme][300],
+        bg: isSelected ? "#000000" : activeBg,
       }}
       {...props}
     >

@@ -4,8 +4,8 @@ use cache::{
   RESOURCE_TRANSLATION_CACHE_EXPIRY_HOURS, ResourceTranslationEntry, ResourceTranslationsCache,
 };
 use futures::StreamExt;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
-use sjmcl_types::storage::Storage;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::storage::Storage;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 

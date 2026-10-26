@@ -21,6 +21,7 @@ import {
   StepTitle,
   Stepper,
   Text,
+  VStack,
   useDisclosure,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
@@ -71,6 +72,7 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
   const [errorPaused, setErrorPaused] = useState<boolean>(false);
   const [errorDesc, setErrorDesc] = useState<string>("");
   const [activeStep, setActiveStep] = useState<number>(-1);
+  const [noPlayerBlocked, setNoPlayerBlocked] = useState<boolean>(false);
 
   const previousStep = useRef<number>(-1);
   const candidatePlayers = getPlayerList();
@@ -115,6 +117,7 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
   // Reset the local instance override when a new instance request arrives.
   useEffect(() => {
     setPickedInstance(undefined);
+    setNoPlayerBlocked(false);
   }, [instanceId]);
 
   // Reset the local player override when a new player request arrives.
@@ -272,12 +275,9 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
 
     if (candidatePlayers === undefined) return;
     if (!candidatePlayers.length) {
-      toast({
-        title: t("LaunchProcessModal.toast.noSelectedPlayer"),
-        status: "warning",
-      });
-      router.push("/accounts");
-      handleCloseModalWithCancel();
+      // Do not silently close the modal and bounce to /accounts.
+      // Keep it open with a clear guidance panel instead.
+      if (!noPlayerBlocked) setNoPlayerBlocked(true);
       return;
     }
     if (!effectiveSelectedPlayer) {
@@ -358,48 +358,68 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody minH="12rem">
-          <Stepper
-            index={activeStep}
-            orientation="vertical"
-            h="12rem"
-            gap="0"
-            size="sm"
-            colorScheme={errorPaused ? "red" : primaryColor}
-          >
-            {launchProcessSteps.map((step, index) => (
-              <Step key={index}>
-                <StepIndicator>
-                  <StepStatus
-                    complete={<StepIcon />}
-                    incomplete={<StepNumber />}
-                    active={
-                      errorPaused ? (
-                        <Icon as={LuX} color="red.500" />
-                      ) : (
-                        <StepNumber />
-                      )
-                    }
-                  />
-                </StepIndicator>
-                <Box flexShrink="0">
-                  <StepTitle>
-                    <HStack>
-                      <Text>{t(`LaunchProcessModal.step.${step.label}`)}</Text>
-                      {index === activeStep && !errorPaused && (
-                        <BeatLoader size={12} color="gray" />
-                      )}
-                    </HStack>
-                  </StepTitle>
-                  {errorPaused && errorDesc && index === activeStep && (
-                    <StepDescription color="red.600">
-                      {errorDesc}
-                    </StepDescription>
-                  )}
-                </Box>
-                <StepSeparator />
-              </Step>
-            ))}
-          </Stepper>
+          {noPlayerBlocked ? (
+            <VStack align="stretch" spacing={4} py={2}>
+              <Text fontSize="md" fontWeight="bold">
+                {t("LaunchProcessModal.noPlayer.title")}
+              </Text>
+              <Text color="chakra-subtle-text" whiteSpace="pre-line">
+                {t("LaunchProcessModal.noPlayer.description")}
+              </Text>
+              <Button
+                colorScheme={primaryColor}
+                onClick={() => {
+                  router.push("/accounts");
+                  closeSharedModal("launch");
+                }}
+              >
+                {t("LaunchProcessModal.noPlayer.goCreate")}
+              </Button>
+            </VStack>
+          ) : (
+            <Stepper
+              index={activeStep}
+              orientation="vertical"
+              h="12rem"
+              gap="0"
+              size="sm"
+              colorScheme={errorPaused ? "red" : primaryColor}
+            >
+              {launchProcessSteps.map((step, index) => (
+                <Step key={index}>
+                  <StepIndicator>
+                    <StepStatus
+                      complete={<StepIcon />}
+                      incomplete={<StepNumber />}
+                      active={
+                        errorPaused ? (
+                          <Icon as={LuX} color="red.500" />
+                        ) : (
+                          <StepNumber />
+                        )
+                      }
+                    />
+                  </StepIndicator>
+                  <Box flexShrink="0">
+                    <StepTitle>
+                      <HStack>
+                        <Text>{t(`LaunchProcessModal.step.${step.label}`)}</Text>
+                        {index === activeStep && !errorPaused && (
+                          <BeatLoader size={12} color="gray" />
+                        )}
+                      </HStack>
+                    </StepTitle>
+                    {errorPaused && errorDesc && index === activeStep && (
+                      <StepDescription color="red.600">
+                        {errorDesc}
+                      </StepDescription>
+                    )}
+                  </Box>
+                  <StepSeparator />
+                </Step>
+              ))}
+            </Stepper>
+          )}
         </ModalBody>
         <ModalFooter>
           <Button variant="ghost" onClick={handleCloseModalWithCancel}>

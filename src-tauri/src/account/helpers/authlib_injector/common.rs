@@ -1,7 +1,7 @@
 use base64::Engine;
 use base64::engine::general_purpose;
+use sdcl_types::error::SJMCLResult;
 use serde_json::json;
-use sjmcl_types::error::SJMCLResult;
 use std::str::FromStr;
 use strum::IntoEnumIterator;
 use tauri::{AppHandle, Manager};

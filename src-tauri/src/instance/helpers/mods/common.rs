@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use image::imageops::FilterType;
 use regex::RegexBuilder;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::io::{Cursor, Read, Seek};
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;

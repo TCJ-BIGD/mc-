@@ -3,6 +3,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { LaunchingState } from "@/models/launch";
 import { InvokeResponse } from "@/models/response";
 import { responseHandler } from "@/utils/response";
+import { isTauri } from "@/utils/env";
 
 export const GAME_PROCESS_OUTPUT_EVENT = "launch:game-process-output";
 
@@ -126,6 +127,8 @@ export class LaunchService {
    * @param callback The callback function to be called when the game log is output.
    */
   static onGameProcessOutput(callback: (payload: string) => void) {
+    if (!isTauri()) return () => {};
+
     const unlisten = getCurrentWebview().listen<string>(
       GAME_PROCESS_OUTPUT_EVENT,
       (event) => {

@@ -5,8 +5,8 @@ use misc::{
   ModrinthProject, ModrinthSearchRes, ModrinthVersionPack, get_modrinth_api, make_modrinth_request,
   map_modrinth_file_to_version_pack,
 };
+use sdcl_types::error::SJMCLResult;
 use sha1::{Digest, Sha1};
-use sjmcl_types::error::SJMCLResult;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};

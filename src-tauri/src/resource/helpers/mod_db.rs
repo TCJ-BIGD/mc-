@@ -1,4 +1,4 @@
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};

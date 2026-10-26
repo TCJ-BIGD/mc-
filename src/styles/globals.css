@@ -26,6 +26,28 @@ body img {
 }
 
 
+/* SDCL design tokens */
+:root {
+  --sdcl-accent: #3b82f6;
+  --sdcl-accent-soft: rgba(59, 130, 246, 0.16);
+  --sdcl-accent-line: rgba(59, 130, 246, 0.32);
+  --sdcl-ink: #0b1220;
+  --sdcl-surface: #ffffff;
+  --sdcl-surface-2: #f3f7ff;
+  --sdcl-hairline: rgba(37, 99, 235, 0.14);
+}
+
+[data-theme="dark"],
+body.chakra-ui-dark {
+  --sdcl-hairline: rgba(59, 130, 246, 0.18);
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.24);
+  color: inherit;
+}
+
+
 /* scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -40,19 +62,78 @@ body img {
 
 ::-webkit-scrollbar-thumb {
   border-radius: 2px;
-  background-color: var(--chakra-colors-blackAlpha-300);
+  background-color: rgba(37, 99, 235, 0.22);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--chakra-colors-blackAlpha-500);
+  background-color: rgba(37, 99, 235, 0.4);
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background-color: var(--chakra-colors-whiteAlpha-500);
+  background-color: rgba(96, 165, 250, 0.22);
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--chakra-colors-whiteAlpha-700);
+  background-color: rgba(96, 165, 250, 0.45);
+}
+
+
+/* ambient blue light layer */
+.sdcl-ambient {
+  background:
+    radial-gradient(
+      42rem 30rem at 8% 0%,
+      rgba(59, 130, 246, 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      36rem 28rem at 92% 8%,
+      rgba(96, 165, 250, 0.16),
+      transparent 72%
+    ),
+    radial-gradient(
+      50rem 34rem at 60% 108%,
+      rgba(37, 99, 235, 0.1),
+      transparent 76%
+    );
+  animation: sdcl-ambient-drift 18s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+[data-theme="dark"] .sdcl-ambient {
+  background:
+    radial-gradient(
+      44rem 32rem at 6% 0%,
+      rgba(59, 130, 246, 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      38rem 30rem at 94% 6%,
+      rgba(96, 165, 250, 0.14),
+      transparent 72%
+    ),
+    radial-gradient(
+      48rem 34rem at 62% 106%,
+      rgba(8, 15, 32, 0.7),
+      transparent 78%
+    );
+}
+
+@keyframes sdcl-ambient-drift {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdcl-ambient {
+    animation: none;
+  }
 }
 
 
@@ -64,6 +145,10 @@ body img {
 .secondary-text {
   color: var(--chakra-colors-gray-500);
   line-height: var(--chakra-lineHeights-4);
+}
+
+[data-theme="dark"] .secondary-text {
+  color: rgba(191, 219, 254, 0.62);
 }
 
 .warning-text {

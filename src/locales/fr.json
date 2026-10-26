@@ -73,6 +73,17 @@
           "description": "Ce projet est sous licence GNU General Public License v3.0 (avec conditions supplémentaires)"
         }
       }
+    },
+    "workDeclaration": {
+      "changelog": {
+        "description": "Records SDCL's own modifications, separate from SJMCL's original history.",
+        "title": "SDCL changelog"
+      },
+      "modifiedCopyright": {
+        "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors.",
+        "title": "Copyright of modifications"
+      },
+      "title": "SDCL work declaration"
     }
   },
   "AccountsPage": {
@@ -89,6 +100,14 @@
     "viewTypeList": {
       "grid": "Vue en grille",
       "list": "Vue en liste"
+    },
+    "title": "Accounts",
+    "view": {
+      "players": "Players",
+      "worlds": "Worlds"
+    },
+    "worlds": {
+      "instanceAll": "All Instances"
     }
   },
   "AddAndImportInstancePage": {
@@ -290,6 +309,10 @@
             "simplified": "Simplifié",
             "adaptive": "Adaptatif"
           }
+        },
+        "glassPanels": {
+          "description": "Une fois activé, les panneaux deviennent du verre translucide laissant voir l'arrière-plan.",
+          "title": "Panneaux en verre"
         }
       }
     },
@@ -333,6 +356,12 @@
         },
         "SJTU-eastgate": {
           "name": "Porte Est SJTU"
+        },
+        "HeroBlue": {
+          "name": "Bleu Héros"
+        },
+        "SDCL": {
+          "name": "SDCL Sarcelle"
         }
       }
     },
@@ -1401,7 +1430,11 @@
       "accounts": "Comptes",
       "discover": "Découvrir",
       "search": "Recherche",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "assets": "Biens",
+      "downloads": "Téléchargements",
+      "home": "Accueil",
+      "mods": "Mods"
     }
   },
   "HelpSettingsPage": {
@@ -1741,7 +1774,8 @@
   "LaunchPage": {
     "button": {
       "launch": "Lancer le jeu",
-      "instanceSettings": "Configuration de l'instance"
+      "instanceSettings": "Configuration de l'instance",
+      "addInstance": "Add Game Instance"
     },
     "SwitchButton": {
       "tooltip": {
@@ -1753,7 +1787,8 @@
     },
     "Text": {
       "noSelectedPlayer": "Aucun joueur sélectionné",
-      "noSelectedGame": "Aucune instance de jeu sélectionnée"
+      "noSelectedGame": "Aucune instance de jeu sélectionnée",
+      "noSelectedGameHint": "Create or import a game instance, then click the button at the bottom right to launch."
     }
   },
   "LaunchProcessModal": {
@@ -1769,6 +1804,11 @@
     "toast": {
       "noSelectedPlayer": "Veuillez d'abord ajouter et sélectionner un joueur",
       "noSelectedInstance": "Veuillez d'abord ajouter et sélectionner une instance de jeu"
+    },
+    "noPlayer": {
+      "description": "Before launching, please add a game profile (account). You can create an offline profile, or sign in with Microsoft / a third-party auth server.",
+      "goCreate": "Create a profile",
+      "title": "A game profile is required first"
     }
   },
   "LoaderSelector": {
@@ -3238,7 +3278,8 @@
       "title": "Bienvenue !"
     },
     "body": {
-      "text": "Bienvenue sur SJMCL ! Avant de commencer, veuillez lire et accepter notre <terms>Accord d'utilisateur</terms>."
+      "text": "Bienvenue sur SJMCL ! Avant de commencer, veuillez lire et accepter notre <terms>Accord d'utilisateur</terms>.",
+      "declaration": "SDCL is a Minecraft launcher based on SJMCL; the modified portions are copyrighted by SDCL contributors."
     },
     "warning": {
       "unstableVersion": "Vous utilisez actuellement SJMCL (version {{versionLabel}}). Certaines fonctionnalités peuvent être instables ou encore en développement. Nous vous invitons à signaler tout problème d'utilisation ou à soumettre vos suggestions d'amélioration.",
@@ -3255,5 +3296,31 @@
     "header": {
       "title": "Données de base du monde - {{worldName}}"
     }
+  },
+  "DownloadsPage": {
+    "game": {
+      "button": "Choisir une version du jeu",
+      "description": "Choisissez n'importe quelle version stable, snapshot ou ancienne, et installez en même temps Fabric, Forge, NeoForge, Quilt et d'autres loaders de mods.",
+      "modpack": {
+        "description": "Recherchez et téléchargez des modpacks depuis CurseForge / Modrinth",
+        "title": "Modpacks"
+      },
+      "moreOptions": "Autres téléchargements",
+      "server": {
+        "description": "Téléchargez les fichiers serveur d'une version spécifique",
+        "title": "Serveur"
+      },
+      "title": "Télécharger Minecraft",
+      "version": {
+        "description": "Parcourez la liste des versions de Minecraft et installez-les dans une nouvelle instance",
+        "title": "Versions du jeu"
+      }
+    },
+    "tab": {
+      "game": "Versions du jeu",
+      "mod": "Mods",
+      "tasks": "Téléchargements"
+    },
+    "title": "Téléchargements"
   }
 }

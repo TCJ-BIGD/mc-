@@ -1,6 +1,6 @@
 use base64::{Engine, engine::general_purpose};
 use font_loader::system_fonts;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_http::reqwest;

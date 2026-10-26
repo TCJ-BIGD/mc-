@@ -1,7 +1,7 @@
+use sdcl_types::error::SJMCLError;
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::storage::Storage;
 use serde_json::{Value, json};
-use sjmcl_types::error::SJMCLError;
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::storage::Storage;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
@@ -335,6 +335,14 @@ pub async fn clear_download_cache(app: AppHandle) -> SJMCLResult<()> {
 
 #[tauri::command]
 pub async fn check_launcher_update(app: AppHandle) -> SJMCLResult<VersionMetaInfo> {
+  // SDCL: 更新检查已禁用时，直接返回「已是最新」，避免前端弹出错误提示。
+  if !updater::UPDATE_CHECK_ENABLED {
+    return Ok(VersionMetaInfo {
+      version: "up2date".to_string(),
+      ..Default::default()
+    });
+  }
+
   let config_binding = app.state::<Mutex<LauncherConfig>>();
   let (current_version, build_type) = {
     let config_state = config_binding.lock()?;

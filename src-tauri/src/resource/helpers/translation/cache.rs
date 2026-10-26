@@ -1,7 +1,7 @@
 use crate::APP_DATA_DIR;
 use crate::resource::models::OtherResourceSource;
+use sdcl_types::storage::Storage;
 use serde::{Deserialize, Serialize};
-use sjmcl_types::storage::Storage;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};

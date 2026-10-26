@@ -1,4 +1,4 @@
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::io;
 use std::process::{Command, ExitStatus};
 

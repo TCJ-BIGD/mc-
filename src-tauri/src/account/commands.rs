@@ -1,5 +1,5 @@
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::storage::Storage;
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::storage::Storage;
 use std::path::Path;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};

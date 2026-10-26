@@ -7,6 +7,7 @@ import { LuMaximize2, LuMinimize2, LuMinus, LuX } from "react-icons/lu";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
+import { isTauri } from "@/utils/env";
 
 const MainWindowExtensionTitle = () => {
   const { t } = useTranslation();
@@ -69,14 +70,15 @@ const WindowTitlebar = () => {
   const [isMainWindow, setIsMainWindow] = useState(true);
   const [windowTitle, setWindowTitle] = useState("");
 
-  const titlebarBg = useColorModeValue("whiteAlpha.600", "blackAlpha.500");
+  const titlebarBg = useColorModeValue("whiteAlpha.700", "#0b1220");
   const titlebarBorderColor = useColorModeValue(
     "blackAlpha.200",
-    "whiteAlpha.300"
+    "rgba(59, 130, 246, 0.14)"
   );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!isTauri()) return; // plain-browser preview: no native window to drive
 
     const currentWindow = getCurrentWindow();
     const isMain = currentWindow.label === "main";
@@ -104,6 +106,7 @@ const WindowTitlebar = () => {
       icon: LuMinus,
       label: "Minimize",
       onClick: async () => {
+        if (!isTauri()) return;
         await getCurrentWindow().minimize();
       },
     },
@@ -111,6 +114,7 @@ const WindowTitlebar = () => {
       icon: isLinuxMaximized ? LuMinimize2 : LuMaximize2,
       label: "Maximize",
       onClick: async () => {
+        if (!isTauri()) return;
         await getCurrentWindow().toggleMaximize();
       },
     },
@@ -118,6 +122,7 @@ const WindowTitlebar = () => {
       icon: LuX,
       label: "Close",
       onClick: async () => {
+        if (!isTauri()) return;
         await getCurrentWindow().close();
       },
       colorScheme: "red",
@@ -237,8 +242,8 @@ const WindowTitlebar = () => {
       >
         {(isWindows || isLinux) && (
           <Image
-            src="/images/icons/Logo_32x32.png"
-            alt="SJMCL"
+            src="/images/icons/Logo_sdcl.svg"
+            alt="SDCL"
             boxSize="16px"
           />
         )}

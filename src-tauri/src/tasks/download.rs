@@ -1,8 +1,8 @@
 use async_speed_limit::Limiter;
 use futures::StreamExt;
 use futures::stream::TryStreamExt;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::error::Error;
 use std::future::Future;
 use std::path::PathBuf;
@@ -195,7 +195,9 @@ impl DownloadTask {
       async move {
         let (resp, total_progress) = Self::create_resp_stream(&app_handle, current, &param).await?;
         let stream = ProgressStream::new(resp, task_handle.clone());
-        tokio::fs::create_dir_all(&self.dest_path.parent().unwrap()).await?;
+        if let Some(parent) = self.dest_path.parent() {
+          tokio::fs::create_dir_all(parent).await?;
+        }
         let mut file = if current == 0 {
           tokio::fs::File::create(&self.dest_path).await?
         } else {

@@ -1,12 +1,13 @@
 {
-  "name": "sjmcl",
+  "name": "sdcl",
   "version": "1.3.2",
   "private": true,
   "browserslist": [
     "Safari >= 14"
   ],
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",

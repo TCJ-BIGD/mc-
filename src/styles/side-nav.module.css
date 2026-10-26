@@ -1,0 +1,91 @@
+.nav {
+  --sdcl-nav-fg: rgba(15, 118, 110, 0.82);
+  --sdcl-nav-hover: rgba(20, 184, 166, 0.08);
+
+  position: relative;
+  display: flex;
+  flex: 0 0 184px;
+  width: 184px;
+  height: 100%;
+  min-height: 0;
+  background: #ffffff;
+  border-right: 1px solid var(--sdcl-hairline);
+  transition:
+    width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    flex-basis 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:global(body.chakra-ui-dark) .nav {
+  --sdcl-nav-fg: rgba(95, 255, 191, 0.78);
+  --sdcl-nav-hover: rgba(95, 255, 191, 0.11);
+
+  background: #0e1628;
+}
+
+.nav[data-simplified="true"] {
+  flex: 0 0 68px;
+  width: 68px;
+}
+
+.brand {
+  min-height: 26px;
+  user-select: none;
+}
+
+.brandText {
+  font-family: Trebuchet MS, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--sdcl-nav-fg);
+}
+
+.tabButton {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  color: var(--sdcl-nav-fg);
+  background: transparent;
+  font-size: var(--chakra-fontSizes-sm);
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tabButton:hover {
+  color: var(--sdcl-nav-fg);
+  background: var(--sdcl-nav-hover);
+}
+
+.tabButton[aria-selected="true"] {
+  color: #ffffff;
+  background: #000000;
+  border-color: rgba(95, 255, 191, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(95, 255, 191, 0.1),
+    0 0 16px rgba(95, 255, 191, 0.24);
+}
+
+.tabButton[aria-selected="true"] svg {
+  color: #5fffb9;
+}
+
+.tabButton:focus-visible {
+  outline: 2px solid var(--sdcl-nav-fg);
+  outline-offset: 1px;
+}
+
+.nav[data-simplified="true"] .tabButton {
+  justify-content: center;
+  padding: 0;
+}

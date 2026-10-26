@@ -1,9 +1,9 @@
 // https://mc1122modtutorialdocs-sphinx.readthedocs.io/zh-cn/latest/mainclass/01_mcmodinfo.html
 
 use async_trait::async_trait;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::io::{Read, Seek};
 use std::path::Path;
 use tokio;

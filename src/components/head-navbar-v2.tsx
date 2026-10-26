@@ -63,22 +63,14 @@ const HeadNavBar = () => {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // tab color settings (we do not use chakra's Tab here because lack of dark style support and indicator animation)
+  // SDCL style: the active tab is an ink-black pill with white text and a blue hairline.
   const unselectTabColor = useColorModeValue("gray.600", "gray.400");
-  const selectedTextColor = useColorModeValue(
-    `${primaryColor}.700`,
-    `${primaryColor}.100`
-  );
-  const indicatorBg = useColorModeValue(
-    `var(--chakra-colors-${primaryColor}-100)`,
-    `var(--chakra-colors-${primaryColor}-700)`
-  );
-  const indicatorBorder = useColorModeValue(
-    `var(--chakra-colors-${primaryColor}-200)`,
-    `var(--chakra-colors-${primaryColor}-500)`
-  );
+  const selectedTextColor = "white";
+  const indicatorBg = "#000000";
+  const indicatorBorder = "rgba(59, 130, 246, 0.55)";
   const hoverBg = useColorModeValue(
     `var(--chakra-colors-${primaryColor}-50)`,
-    "rgba(255, 255, 255, 0.08)"
+    "rgba(59, 130, 246, 0.1)"
   );
 
   const navList = useMemo<

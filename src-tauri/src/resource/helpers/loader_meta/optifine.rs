@@ -1,4 +1,4 @@
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use std::ffi::OsStr;
 use tauri::Manager;
 use tauri_plugin_http::reqwest;

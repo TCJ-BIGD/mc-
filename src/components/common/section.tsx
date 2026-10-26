@@ -56,7 +56,12 @@ export const Section: React.FC<SectionProps> = ({
   return (
     <Box {...props}>
       {(isAccordion || title || description || titleExtra || headExtra) && (
-        <Flex alignItems="stretch" flexShrink={0} mb={isOpen ? 2.5 : 0}>
+        <Flex
+          alignItems="stretch"
+          flexShrink={0}
+          mb={isOpen ? 2.5 : 0}
+          className="sdcl-section-head"
+        >
           <HStack spacing={1}>
             {withBackButton && (
               <IconButton

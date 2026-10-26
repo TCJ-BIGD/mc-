@@ -1,6 +1,6 @@
 use quartz_nbt::io::{Flavor, read_nbt};
 use quartz_nbt::{NbtCompound, NbtTag};
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::io::ErrorKind;
 use std::path::Path;
 use uuid::Uuid;

@@ -1,4 +1,4 @@
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use std::pin::Pin;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};

@@ -1,0 +1,93 @@
+/* 3D skinnable block — soft glossy voxel look (default skin: grass block) */
+.scene {
+  width: 104px;
+  height: 104px;
+  perspective: 560px;
+  filter: drop-shadow(0 18px 24px rgba(31, 41, 25, 0.45))
+    drop-shadow(0 4px 8px rgba(31, 41, 25, 0.35));
+}
+
+.cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-26deg) rotateY(-30deg);
+}
+
+.face {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+/* per-tile bevel: light top/left + shadow bottom/right = glossy voxel feel */
+.tile {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 2px 0 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.16),
+    inset -2px 0 0 rgba(0, 0, 0, 0.1);
+}
+
+/* soft specular sheen on the grass top */
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: radial-gradient(
+    120% 90% at 28% 18%,
+    rgba(255, 255, 255, 0.3),
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+/* vertical light falloff on the sides */
+.front::after,
+.back::after,
+.right::after,
+.left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.14),
+    rgba(0, 0, 0, 0.1) 40%,
+    rgba(0, 0, 0, 0.18)
+  );
+  pointer-events: none;
+}
+
+/* per-face lighting (light from upper-left) */
+.top {
+  transform: rotateX(90deg) translateZ(52px);
+}
+.bottom {
+  transform: rotateX(-90deg) translateZ(52px);
+  filter: brightness(0.55);
+}
+.front {
+  transform: rotateY(0deg) translateZ(52px);
+  filter: brightness(0.97);
+}
+.back {
+  transform: rotateY(180deg) translateZ(52px);
+  filter: brightness(0.88);
+}
+.right {
+  transform: rotateY(90deg) translateZ(52px);
+  filter: brightness(0.84);
+}
+.left {
+  transform: rotateY(-90deg) translateZ(52px);
+  filter: brightness(0.9);
+}

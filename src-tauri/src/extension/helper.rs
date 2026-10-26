@@ -1,5 +1,5 @@
 use image::imageops::FilterType;
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};

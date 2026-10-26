@@ -1,7 +1,7 @@
 use sanitize_filename;
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::storage::load_json_async;
 use serde_json::Value;
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::storage::load_json_async;
 use std::collections::HashMap;
 use std::fs;
 use std::io::Cursor;
@@ -445,7 +445,7 @@ pub fn create_instance_shortcut_icon(
       .asset_resolver()
       .get(icon_src.to_string())
       .ok_or_else(|| {
-        sjmcl_types::error::SJMCLError(format!("Icon asset not found: {}", icon_src))
+        sdcl_types::error::SJMCLError(format!("Icon asset not found: {}", icon_src))
       })?;
     image::load_from_memory(asset.bytes())?
   };

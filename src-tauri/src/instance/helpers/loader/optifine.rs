@@ -1,4 +1,4 @@
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};

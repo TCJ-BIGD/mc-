@@ -55,8 +55,8 @@ SJMCL/
 │   │   └── ...
 │   ├── assets/               # 后端静态资源
 │   ├── crates/               # 计划分拆后端功能到对应 crate，此为装载目录
-│   │   ├── sjmcl-types/      # 后端通用 Types 以及 Traits
-│   │   └── sjmcl-macros/     # 后端所使用的过程宏包
+│   │   ├── sdcl-types/      # 后端通用 Types 以及 Traits
+│   │   └── sdcl-macros/     # 后端所使用的过程宏包
 │   └── infoplist/            # macOS InfoPlist 资源
 ├── public/                   # 前端静态资源
 ├── docs/                     # 文档

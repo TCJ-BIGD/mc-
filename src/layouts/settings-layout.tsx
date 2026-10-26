@@ -14,6 +14,7 @@ import { IconType } from "react-icons";
 import {
   LuCircleHelp,
   LuCloudDownload,
+  LuCode,
   LuCoffee,
   LuGamepad2,
   LuGrid2X2Plus,
@@ -24,6 +25,7 @@ import {
 } from "react-icons/lu";
 import NavMenu from "@/components/common/nav-menu";
 import { useLauncherConfig } from "@/contexts/config";
+import { isDev } from "@/utils/env";
 
 interface SettingsLayoutProps {
   children: React.ReactNode;
@@ -48,6 +50,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ children }) => {
       { key: "extension", icon: LuGrid2X2Plus },
       { key: "help", icon: LuCircleHelp },
       { key: "about", icon: LuInfo },
+      ...(isDev ? [{ key: "dev", icon: LuCode }] : []),
     ],
   ];
 

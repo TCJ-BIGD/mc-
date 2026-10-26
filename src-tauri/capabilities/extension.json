@@ -1,0 +1,27 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "extension",
+  "description": "Scoped permissions for extension standalone windows. Extensions must NOT receive arbitrary filesystem or command access; they are limited to their own private data directory.",
+  "windows": [
+    "extension_standalone*"
+  ],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:webview:allow-create-webview-window",
+    "core:window:allow-show",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-title",
+    "dialog:default",
+    "log:default",
+    "http:default",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        { "path": "$APPDATA/UserContent/Extensions/**" },
+        { "path": "$APPDATA/UserContent/Extensions/**/.*" }
+      ]
+    }
+  ]
+}

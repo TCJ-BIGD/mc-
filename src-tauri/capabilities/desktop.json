@@ -4,20 +4,11 @@
   "windows": [
     "main", 
     "game_error*", 
-    "game_log*", 
-    "extension_standalone*"
+    "game_log*"
   ],
   "permissions": [
     "window-state:default",
     "fs:default",
-    {
-      "identifier": "fs:scope",
-      "allow": [
-        {
-          "path": "**"
-        }
-      ]
-    },
     "opener:default",
     {
       "identifier": "opener:allow-open-path",

@@ -2,7 +2,7 @@ use async_speed_limit::Limiter;
 use flume::{Receiver as FlumeReceiver, Sender as FlumeSender};
 use glob::glob;
 use log::info;
-use sjmcl_types::error::SJMCLResult;
+use sdcl_types::error::SJMCLResult;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::atomic::AtomicU32;

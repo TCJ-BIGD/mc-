@@ -1,5 +1,5 @@
 use image::RgbaImage;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};

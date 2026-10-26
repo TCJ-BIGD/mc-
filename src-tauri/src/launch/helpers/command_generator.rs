@@ -1,9 +1,9 @@
 use base64::Engine;
 use base64::engine::general_purpose;
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde::{self, Deserialize, Serialize};
 use serde_json::Value;
 use shlex::try_quote;
-use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -199,7 +199,7 @@ pub async fn generate_launch_command(
       .clone()
       .unwrap_or_else(|| client_info.type_.clone()),
     natives_directory: natives_dir.to_string_lossy().to_string(),
-    launcher_name: "SJMC Launcher".to_string(),
+    launcher_name: "SDCL".to_string(),
     launcher_version: basic_info.launcher_version,
     library_directory: libraries_dir.to_string_lossy().to_string(),
     classpath_separator: get_separator().to_string(),
@@ -563,6 +563,13 @@ pub fn export_full_launch_command(
   {
     // avoid leaking access token in exported files
     safe_args[access_token_pos + 1] = "***".to_string();
+  }
+  // redact prefetched authlib-injector metadata (embeds the access token) so it
+  // is not leaked via exported launch scripts or the "[Launch Command]" log line
+  for arg in safe_args.iter_mut() {
+    if arg.starts_with("-Dauthlibinjector.yggdrasil.prefetched=") {
+      *arg = "-Dauthlibinjector.yggdrasil.prefetched=***".to_string();
+    }
   }
   let quoted_args = safe_args
     .iter()

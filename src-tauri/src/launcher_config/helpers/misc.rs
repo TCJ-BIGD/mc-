@@ -1,6 +1,6 @@
 use rand::Rng;
-use sjmcl_types::error::SJMCLResult;
-use sjmcl_types::partial::{PartialAccess, PartialUpdate};
+use sdcl_types::error::SJMCLResult;
+use sdcl_types::partial::{PartialAccess, PartialUpdate};
 use std::fs;
 use std::path::{MAIN_SEPARATOR, PathBuf};
 use std::sync::Mutex;

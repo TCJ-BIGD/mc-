@@ -21,14 +21,14 @@ use launcher_config::models::{JavaInfo, LauncherConfig};
 use resource::helpers::mod_db::{ModDataBase, initialize_mod_db};
 use resource::helpers::translation::LocalModTranslationsCache;
 use resource::helpers::translation::cache::ResourceTranslationsCache;
-use sjmcl_types::storage::Storage;
+use sdcl_types::storage::Storage;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex, OnceLock};
 use tasks::monitor::TaskMonitor;
 use tauri::Manager;
 use utils::portable::is_portable;
-use utils::web::build_sjmcl_client;
+use utils::web::build_sdcl_client;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 use tauri::path::BaseDirectory;
@@ -43,7 +43,7 @@ static IS_PORTABLE: LazyLock<bool> = LazyLock::new(|| is_portable().unwrap_or(fa
 static APP_DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 fn open_modpack_deeplink(handle: &tauri::AppHandle, path: &str) {
-  let deep_link = format!("sjmcl://import-modpack?path={}", urlencoding::encode(path));
+  let deep_link = format!("sdcl://import-modpack?path={}", urlencoding::encode(path));
   let _ = handle.opener().open_url(&deep_link, None::<&str>);
 }
 
@@ -65,7 +65,7 @@ pub async fn run() {
 
         // .mrpack file association (warm start)
         for arg in &args {
-          if arg.ends_with(".mrpack") && !arg.starts_with("sjmcl://") {
+          if arg.ends_with(".mrpack") && !arg.starts_with("sdcl://") {
             open_modpack_deeplink(app, arg);
           }
         }
@@ -253,7 +253,7 @@ pub async fn run() {
         let resource_translations = ResourceTranslationsCache::load().unwrap_or_default();
         app.manage(Mutex::new(resource_translations));
 
-        let client = build_sjmcl_client(app.handle(), true);
+        let client = build_sdcl_client(app.handle(), true);
         app.manage(client);
 
         let launching_queue = Vec::<LaunchingState>::new();
@@ -305,9 +305,9 @@ pub async fn run() {
           tasks::background::monitor_background_process(app_handle).await;
         });
 
-        // Send statistics
+        // Send statistics (version reported with the SDCL- prefix per SJMCL's GPLv3 additional terms)
         tokio::spawn(async move {
-          utils::sys_info::send_statistics(version, os, exe_sha256).await;
+          utils::sys_info::send_statistics(format!("SDCL-{version}"), os, exe_sha256).await;
         });
 
         // Auto purge launcher logs older than 30 days if enabled
@@ -367,7 +367,7 @@ pub async fn run() {
         eprintln!("Failed to build Tauri application: {:?}", e); // fallback when logging is not available
         native_dialog::DialogBuilder::message()
           .set_title("Initialization error")
-          .set_text(format!("Cannot initialize SJMCL due to an error:\n{e}"))
+          .set_text(format!("Cannot initialize SDCL due to an error:\n{e}"))
           .set_level(native_dialog::MessageLevel::Error)
           .alert()
           .show()
@@ -381,7 +381,7 @@ pub async fn run() {
             #[cfg(not(target_os = "macos"))]
             {
               for arg in std::env::args() {
-                if arg.ends_with(".mrpack") && !arg.starts_with("sjmcl://") {
+                if arg.ends_with(".mrpack") && !arg.starts_with("sdcl://") {
                   open_modpack_deeplink(app_handle, &arg);
                   break;
                 }
