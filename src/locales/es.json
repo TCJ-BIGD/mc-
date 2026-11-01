@@ -1426,20 +1426,6 @@
     }
   },
   "HelpSettingsPage": {
-    "community": {
-      "title": "Comunidad de Jugadores Universitarios",
-      "settings": {
-        "MUA": {
-          "title": "Alianza Universitaria de Minecraft (MUA)",
-          "description": "Juega con jugadores universitarios de toda China",
-          "url": "https://www.mualliance.cn/en"
-        },
-        "SJMC": {
-          "title": "Club de Minecraft de SJTU (SJMC)",
-          "url": "https://mc.sjtu.cn/en/"
-        }
-      }
-    },
     "minecraft": {
       "title": "Minecraft",
       "settings": {
@@ -1459,19 +1445,6 @@
         "modrinth": {
           "title": "Modrinth",
           "description": "Una plataforma moderna y de código abierto para recursos de Minecraft"
-        }
-      }
-    },
-    "top": {
-      "settings": {
-        "LauncherDocs": {
-          "title": "Documentación del SJMC Launcher",
-          "url": "https://mc.sjtu.cn/sjmcl/en/docs"
-        },
-        "UserGroup": {
-          "title": "Comunidad de Usuarios",
-          "description": "Únete al grupo de QQ o a GitHub Discussions para reportar problemas, solicitar funciones u obtener ayuda",
-          "url": "https://mc.sjtu.cn/sjmcl/en/docs/user-group"
         }
       }
     }

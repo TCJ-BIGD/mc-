@@ -1426,20 +1426,6 @@
     }
   },
   "HelpSettingsPage": {
-    "community": {
-      "title": "高校戲者社群",
-      "settings": {
-        "MUA": {
-          "title": "礦藝 高校聯盟（MUA）",
-          "description": "與天下諸學之戲者同遊。",
-          "url": "https://www.mualliance.cn"
-        },
-        "SJMC": {
-          "title": "上海交通大學礦藝社（SJMC）",
-          "url": "https://mc.sjtu.cn"
-        }
-      }
-    },
     "minecraft": {
       "title": "礦藝",
       "settings": {
@@ -1459,19 +1445,6 @@
         "modrinth": {
           "title": "Modrinth",
           "description": "開源而今式之礦藝資源平臺"
-        }
-      }
-    },
-    "top": {
-      "settings": {
-        "LauncherDocs": {
-          "title": "SJMC Launcher 案文",
-          "url": "https://mc.sjtu.cn/sjmcl/docs"
-        },
-        "UserGroup": {
-          "title": "使用者社群",
-          "description": "歡迎加入 QQ 群或于群碼之匯清談，擧陳疏漏，請益功用，以求襄助",
-          "url": "https://mc.sjtu.cn/sjmcl/docs/user-group"
         }
       }
     }

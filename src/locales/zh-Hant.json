@@ -1426,20 +1426,6 @@
     }
   },
   "HelpSettingsPage": {
-    "community": {
-      "title": "高校玩家社群",
-      "settings": {
-        "MUA": {
-          "title": "Minecraft 高校聯盟（MUA）",
-          "description": "和全國各高校的玩家一起遊玩",
-          "url": "https://www.mualliance.cn"
-        },
-        "SJMC": {
-          "title": "上海交通大學 Minecraft 社（SJMC）",
-          "url": "https://mc.sjtu.cn"
-        }
-      }
-    },
     "minecraft": {
       "title": "Minecraft",
       "settings": {
@@ -1459,19 +1445,6 @@
         "modrinth": {
           "title": "Modrinth",
           "description": "開源、現代的 Minecraft 資源平台"
-        }
-      }
-    },
-    "top": {
-      "settings": {
-        "LauncherDocs": {
-          "title": "SJMC Launcher 文件",
-          "url": "https://mc.sjtu.cn/sjmcl/docs"
-        },
-        "UserGroup": {
-          "title": "使用者社群",
-          "description": "歡迎加入 QQ 群或 GitHub Discussions，回報問題、請求功能或取得協助",
-          "url": "https://mc.sjtu.cn/sjmcl/docs/user-group"
         }
       }
     }
