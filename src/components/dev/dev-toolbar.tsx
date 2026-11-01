@@ -161,7 +161,7 @@ const DevToolbarContent: React.FC = () => {
           inputType === "route"
             ? ""
             : inputType === "deeplink"
-              ? "sjmcl://..."
+              ? "sdcl://..."
               : "key(:params)"
         }
       />

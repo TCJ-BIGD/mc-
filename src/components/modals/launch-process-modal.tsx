@@ -277,7 +277,8 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
     if (!candidatePlayers.length) {
       // Do not silently close the modal and bounce to /accounts.
       // Keep it open with a clear guidance panel instead.
-      if (!noPlayerBlocked) setNoPlayerBlocked(true);
+      // Setting the same value is a no-op for React, so no extra render loop.
+      setNoPlayerBlocked(true);
       return;
     }
     if (!effectiveSelectedPlayer) {
@@ -403,7 +404,9 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
                   <Box flexShrink="0">
                     <StepTitle>
                       <HStack>
-                        <Text>{t(`LaunchProcessModal.step.${step.label}`)}</Text>
+                        <Text>
+                          {t(`LaunchProcessModal.step.${step.label}`)}
+                        </Text>
                         {index === activeStep && !errorPaused && (
                           <BeatLoader size={12} color="gray" />
                         )}

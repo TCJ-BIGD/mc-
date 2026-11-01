@@ -1,7 +1,8 @@
 {
   "AboutSettingsPage": {
     "about": {
-      "title": "SJMCLについて",
+      "title": "SDCLについて",
+      "followUs": "GitHub でフォローする",
       "settings": {
         "version": {
           "title": "バージョン",
@@ -62,7 +63,7 @@
       "settings": {
         "copyright": {
           "title": "コピーライト",
-          "description": "© 2024-2026 SJMCL 開発チーム"
+          "description": "Copyright © 2024-2026 SJMCL 開発チーム。SDCL による改変部分の著作権は SDCL コントリビューターに帰属します。"
         },
         "userAgreement": {
           "title": "利用規約",
@@ -76,14 +77,14 @@
     },
     "workDeclaration": {
       "changelog": {
-        "description": "Records SDCL's own modifications, separate from SJMCL's original history.",
-        "title": "SDCL changelog"
+        "description": "SDCL 独自の変更内容を記録します。SJMCL 上流の変更履歴とは別に管理されます。",
+        "title": "SDCL 変更履歴"
       },
       "modifiedCopyright": {
-        "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors.",
-        "title": "Copyright of modifications"
+        "description": "本ソフトウェアのうち SJMCL を基に改変した部分の著作権は SDCL コントリビューターに帰属します。",
+        "title": "改変部分の著作権"
       },
-      "title": "SDCL work declaration"
+      "title": "SDCL の改変に関する宣言"
     }
   },
   "AccountsPage": {
@@ -104,10 +105,23 @@
     "title": "Accounts",
     "view": {
       "players": "Players",
-      "worlds": "Worlds"
+      "worlds": "Worlds",
+      "instances": "Instances"
     },
     "worlds": {
-      "instanceAll": "All Instances"
+      "instanceAll": "All Instances",
+      "emptyAll": "まだワールドがありません。ゲームを起動してワールドを作成すると、ここに表示されます。",
+      "emptyInstance": "「{{instanceName}}」にはまだワールドがありません。ゲームを起動して作成してください。",
+      "goToInstances": "インスタンス管理へ",
+      "openInstance": "このインスタンスを開く"
+    },
+    "worldSearch": {
+      "placeholder": "ワールドを検索…",
+      "button": "検索",
+      "spinning": "検索中: {{query}}",
+      "results": "「{{query}}」に一致するワールドが {{count}} 件",
+      "empty": "「{{query}}」に一致するワールドが見つかりません",
+      "ariaLabel": "ワールド検索結果"
     }
   },
   "AddAndImportInstancePage": {
@@ -224,7 +238,7 @@
       "description": {
         "start": {
           "3rdparty": "この認証ソースは Yggdrasil Connect 仕様提案をサポート",
-          "microsoft": " SJMCL は Microsoft OAuth 2.0 デバイス認証フローをサポート"
+          "microsoft": " SDCL は Microsoft OAuth 2.0 デバイス認証フローをサポート"
         },
         "next": "次へ進むボタンをクリックし、ログインウィンドウに上記のコードを入力してください。（自動コピー済）"
       },
@@ -298,10 +312,6 @@
             "dark": "ダーク"
           }
         },
-        "useLiquidGlassDesign": {
-          "title": "リキッドグラス効果",
-          "description": "一部のUIで「リキッドグラス」効果が適用されます。パフォーマンスに影響する可能性があります"
-        },
         "headNavStyle": {
           "title": "上部ナビゲーションバーのスタイル",
           "type": {
@@ -309,10 +319,6 @@
             "simplified": "ミニマル",
             "adaptive": "自動"
           }
-        },
-        "glassPanels": {
-          "description": "有効にすると、各パネルが半透明のガラスになり、背景が透けて見えます。",
-          "title": "パネルのガラス化"
         }
       }
     },
@@ -334,34 +340,12 @@
       }
     },
     "background": {
-      "title": "バックグラウンド",
+      "title": "背景",
       "settings": {
-        "preset": {
-          "title": "プリセット画像"
-        },
-        "custom": {
-          "title": "カスタム画像",
-          "add": "追加"
-        },
-        "randomCustom": {
-          "title": "ランダムカスタム"
-        },
-        "autoDarken": {
-          "title": "ダークモード時にバックグラウンドを暗くする"
-        }
-      },
-      "presetBgList": {
-        "Florwyn": {
-          "name": "Florwyn"
-        },
-        "SJTU-eastgate": {
-          "name": "紫気東来（ SJTU 東門）"
-        },
-        "HeroBlue": {
-          "name": "ホームブルー"
-        },
-        "SDCL": {
-          "name": "SDCL ティール"
+        "fixed": {
+          "title": "背景画像",
+          "name": "ホームの背景",
+          "description": "起動ページの背景に固定されます（変更できません）。"
         }
       }
     },
@@ -558,7 +542,7 @@
       "type": "タイプ"
     },
     "warning": {
-      "mojang": "Mojang によって配布される Java ランタイムは SJMCL によって特定のディレクトリにインストールされます",
+      "mojang": "Mojang によって配布される Java ランタイムは SDCL によって特定のディレクトリにインストールされます",
       "oracle": "Oracle ソースからのダウンロードにはログインの必要な場合があります"
     }
   },
@@ -660,9 +644,11 @@
       "pause": "一時停止",
       "begin": "開始",
       "retry": "再試行",
-      "clearHistory": "履歴をクリア"
+      "clearHistory": "履歴をクリア",
+      "expand": "詳細の表示切替"
     },
     "label": {
+      "empty": "タスクなし",
       "paused": "一時停止中",
       "completed": "完了",
       "error": "エラー",
@@ -870,10 +856,10 @@
     "title": "{{name}} の設定"
   },
   "ExtensionSettingsPage": {
-    "alert": "SJMCL はサードパーティー拡張機能の挙動や個人データの扱いを制御できません。信頼できる提供元の拡張機能のみをインストールして有効化してください。",
+    "alert": "SDCL はサードパーティー拡張機能の挙動や個人データの扱いを制御できません。信頼できる提供元の拡張機能のみをインストールして有効化してください。",
     "fileDnD": {
-      "title": "SJMCL 拡張機能をインストール",
-      "desc": "拡張機能ファイル {{fileName}} を SJMCL にインストール"
+      "title": "SDCL 拡張機能をインストール",
+      "desc": "拡張機能ファイル {{fileName}} を SDCL にインストール"
     },
     "installed": "インストール済みの拡張機能",
     "menu": {
@@ -1308,7 +1294,7 @@
         "directories": {
           "special": {
             "CURRENT_DIR": "現在フォルダー",
-            "APP_DATA_SUBDIR": "SJMCL データフォルダー",
+            "APP_DATA_SUBDIR": "SDCL データフォルダー",
             "OFFICIAL_DIR": "公式ランチャーフォルダー"
           }
         }
@@ -1434,7 +1420,9 @@
       "assets": "資産",
       "downloads": "ダウンロード",
       "home": "ホーム",
-      "mods": "Mod"
+      "mods": "Mod",
+      "toolbox": "ツールボックス",
+      "tutorial": "チュートリアル"
     }
   },
   "HelpSettingsPage": {
@@ -1707,29 +1695,6 @@
       "launch": "このサーバーをプレイ"
     }
   },
-  "IntelligenceSettingsPage": {
-    "title": "SJMCL AI",
-    "description": "AI モデルをランチャーと Minecraft の体験に統合します。",
-    "mcpServer": {
-      "title": "MCP サービス",
-      "headExtra": "再起動が必要",
-      "settings": {
-        "enabled": {
-          "title": "ランチャー MCP サービス",
-          "description": "外部エージェントアプリと接続してランチャー操作を自動化するため、ローカル MCP サービスを有効化します。"
-        },
-        "docs": {
-          "title": "ユーザーガイド",
-          "description": "ランチャーを外部エージェントアプリ（Claude、Cherry Studio など）に接続する方法を確認します。",
-          "url": "https://mc.sjtu.cn/sjmcl/en/docs/intelligence/launcher-mcp"
-        },
-        "port": {
-          "title": "ポート",
-          "description": "ランチャー MCP サービスで使用する固定ローカルポートです。"
-        }
-      }
-    }
-  },
   "JavaSettingsPage": {
     "javaList": {
       "title": "Java 管理",
@@ -1767,7 +1732,7 @@
   "LastExitedAbnormallyDialog": {
     "dialog": {
       "title": "前回の実行は異常終了しました",
-      "content": "SJMCL は前回の実行時に異常終了しました。ログを<community>コミュニティ</community>に送るか、<github>GitHub</github> で Issue を作成してサポートを求めてください。",
+      "content": "SDCL は前回の実行時に異常終了しました。「ログを表示」から詳細を確認するか、インスタンス設定を調整して再試行してください。",
       "viewLog": "ログを表示"
     }
   },
@@ -1821,7 +1786,7 @@
   "MainLayout": {
     "fileDnD": {
       "title": "モッドパックをインポート",
-      "desc": "モッドパックファイル {{fileName}} を SJMCL にインポート"
+      "desc": "モッドパックファイル {{fileName}} を SDCL にインポート"
     }
   },
   "ManageSkinModal": {
@@ -1997,10 +1962,14 @@
       "gameVer": "ゲームバージョン",
       "tag": "タイプ",
       "sortBy": "ソート",
-      "name": "名称"
+      "name": "名称",
+      "modLoader": "ローダー"
     },
     "button": {
-      "search": "サーチ"
+      "search": "サーチ",
+      "retry": "再試行",
+      "switchSource": "{{source}} を使う",
+      "networkSettings": "ネットワーク設定"
     },
     "modTagList": {
       "CurseForge": {
@@ -2273,12 +2242,19 @@
     },
     "versionList": {
       "All": "すべて"
+    },
+    "error": {
+      "title": "{{source}} からリソースを取得できません",
+      "description": "ネットワークまたはプロキシ設定を確認するか、別のダウンロード元をお試しください。"
+    },
+    "toast": {
+      "switchedSource": "{{from}} に接続できないため {{to}} に切り替えました"
     }
   },
   "RestartForUpdateConfirmDialog": {
     "title": "ランチャー更新",
-    "body": "新しいバージョンのダウンロードが完了しました。SJMCL を再起動して更新を完了してください",
-    "bodyWinInstaller": "新しいバージョンのダウンロードが完了しました。インストールをクリックすると SJMCL が閉じ、インストーラーが実行されます",
+    "body": "新しいバージョンのダウンロードが完了しました。SDCL を再起動して更新を完了してください",
+    "bodyWinInstaller": "新しいバージョンのダウンロードが完了しました。インストールをクリックすると SDCL が閉じ、インストーラーが実行されます",
     "button": {
       "restart": "再起動",
       "install": "インストール",
@@ -2289,9 +2265,7 @@
     "body": "原始設定ファイルの編集には注意してください。誤った形式は既存の設定が失われたり、ランチャーが正常に動作しなくなる可能性があります"
   },
   "ScreenshotPreviewModal": {
-    "menu": {
-      "setAsBg": "これをランチャーのバックグラウンドにする"
-    }
+    "menu": {}
   },
   "SelectInstanceModal": {
     "header": {
@@ -3143,10 +3117,12 @@
       "general": "一般設定",
       "appearance": "表示",
       "download": "ダウンロード",
-      "intelligence": "AI",
+      "mascot": "マスコット",
       "extension": "拡張機能",
       "help": "マニュアルとヘルプ",
-      "about": "バージョン情報"
+      "about": "バージョン情報",
+      "dev": "開発",
+      "toolbox": "ツールボックス"
     }
   },
   "SkinPreview": {
@@ -3171,6 +3147,9 @@
       "error": "スキンのローカル保存に失敗しました",
       "success": "スキンをローカルに保存しました"
     }
+  },
+  "Splash": {
+    "loading": "起動中…"
   },
   "SpotlightSearchModal": {
     "input": {
@@ -3199,9 +3178,9 @@
   },
   "StarUsModal": {
     "header": {
-      "title": "GitHub で SJMCL をスター"
+      "title": "GitHub で SDCL をスター"
     },
-    "body": "SJMCL にご支援をお考えの場合は、GitHub リポジトリへのスターの付与をご検討ください。コミュニティーからの評価は開発チームの重要な指標となりまして、品質向上の原動力となっております。",
+    "body": "SDCL にご支援をお考えの場合は、GitHub リポジトリへのスターの付与をご検討ください。コミュニティーからの評価は開発チームの重要な指標となりまして、品質向上の原動力となっております。",
     "button": {
       "later": "あとで",
       "starUs": "スターを付与"
@@ -3235,7 +3214,7 @@
   "UnavailableExePathAlertDialog": {
     "dialog": {
       "title": "安全でない実行パス",
-      "content": "SJMCL は一時ディレクトリまたは無効なディレクトリから実行されています。設定やゲームデータが失われる可能性があります。SJMCL を別の場所へ移動して再実行してください。",
+      "content": "SDCL は一時ディレクトリまたは無効なディレクトリから実行されています。設定やゲームデータが失われる可能性があります。SDCL を別の場所へ移動して再実行してください。",
       "btnContinue": "このまま実行"
     }
   },
@@ -3278,12 +3257,12 @@
       "title": "ようこそ！"
     },
     "body": {
-      "text": "SJMCL をご利用いただき、ありがとうございます。開始前に、必ず下記の<terms>利用規約</terms>をお読みいただき、同意をお願いいたします。",
+      "text": "SDCL をご利用いただき、ありがとうございます。開始前に、必ず下記の<terms>利用規約</terms>をお読みいただき、同意をお願いいたします。",
       "declaration": "SDCL is a Minecraft launcher based on SJMCL; the modified portions are copyrighted by SDCL contributors."
     },
     "warning": {
-      "unstableVersion": "{{versionLabel}}の SJMCL を使用しています。一部の機能が不安定または開発未完了の可能性があります。使用上の問題や機能の提案を報告いただければ幸いです。",
-      "winArm64Notice": "SJMCL は Windows on Arm プラットフォームに対応しました。<br/> <b>Qualcomm</b> プラットフォームをご利用の場合、ゲームを起動する前に <glpack>OpenGL 互換パック</glpack> のインストールが必要な場合があります。"
+      "unstableVersion": "{{versionLabel}}の SDCL を使用しています。一部の機能が不安定または開発未完了の可能性があります。使用上の問題や機能の提案を報告いただければ幸いです。",
+      "winArm64Notice": "SDCL は Windows on Arm プラットフォームに対応しました。<br/> <b>Qualcomm</b> プラットフォームをご利用の場合、ゲームを起動する前に <glpack>OpenGL 互換パック</glpack> のインストールが必要な場合があります。"
     },
     "button": {
       "agree": "同意して続ける"
@@ -3298,6 +3277,19 @@
     }
   },
   "DownloadsPage": {
+    "versionBrowser": {
+      "all": "Minecraft",
+      "release": "正式版",
+      "snapshot": "スナップショット",
+      "april_fools": "エイプリルフール版",
+      "old_beta": "レガシー版",
+      "searchPlaceholder": "バージョンを検索（例: 1.20.1）",
+      "install": "インストール",
+      "latest": "最新",
+      "emptyAll": "バージョンデータを取得できません",
+      "empty": "一致するバージョンがありません",
+      "showMore": "さらに表示（残り {{remaining}} 件）"
+    },
     "game": {
       "button": "ゲームバージョンを選択",
       "description": "リリース版・スナップショット・旧バージョンから選択でき、Fabric・Forge・NeoForge・Quilt などの Mod ローダーも同時にインストールできます。",
@@ -3317,10 +3309,115 @@
       }
     },
     "tab": {
-      "game": "ゲームバージョン",
+      "game": "ゲーム",
       "mod": "Mod",
+      "resourcepack": "リソースパック",
+      "shader": "シェーダーパック",
+      "datapack": "データパック",
+      "modpack": "Modパック",
       "tasks": "ダウンロードタスク"
     },
+    "tabGroupLabel": "ダウンロード種別",
     "title": "ダウンロード"
+  },
+  "MascotSettingsPage": {
+    "title": "マスコット",
+    "description": "ランチャー画面のブロックとカエル——見た目と、その頭脳",
+    "appearance": {
+      "title": "外観",
+      "blockSkin": {
+        "title": "Grass Block Skin",
+        "description": "Choose the look of the grass block on the launch page",
+        "options": {
+          "grass": "Grass",
+          "dirt": "Dirt",
+          "stone": "Stone",
+          "sand": "Sand",
+          "netherrack": "Netherrack",
+          "mint": "Mint (SDCL)"
+        }
+      },
+      "frogSkin": {
+        "title": "Frog Skin",
+        "description": "Choose the look of the frog mascot on the launch page",
+        "options": {
+          "temperate": "Temperate",
+          "green": "Green",
+          "blue": "Blue",
+          "mint": "Mint (SDCL)",
+          "desert": "Desert",
+          "lava": "Lava"
+        }
+      },
+      "tongue": {
+        "title": "舌のエフェクト",
+        "description": "操作するとき、カエルは舌を伸ばしてコントロールを押します。オフにしても動作は同じで、舌の動きだけがなくなります。"
+      }
+    },
+    "agent": {
+      "title": "AI エージェント接続",
+      "headExtra": "未設定の場合は内蔵のオフライン命令を使用",
+      "settings": {
+        "enabled": {
+          "title": "外部チャット API を使う",
+          "description": "どのランチャー操作を実行するかをモデルが判断します。実行自体はローカルなので、モデルが権限を超えることはありません。"
+        },
+        "baseUrl": {
+          "title": "API アドレス",
+          "description": "OpenAI 互換のベース URL",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        "model": {
+          "title": "モデル",
+          "description": "そのエンドポイントに送るモデル名",
+          "placeholder": "gpt-4o-mini"
+        },
+        "apiKey": {
+          "title": "API キー",
+          "description": "ローカルに保存され、上記のアドレスにのみ送信されます",
+          "placeholder": "sk-…"
+        },
+        "preset": {
+          "title": "プロバイダー预设",
+          "description": "モデルプロバイダーを選ぶと、APIベースURLとモデル名が自動入力されます"
+        },
+        "test": {
+          "title": "接続テスト",
+          "description": "現在の設定で一度モデルにリクエストし、URL・モデル・キーが有効か確認します",
+          "success": "接続成功、モデルは利用可能です",
+          "notConfigured": "まずAPIのURL・モデル・キーを入力してください"
+        },
+        "getApiKey": {
+          "title": "APIキーを取得"
+        }
+      }
+    },
+    "mcpServer": {
+      "title": "MCP サービス",
+      "headExtra": "再起動が必要",
+      "settings": {
+        "enabled": {
+          "title": "ランチャー MCP サービス",
+          "description": "外部エージェントアプリと接続してランチャー操作を自動化するため、ローカル MCP サービスを有効化します。"
+        },
+        "docs": {
+          "title": "ユーザーガイド",
+          "description": "ランチャーを外部エージェントアプリ（Claude、Cherry Studio など）に接続する方法を確認します。",
+          "url": "https://mc.sjtu.cn/sjmcl/en/docs/intelligence/launcher-mcp"
+        },
+        "port": {
+          "title": "ポート",
+          "description": "ランチャー MCP サービスで使用する固定ローカルポートです。"
+        },
+        "endpoint": {
+          "title": "エンドポイント",
+          "description": "外部エージェントアプリが接続するアドレス"
+        },
+        "token": {
+          "title": "アクセストークン",
+          "description": "クライアントが送る Bearer トークン。初回起動時に自動生成されます"
+        }
+      }
+    }
   }
 }

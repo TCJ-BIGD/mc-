@@ -1,11 +1,11 @@
-import { Box, Flex, Text, Badge } from "@chakra-ui/react";
+import { Badge, Box, Flex, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import SkinPreview from "@/components/skin-preview";
 import { useGlobalData } from "@/contexts/global-data";
 import { PlayerType, TextureType } from "@/enums/account";
-import { base64ImgSrc } from "@/utils/string";
 import styles from "@/styles/launch-hero.module.css";
+import { base64ImgSrc } from "@/utils/string";
 
 // built-in preset skin shown before any player is selected
 const DEFAULT_SKIN_SRC = "/images/skins/steve.png";
@@ -30,9 +30,7 @@ const SkinShowcase = () => {
         skinSrc={
           skinTexture ? base64ImgSrc(skinTexture.image) : DEFAULT_SKIN_SRC
         }
-        capeSrc={
-          capeTexture ? base64ImgSrc(capeTexture.image) : undefined
-        }
+        capeSrc={capeTexture ? base64ImgSrc(capeTexture.image) : undefined}
         width={208}
         height={292}
         animation="idle"

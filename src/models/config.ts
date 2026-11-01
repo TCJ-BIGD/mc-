@@ -98,8 +98,6 @@ export interface LauncherConfig {
     theme: {
       primaryColor: string;
       colorMode: "light" | "dark" | "system";
-      useLiquidGlassDesign: boolean;
-      glassPanels: boolean;
       headNavStyle: "standard" | "simplified" | "adaptive";
     };
     font: {
@@ -115,6 +113,12 @@ export interface LauncherConfig {
     accessibility: {
       invertColors: boolean;
       enhanceContrast: boolean;
+    };
+    mascot: {
+      blockSkin: string;
+      frogSkin: string;
+      /** whether the frog may fly its tongue out when it acts */
+      tongueEnabled: boolean;
     };
   };
   download: {
@@ -155,10 +159,17 @@ export interface LauncherConfig {
     };
   };
   intelligence: {
+    agent: {
+      enabled: boolean;
+      baseUrl: string;
+      apiKey: string;
+      model: string;
+    };
     mcpServer: {
       launcher: {
         enabled: boolean;
         port: number;
+        token: string;
       };
     };
   };
@@ -292,8 +303,6 @@ export const defaultConfig: LauncherConfig = {
     theme: {
       primaryColor: "blue",
       colorMode: "light",
-      useLiquidGlassDesign: false,
-      glassPanels: false,
       headNavStyle: "adaptive",
     },
     font: {
@@ -309,6 +318,11 @@ export const defaultConfig: LauncherConfig = {
     accessibility: {
       invertColors: false,
       enhanceContrast: false,
+    },
+    mascot: {
+      blockSkin: "grass",
+      frogSkin: "temperate",
+      tongueEnabled: true,
     },
   },
   download: {
@@ -349,10 +363,17 @@ export const defaultConfig: LauncherConfig = {
     },
   },
   intelligence: {
+    agent: {
+      enabled: false,
+      baseUrl: "",
+      apiKey: "",
+      model: "",
+    },
     mcpServer: {
       launcher: {
         enabled: true,
         port: 18970,
+        token: "",
       },
     },
   },

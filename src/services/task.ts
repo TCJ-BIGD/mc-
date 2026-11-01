@@ -7,8 +7,8 @@ import {
   TaskGroupDesc,
   TaskParam,
 } from "@/models/task";
-import { responseHandler } from "@/utils/response";
 import { isTauri } from "@/utils/env";
+import { responseHandler } from "@/utils/response";
 
 export const TASK_PROGRESS_UPDATE_EVENT = "task:progress-update";
 export const TASK_GROUP_UPDATE_EVENT = "task:group-update";

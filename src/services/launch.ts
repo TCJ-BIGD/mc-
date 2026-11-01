@@ -2,8 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { LaunchingState } from "@/models/launch";
 import { InvokeResponse } from "@/models/response";
-import { responseHandler } from "@/utils/response";
 import { isTauri } from "@/utils/env";
+import { responseHandler } from "@/utils/response";
 
 export const GAME_PROCESS_OUTPUT_EVENT = "launch:game-process-output";
 

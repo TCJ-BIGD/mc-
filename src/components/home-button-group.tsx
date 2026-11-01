@@ -27,12 +27,12 @@ import { CompactButtonGroup } from "@/components/common/compact-button-group";
 import InstancesView from "@/components/instances-view";
 import PlayerAvatar from "@/components/player-avatar";
 import PlayersView from "@/components/players-view";
-import LiquidGlassEffect from "@/components/special/liquid-glass-effect";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { PlayerType } from "@/enums/account";
 import styles from "@/styles/launch.module.css";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
 interface CustomButtonProps extends Omit<IconButtonProps, "onClick"> {
   tooltip: string;
@@ -103,8 +103,6 @@ const HomeButtonGroup = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const { openSharedModal } = useSharedModals();
-  const { config } = useLauncherConfig();
-  const useLiquidGlass = config.appearance.theme.useLiquidGlassDesign;
   const subtitleColor = useColorModeValue("gray.600", "gray.400");
   const { selectedPlayer, selectedInstance, getPlayerList, getInstanceList } =
     useGlobalData();
@@ -116,10 +114,7 @@ const HomeButtonGroup = () => {
 
   return (
     <Flex wrap="wrap" justify="flex-end" align="flex-end" gap={4}>
-      <AdvancedCard
-        className={styles["selected-user-card"]}
-        data-liquid={useLiquidGlass}
-      >
+      <AdvancedCard className={styles["selected-user-card"]}>
         <Box h="100%" p={3}>
           <Box position="absolute" top={1} right={1}>
             <ButtonWithPopover
@@ -185,8 +180,8 @@ const HomeButtonGroup = () => {
       <Box position="relative">
         <Button
           id="main-launch-button"
-          data-liquid={useLiquidGlass}
           colorScheme="blackAlpha"
+          data-frog-target="launch-game"
           className={styles["launch-button"]}
           onClick={() => {
             if (selectedInstance) {
@@ -196,14 +191,7 @@ const HomeButtonGroup = () => {
             }
           }}
         >
-          {useLiquidGlass && <LiquidGlassEffect isDark />}
-          <VStack
-            spacing={1.5}
-            w="100%"
-            color="white"
-            position="relative"
-            zIndex={useLiquidGlass ? 3 : undefined}
-          >
+          <VStack spacing={1.5} w="100%" color="white" position="relative">
             <Text fontSize="lg" fontWeight="bold">
               {t("LaunchPage.button.launch")}
             </Text>
@@ -227,7 +215,7 @@ const HomeButtonGroup = () => {
                 tooltipPlacement="top"
                 onClick={() =>
                   router.push({
-                    pathname: "/instances/details/[id]/settings",
+                    pathname: `${ACCOUNTS_INSTANCES_BASE}/details/[id]/settings`,
                     query: { id: selectedInstance.id },
                   })
                 }
@@ -247,9 +235,11 @@ const HomeButtonGroup = () => {
                   withMenu={false}
                 />
               }
-              onClick={() => router.push("/instances/list")}
+              onClick={() => router.push(`${ACCOUNTS_INSTANCES_BASE}/list`)}
               showAdd={!hasInstances}
-              onAddClick={() => router.push("/instances/add-import")}
+              onAddClick={() =>
+                router.push(`${ACCOUNTS_INSTANCES_BASE}/add-import`)
+              }
             />
           </CompactButtonGroup>
         </Box>

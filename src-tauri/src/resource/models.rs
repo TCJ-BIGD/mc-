@@ -116,6 +116,10 @@ pub struct OtherResourceSearchQuery {
   pub search_query: String,
   pub game_version: String,
   pub selected_tag: String,
+  /// 模组加载器筛选，取值与 `ModLoaderType` 同名（"Forge"/"Fabric"/...），
+  /// 空串或 "All" 表示不筛选。`default` 保证旧调用方不带该字段也能反序列化。
+  #[serde(default)]
+  pub mod_loader: String,
   pub sort_by: String,
   pub page: u32,
   pub page_size: u32,

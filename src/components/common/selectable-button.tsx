@@ -25,6 +25,7 @@ const SelectableButton: React.FC<SelectableButtonProps> = ({
   return (
     <Button
       variant="ghost"
+      data-selected={isSelected ? "true" : undefined}
       bg={isSelected ? "#000000" : "transparent"}
       color={isSelected ? "white" : undefined}
       borderWidth="1px"

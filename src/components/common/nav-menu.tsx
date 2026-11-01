@@ -6,6 +6,8 @@ export interface MenuItem {
   label: React.ReactNode;
   value: any;
   tooltip?: string;
+  /** optional `data-frog-target` id so the mascot's tongue can aim at it */
+  dataFrogTarget?: string;
 }
 
 export interface NavMenuProps extends StackProps {
@@ -13,6 +15,14 @@ export interface NavMenuProps extends StackProps {
   selectedKeys?: any[];
   onClick?: (value: any) => void;
   size?: string;
+  /** vertical = side list (default); horizontal = top bar inside a page board */
+  orientation?: "vertical" | "horizontal";
+  /**
+   * Pass "tab" when the menu switches between panels of the same page instead
+   * of navigating: the stack becomes a `tablist` and every entry a `tab` with
+   * `aria-selected`, so screen readers announce it as tabs (WCAG 4.1.2).
+   */
+  itemRole?: "tab";
 }
 
 const NavMenu: React.FC<NavMenuProps> = ({
@@ -20,17 +30,48 @@ const NavMenu: React.FC<NavMenuProps> = ({
   selectedKeys = [],
   onClick,
   size = "sm",
+  orientation = "vertical",
+  itemRole,
   ...props
 }) => {
+  const isHorizontal = orientation === "horizontal";
+
   return (
-    <Stack align="stretch" spacing={0.5} {...props}>
+    <Stack
+      align={isHorizontal ? "center" : "stretch"}
+      spacing={isHorizontal ? 1 : 0.5}
+      direction={isHorizontal ? "row" : "column"}
+      role={itemRole === "tab" ? "tablist" : undefined}
+      {...(isHorizontal && {
+        overflowX: "auto",
+        overflowY: "hidden",
+        minW: 0,
+      })}
+      {...props}
+    >
       {items.map((item) => (
-        <Tooltip label={item.tooltip} placement="right" key={item.value}>
-          <Stack align="stretch" direction="column">
+        <Tooltip
+          label={item.tooltip}
+          placement={isHorizontal ? "bottom" : "right"}
+          key={item.value}
+        >
+          <Stack
+            align="stretch"
+            direction="column"
+            flexShrink={0}
+            flex={isHorizontal ? "0 0 auto" : undefined}
+          >
             <SelectableButton
               key={item.value}
               size={size}
+              role={itemRole}
+              aria-selected={
+                itemRole === "tab"
+                  ? selectedKeys.includes(item.value)
+                  : undefined
+              }
               isSelected={selectedKeys.includes(item.value)}
+              data-frog-target={item.dataFrogTarget}
               onClick={() => onClick && onClick(item.value)}
             >
               {item.label}

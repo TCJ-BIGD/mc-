@@ -12,12 +12,15 @@ import {
 } from "@chakra-ui/react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useTranslation } from "react-i18next";
+import { useLauncherConfig } from "@/contexts/config";
 
 const StarUsModal: React.FC<Omit<ModalProps, "children">> = ({ ...props }) => {
   const { t } = useTranslation();
+  const { config } = useLauncherConfig();
+  const primaryColor = config.appearance.theme.primaryColor;
 
   const handleStar = () => {
-    openUrl("https://github.com/UNIkeEN/SJMCL");
+    openUrl("https://github.com/TCJ-BIGD/mc-");
     props.onClose();
   };
 
@@ -42,7 +45,7 @@ const StarUsModal: React.FC<Omit<ModalProps, "children">> = ({ ...props }) => {
           <Button variant="ghost" onClick={props.onClose}>
             {t("StarUsModal.button.later")}
           </Button>
-          <Button colorScheme="orange" onClick={handleStar}>
+          <Button colorScheme={primaryColor} onClick={handleStar}>
             {t("StarUsModal.button.starUs")}
           </Button>
         </ModalFooter>

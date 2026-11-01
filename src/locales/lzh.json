@@ -2,6 +2,7 @@
   "AboutSettingsPage": {
     "about": {
       "title": "有涉",
+      "followUs": "於群碼之匯關注我輩",
       "settings": {
         "version": {
           "title": "版",
@@ -62,7 +63,7 @@
       "settings": {
         "copyright": {
           "title": "版權",
-          "description": "持權所有 © 2024-2026 SJMCL 開發諸君。"
+          "description": "持權所有 © 2024-2026 SJMCL 開發諸君；SDCL 所改之處，其權歸 SDCL 眾工。"
         },
         "userAgreement": {
           "title": "客契",
@@ -76,14 +77,14 @@
     },
     "workDeclaration": {
       "changelog": {
-        "description": "Records SDCL's own modifications, separate from SJMCL's original history.",
-        "title": "SDCL changelog"
+        "description": "記 SDCL 所自改者，與 SJMCL 上游之更新記各自為篇。",
+        "title": "SDCL 更新記"
       },
       "modifiedCopyright": {
-        "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors.",
-        "title": "Copyright of modifications"
+        "description": "此軟體於 SJMCL 之上所改者，其權歸 SDCL 諸工。",
+        "title": "所改部分之權屬"
       },
-      "title": "SDCL work declaration"
+      "title": "SDCL 述作之聲明"
     }
   },
   "AccountsPage": {
@@ -104,10 +105,23 @@
     "title": "Accounts",
     "view": {
       "players": "Players",
-      "worlds": "Worlds"
+      "worlds": "Worlds",
+      "instances": "Instances"
     },
     "worlds": {
-      "instanceAll": "All Instances"
+      "instanceAll": "All Instances",
+      "emptyAll": "尚無世界存檔，啟動戲版創建世界後當現於此",
+      "emptyInstance": "「{{instanceName}}」尚無世界存檔，啟動戲版創建世界後當現於此",
+      "goToInstances": "往實例治",
+      "openInstance": "開此實例"
+    },
+    "worldSearch": {
+      "placeholder": "搜世界…",
+      "button": "搜",
+      "spinning": "方搜：{{query}}",
+      "results": "得 {{count}} 世界，合「{{query}}」",
+      "empty": "未得合「{{query}}」之世界",
+      "ariaLabel": "世界搜尋之果"
     }
   },
   "AddAndImportInstancePage": {
@@ -195,7 +209,7 @@
         "title": "進階之選",
         "uuid": {
           "label": "戶碼",
-          "placeholder": "（由 SJMCL 自調生成）",
+          "placeholder": "（由 SDCL 自調生成）",
           "errorMessage": "UUID 格式不正確"
         }
       }
@@ -224,7 +238,7 @@
       "description": {
         "start": {
           "3rdparty": "此鑒權之源援 Yggdrasil Connect 規範提案",
-          "microsoft": "SJMCL 援微軟 OAuth 2.0 裝置授權流"
+          "microsoft": "SDCL 援微軟 OAuth 2.0 裝置授權流"
         },
         "next": "請擊續登入之鈕以轉登入頁，書上碼（已自鈔）。"
       },
@@ -298,10 +312,6 @@
             "dark": "暗"
           }
         },
-        "useLiquidGlassDesign": {
-          "title": "液璃之效",
-          "description": "啟後，部分介面將使用「液態玻璃」效果，這或會影響效能"
-        },
         "headNavStyle": {
           "title": "上方導欄之式",
           "type": {
@@ -309,10 +319,6 @@
             "simplified": "簡",
             "adaptive": "自應"
           }
-        },
-        "glassPanels": {
-          "description": "啟後，諸板皆為半透之璃，可透見其下之景",
-          "title": "板塊璃化"
         }
       }
     },
@@ -334,34 +340,12 @@
       }
     },
     "background": {
-      "title": "繪景",
+      "title": "背景",
       "settings": {
-        "preset": {
-          "title": "本影像"
-        },
-        "custom": {
-          "title": "自定影像",
-          "add": "增"
-        },
-        "randomCustom": {
-          "title": "隨機自定"
-        },
-        "autoDarken": {
-          "title": "暗模式下調暗繪景"
-        }
-      },
-      "presetBgList": {
-        "Florwyn": {
-          "name": "櫻滿集"
-        },
-        "SJTU-eastgate": {
-          "name": "SJTU 紫氣東來門"
-        },
-        "HeroBlue": {
-          "name": "首頁之藍"
-        },
-        "SDCL": {
-          "name": "SDCL 深青"
+        "fixed": {
+          "title": "背景圖",
+          "name": "首頁背景",
+          "description": "固定用首頁之圖，不可更易。"
         }
       }
     },
@@ -558,7 +542,7 @@
       "type": "型別"
     },
     "warning": {
-      "mojang": "Mojang 所布之爪哇行時，將由 SJMCL 置於特定夾。",
+      "mojang": "Mojang 所布之爪哇行時，將由 SDCL 置於特定夾。",
       "oracle": "自 Oracle 源引之，或須登入。"
     }
   },
@@ -660,9 +644,11 @@
       "pause": "暫止",
       "begin": "始",
       "retry": "復試",
-      "clearHistory": "清其舊錄"
+      "clearHistory": "清其舊錄",
+      "expand": "展其細目"
     },
     "label": {
+      "empty": "暫無其務",
       "paused": "已暫止",
       "completed": "已畢",
       "error": "未成",
@@ -870,10 +856,10 @@
     "title": "{{name}} 置設"
   },
   "ExtensionSettingsPage": {
-    "alert": "SJMCL 不能制第三方擴充之行，亦不能保其私據之處置。惟可信源之擴充，可置而啟之。",
+    "alert": "SDCL 不能制第三方擴充之行，亦不能保其私據之處置。惟可信源之擴充，可置而啟之。",
     "fileDnD": {
-      "title": "置 SJMCL 擴充套件",
-      "desc": "將擴充套件案 {{fileName}} 置於 SJMCL"
+      "title": "置 SDCL 擴充套件",
+      "desc": "將擴充套件案 {{fileName}} 置於 SDCL"
     },
     "installed": "已裝擴充套件",
     "menu": {
@@ -1308,14 +1294,14 @@
         "directories": {
           "special": {
             "CURRENT_DIR": "今案夾",
-            "APP_DATA_SUBDIR": "SJMCL 資料案夾",
+            "APP_DATA_SUBDIR": "SDCL 資料案夾",
             "OFFICIAL_DIR": "官方啟者案夾"
           }
         }
       },
       "deleteDialog": {
         "title": "刪戲案夾",
-        "content": "誠欲刪戲案夾 {{dirName}} 乎？（SJMCL 將不會掃描此夾，但不會刪硬碟上的案）"
+        "content": "誠欲刪戲案夾 {{dirName}} 乎？（SDCL 將不會掃描此夾，但不會刪硬碟上的案）"
       },
       "directoryNotExist": "該夾無，請刪並復增"
     },
@@ -1434,7 +1420,9 @@
       "assets": "財",
       "downloads": "下載",
       "home": "主頁",
-      "mods": "模"
+      "mods": "模",
+      "toolbox": "工具箱",
+      "tutorial": "新手教程"
     }
   },
   "HelpSettingsPage": {
@@ -1707,29 +1695,6 @@
       "launch": "遊玩此伺服器"
     }
   },
-  "IntelligenceSettingsPage": {
-    "title": "SJMCL 智慧",
-    "description": "將人工智慧形整合進您的啟者使用與 礦藝 遊玩體驗",
-    "mcpServer": {
-      "title": "MCP 服務",
-      "headExtra": "以下置設復啟而效",
-      "settings": {
-        "enabled": {
-          "title": "啟者 MCP 服務",
-          "description": "啟本地 MCP 服務，以連線外部 Agent 應用實現啟者的自調化控制"
-        },
-        "docs": {
-          "title": "用法之指南",
-          "description": "瞭解如何將啟者連線到外部 Agent 應用（如 Claude, Cherry Studio 等）",
-          "url": "https://mc.sjtu.cn/sjmcl/docs/intelligence/launcher-mcp"
-        },
-        "port": {
-          "title": "埠",
-          "description": "啟者 MCP 服務使用的固定本地埠"
-        }
-      }
-    }
-  },
   "JavaSettingsPage": {
     "javaList": {
       "title": "司爪哇",
@@ -1750,7 +1715,7 @@
     },
     "confirmDelete": {
       "title": "卸此爪哇",
-      "description": "誠欲移除此版爪哇乎？（SJMCL 將不能用此爪哇啟戲，然不刪硬碟上之案。）"
+      "description": "誠欲移除此版爪哇乎？（SDCL 將不能用此爪哇啟戲，然不刪硬碟上之案。）"
     }
   },
   "LanguageMenu": {
@@ -1767,7 +1732,7 @@
   "LastExitedAbnormallyDialog": {
     "dialog": {
       "title": "上次行異常退出",
-      "content": "SJMCL 上次行時異常退出。您可將誌傳送到<community>使用者社群</community>，或在 <github>群碼之匯</github> 發起 Issue 以尋求助",
+      "content": "SDCL 上次行時異常退出。可點「察誌」以察其詳，或改實例之設而復試。",
       "viewLog": "察誌"
     }
   },
@@ -1821,7 +1786,7 @@
   "MainLayout": {
     "fileDnD": {
       "title": "導入改囊集",
-      "desc": "將改囊集案 {{fileName}} 導入 SJMCL"
+      "desc": "將改囊集案 {{fileName}} 導入 SDCL"
     }
   },
   "ManageSkinModal": {
@@ -1997,10 +1962,14 @@
       "gameVer": "戲版",
       "tag": "型別",
       "sortBy": "次",
-      "name": "名"
+      "name": "名",
+      "modLoader": "載入器"
     },
     "button": {
-      "search": "尋"
+      "search": "尋",
+      "retry": "再試",
+      "switchSource": "改由 {{source}}",
+      "networkSettings": "網路之設"
     },
     "modTagList": {
       "CurseForge": {
@@ -2273,12 +2242,19 @@
     },
     "versionList": {
       "All": "一覽無遺"
+    },
+    "error": {
+      "title": "未能自 {{source}} 取資",
+      "description": "請檢網路或代理之設，亦可易一源再試。"
+    },
+    "toast": {
+      "switchedSource": "{{from}} 不通，已改由 {{to}}"
     }
   },
   "RestartForUpdateConfirmDialog": {
     "title": "啟者迭更",
-    "body": "新版已畢引，復啟 SJMCL 以畢迭更",
-    "bodyWinInstaller": "新版已畢引，點選置將關閉 SJMCL 並行置程式",
+    "body": "新版已畢引，復啟 SDCL 以畢迭更",
+    "bodyWinInstaller": "新版已畢引，點選置將關閉 SDCL 並行置程式",
     "button": {
       "restart": "復啟",
       "install": "置",
@@ -2289,9 +2265,7 @@
     "body": "請謹慎改啟者原始置設案，謬的格式或致原有置設丟失或啟者不能正常工作"
   },
   "ScreenshotPreviewModal": {
-    "menu": {
-      "setAsBg": "置設為啟者繪景"
-    }
+    "menu": {}
   },
   "SelectInstanceModal": {
     "header": {
@@ -3143,10 +3117,12 @@
       "general": "貫用",
       "appearance": "外觀",
       "download": "引資項",
-      "intelligence": "智慧",
+      "mascot": "祥物",
       "extension": "擴充套件",
       "help": "案文與助",
-      "about": "有涉"
+      "about": "有涉",
+      "dev": "開發",
+      "toolbox": "工具箱"
     }
   },
   "SkinPreview": {
@@ -3171,6 +3147,9 @@
       "error": "存外觀於本地未成",
       "success": "已存外觀於本地"
     }
+  },
+  "Splash": {
+    "loading": "啓動中…"
   },
   "SpotlightSearchModal": {
     "input": {
@@ -3201,7 +3180,7 @@
     "header": {
       "title": "於群碼之匯爲我輩點星"
     },
-    "body": "若您喜愛 SJMCL，並希望支援我輩，可於群碼之匯爲我輩點一星乎？此小舉義甚重，足以勉我輩持續爲君增益其用。",
+    "body": "若您喜愛 SDCL，並希望支援我輩，可於群碼之匯爲我輩點一星乎？此小舉義甚重，足以勉我輩持續爲君增益其用。",
     "button": {
       "later": "稍後",
       "starUs": "點亮星標"
@@ -3235,7 +3214,7 @@
   "UnavailableExePathAlertDialog": {
     "dialog": {
       "title": "無效的行徑",
-      "content": "您方臨時或非法夾下行 SJMCL，您的置設和戲資料或丟失。請將 SJMCL 徙到他者所後再次行。",
+      "content": "您方臨時或非法夾下行 SDCL，您的置設和戲資料或丟失。請將 SDCL 徙到他者所後再次行。",
       "btnContinue": "仍要行"
     }
   },
@@ -3278,12 +3257,12 @@
       "title": "歡迎！"
     },
     "body": {
-      "text": "歡迎使用 SJMCL！在始使用之前，請務必閱讀並許我們的<terms>客契</terms>。",
+      "text": "歡迎使用 SDCL！在始使用之前，請務必閱讀並許我們的<terms>客契</terms>。",
       "declaration": "SDCL is a Minecraft launcher based on SJMCL; the modified portions are copyrighted by SDCL contributors."
     },
     "warning": {
-      "unstableVersion": "您方使用{{versionLabel}}的 SJMCL，部分功用或不穩定或未開發畢，歡迎報告使用問題與功用薦。",
-      "winArm64Notice": "SJMCL 現已支援 Windows on Arm 平臺。<br/>如您方使用 <b>高通</b> 平臺，您或須置 <glpack>OpenGL 相容包</glpack> 後才能進行戲。"
+      "unstableVersion": "您方使用{{versionLabel}}的 SDCL，部分功用或不穩定或未開發畢，歡迎報告使用問題與功用薦。",
+      "winArm64Notice": "SDCL 現已支援 Windows on Arm 平臺。<br/>如您方使用 <b>高通</b> 平臺，您或須置 <glpack>OpenGL 相容包</glpack> 後才能進行戲。"
     },
     "button": {
       "agree": "許並續"
@@ -3298,6 +3277,19 @@
     }
   },
   "DownloadsPage": {
+    "versionBrowser": {
+      "all": "礦藝",
+      "release": "當版",
+      "snapshot": "預版",
+      "april_fools": "愚人節版",
+      "old_beta": "古典版",
+      "searchPlaceholder": "尋其版號，如 1.20.1",
+      "install": "安裝",
+      "latest": "最新",
+      "emptyAll": "暫不得其版",
+      "empty": "未得其版",
+      "showMore": "更示（餘 {{remaining}}）"
+    },
     "game": {
       "button": "擇戲版",
       "description": "正版、快照、舊版皆可擇之，亦可並裝 Fabric、Forge、NeoForge、Quilt 諸模組載入器。",
@@ -3318,9 +3310,114 @@
     },
     "tab": {
       "game": "戲版",
-      "mod": "模組",
+      "mod": "改囊",
+      "resourcepack": "資囊",
+      "shader": "光影",
+      "datapack": "錄囊",
+      "modpack": "模組包",
       "tasks": "下載之務"
     },
+    "tabGroupLabel": "下載之類",
     "title": "下載"
+  },
+  "MascotSettingsPage": {
+    "title": "祥物",
+    "description": "啟頁之方塊與蛙——其貌，及其所驅之心",
+    "appearance": {
+      "title": "外觀",
+      "blockSkin": {
+        "title": "Grass Block Skin",
+        "description": "Choose the look of the grass block on the launch page",
+        "options": {
+          "grass": "Grass",
+          "dirt": "Dirt",
+          "stone": "Stone",
+          "sand": "Sand",
+          "netherrack": "Netherrack",
+          "mint": "Mint (SDCL)"
+        }
+      },
+      "frogSkin": {
+        "title": "Frog Skin",
+        "description": "Choose the look of the frog mascot on the launch page",
+        "options": {
+          "temperate": "Temperate",
+          "green": "Green",
+          "blue": "Blue",
+          "mint": "Mint (SDCL)",
+          "desert": "Desert",
+          "lava": "Lava"
+        }
+      },
+      "tongue": {
+        "title": "舌之效",
+        "description": "蛙行其事，吐舌以觸其物；閉之則事仍成，惟不吐舌耳。"
+      }
+    },
+    "agent": {
+      "title": "AI 代理之接",
+      "headExtra": "未設則用內建之令",
+      "settings": {
+        "enabled": {
+          "title": "用外接之對話 API",
+          "description": "由模型擇所行之事；事仍行於本地，模型不能越權。"
+        },
+        "baseUrl": {
+          "title": "API 之位",
+          "description": "凡通 OpenAI 之接口皆可",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        "model": {
+          "title": "模型",
+          "description": "所用模型之名",
+          "placeholder": "gpt-4o-mini"
+        },
+        "apiKey": {
+          "title": "API 之鑰",
+          "description": "藏於本地，唯送於上址",
+          "placeholder": "sk-…"
+        },
+        "preset": {
+          "title": "供者之預設",
+          "description": "擇一大模型供者，自填其址與名"
+        },
+        "test": {
+          "title": "試連",
+          "description": "依今之設，請模型一次，驗址、名、鑰之效",
+          "success": "連而成，模型可用",
+          "notConfigured": "請先填址、名、鑰"
+        },
+        "getApiKey": {
+          "title": "取其 API 金鑰"
+        }
+      }
+    },
+    "mcpServer": {
+      "title": "MCP 服務",
+      "headExtra": "以下置設復啟而效",
+      "settings": {
+        "enabled": {
+          "title": "啟者 MCP 服務",
+          "description": "啟本地 MCP 服務，以連線外部 Agent 應用實現啟者的自調化控制"
+        },
+        "docs": {
+          "title": "用法之指南",
+          "description": "瞭解如何將啟者連線到外部 Agent 應用（如 Claude, Cherry Studio 等）",
+          "url": "https://mc.sjtu.cn/sjmcl/docs/intelligence/launcher-mcp"
+        },
+        "port": {
+          "title": "埠",
+          "description": "啟者 MCP 服務使用的固定本地埠"
+        },
+        "endpoint": {
+          "title": "連之址",
+          "description": "外接代理當連之址"
+        },
+        "token": {
+          "title": "通關之符",
+          "description": "客須持此符，初啟自生"
+        }
+      }
+    }
   }
 }

@@ -38,6 +38,7 @@ import { ResourceService } from "@/services/resource";
 import { generatePlayerDesc } from "@/utils/account";
 import { generateInstanceDesc, getInstanceIconSrc } from "@/utils/instance";
 import { translateTag } from "@/utils/resource";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
 interface SearchResult {
   type: "page" | "instance" | "player" | "curseforge" | "modrinth";
@@ -181,7 +182,7 @@ const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
                 description: generateInstanceDesc(instance),
                 action: () =>
                   router.push({
-                    pathname: "/instances/details/[id]",
+                    pathname: `${ACCOUNTS_INSTANCES_BASE}/details/[id]`,
                     query: { id: instance.id },
                   }),
               }) as SearchResult

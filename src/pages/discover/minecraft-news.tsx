@@ -119,6 +119,7 @@ export const MinecraftNewsPage = () => {
               size="xs"
               fontSize="sm"
               h={21}
+              className="sdcl-head-ink"
             />
           ))}
         </HStack>

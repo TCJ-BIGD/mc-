@@ -36,6 +36,7 @@ import { useRoutingHistory } from "@/contexts/routing-history";
 import { useToast } from "@/contexts/toast";
 import { ConfigService } from "@/services/config";
 import { getGameDirName, isSpecialGameDir } from "@/utils/instance";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 import { isPathSanitized } from "@/utils/string";
 
 interface ActionSelectDialogProps extends Omit<ModalProps, "children"> {
@@ -249,20 +250,20 @@ const EditGameDirectoryModal: React.FC<EditGameDirectoryModalProps> = ({
       if (currentPath === _dirPath) {
         // only update dir name, instance not changed
         replaceHistory(
-          `/instances/details/${encodeURIComponent(`${currentName}:`)}`,
-          `/instances/details/${encodeURIComponent(`${dirName}:`)}`
+          `${ACCOUNTS_INSTANCES_BASE}/details/${encodeURIComponent(`${currentName}:`)}`,
+          `${ACCOUNTS_INSTANCES_BASE}/details/${encodeURIComponent(`${dirName}:`)}`
         );
       } else {
         // update dir path, instance may change, remove all route history
         removeHistory(
-          `/instances/details/${encodeURIComponent(`${currentName}:`)}`
+          `${ACCOUNTS_INSTANCES_BASE}/details/${encodeURIComponent(`${currentName}:`)}`
         );
       }
       const encodedCurrentName = encodeURIComponent(currentName);
       const encodedDirName = encodeURIComponent(dirName);
       replaceHistory(
-        `/instances/list?dir=${encodedCurrentName}`,
-        `/instances/list?dir=${encodedDirName}`
+        `${ACCOUNTS_INSTANCES_BASE}/list?dir=${encodedCurrentName}`,
+        `${ACCOUNTS_INSTANCES_BASE}/list?dir=${encodedDirName}`
       );
     }
     getInstanceList(true); // refresh frontend state of instance list

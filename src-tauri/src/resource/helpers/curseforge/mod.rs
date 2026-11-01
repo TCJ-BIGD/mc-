@@ -46,6 +46,7 @@ pub async fn fetch_resource_list_by_name_curseforge(
     search_query,
     game_version,
     selected_tag,
+    mod_loader,
     sort_by,
     page,
     page_size,
@@ -81,6 +82,14 @@ pub async fn fetch_resource_list_by_name_curseforge(
       "categoryId".to_string(),
       cvt_category_to_id(selected_tag, class_id).to_string(),
     );
+  }
+  // 模组 / 整合包才按加载器筛选；其它类型（资源包、光影、数据包）没有这个概念，
+  // 传了反而可能被服务端当成无效筛选。
+  if !mod_loader.is_empty() && mod_loader != ALL_FILTER {
+    let mod_loader_id = cvt_mod_loader_to_id(mod_loader);
+    if mod_loader_id != 0 {
+      params.insert("modLoaderType".to_string(), mod_loader_id.to_string());
+    }
   }
   params.insert("sortField".to_string(), sort_field.to_string());
   params.insert("sortOrder".to_string(), sort_order.to_string());

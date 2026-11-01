@@ -1,0 +1,186 @@
+/* --------------------------------------------------------------------------
+   Card rail — the shared shell around a row of cards.
+   One card sits centred in the viewport; neighbours trail off to the sides and
+   fade out. The rail can also *spin*: a fast sweep through the whole row that
+   decelerates onto a target card (used by the account search).
+   -------------------------------------------------------------------------- */
+
+.stage {
+  --card-w: clamp(200px, min(38vh, 300px), 320px);
+  --card-h: calc(var(--card-w) * 4 / 3);
+  --gap: var(--sdcl-space-6);
+
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  outline: none;
+  touch-action: pan-y;
+}
+
+/* the cards fade out towards both edges instead of being cut off — a mask,
+   so it works on any page colour and in both themes */
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+}
+
+.track {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  will-change: transform, filter;
+  transition: transform 0.46s cubic-bezier(0.22, 0.72, 0.18, 1);
+}
+
+/* while the pointer owns the rail (or the rail is spinning) the position is
+   driven frame by frame — a transition would fight it */
+.track[data-dragging="true"],
+.track[data-spinning="true"] {
+  transition: none;
+}
+
+/* one slot per card; the card fills it */
+.slot {
+  flex: 0 0 auto;
+  width: var(--card-w);
+  height: var(--card-h);
+  display: flex;
+}
+
+/* ---- indicators -------------------------------------------------------- */
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% - var(--card-h) / 2 - 34px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--sdcl-space-2);
+  z-index: 4;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(15, 23, 42, 0.18);
+  cursor: pointer;
+  transition:
+    width 0.24s ease,
+    background 0.24s ease;
+}
+
+.dot[data-active="true"] {
+  width: 18px;
+  background: var(--card-accent, var(--sdcl-accent));
+}
+
+/* ---- side arrows ------------------------------------------------------- */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.86);
+  color: #4b5b74;
+  box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.45);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.stage:hover .arrow {
+  opacity: 1;
+}
+
+.arrow:hover {
+  background: #fff;
+  color: var(--card-accent, var(--sdcl-accent));
+}
+
+.arrow:disabled {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.arrow[data-dir="prev"] {
+  left: 10px;
+}
+
+.arrow[data-dir="next"] {
+  right: 10px;
+}
+
+/* ---- spin caption ------------------------------------------------------ */
+/* while the rail sweeps towards a match, a quiet caption names the target */
+.caption {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--card-h) / 2 - 30px);
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: 80%;
+  padding: var(--sdcl-space-1) var(--sdcl-space-3);
+  border-radius: 999px;
+  background: var(--sdcl-surface);
+  border: 1px solid var(--sdcl-hairline);
+  color: var(--sdcl-ink-700);
+  font-size: var(--sdcl-fs-caption);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--sdcl-shadow-sm);
+  pointer-events: none;
+}
+
+/* ---- dark mode --------------------------------------------------------- */
+
+:global(body.chakra-ui-dark) .dot {
+  background: rgba(147, 197, 253, 0.28);
+}
+
+:global(body.chakra-ui-dark) .arrow {
+  border-color: rgba(147, 197, 253, 0.16);
+  background: rgba(23, 35, 59, 0.9);
+  color: #b9d0f2;
+}
+
+:global(body.chakra-ui-dark) .caption {
+  background: var(--sdcl-surface-dark-2);
+  border-color: var(--sdcl-hairline);
+  color: var(--sdcl-ink-700);
+}

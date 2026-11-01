@@ -1,0 +1,226 @@
+/* Game version browser — sits on the white page sheet, so every surface here
+   is a white card with a hairline edge and dark ink. */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.navCount {
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  font-variant-numeric: tabular-nums;
+}
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  /* narrow enough that the filter tabs, the search and the server button all
+     stay on one toolbar row at the default window width */
+  width: 200px;
+  min-width: 150px;
+  flex-shrink: 1;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  color: var(--sdcl-ink-400);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.searchWrap:focus-within {
+  border-color: rgba(37, 99, 235, 0.55);
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--sdcl-ink-800);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.searchInput::placeholder {
+  color: var(--sdcl-ink-400);
+}
+
+.toolIcon {
+  color: var(--sdcl-ink-500) !important;
+}
+
+.toolIcon:hover {
+  color: #1d4ed8 !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+}
+
+.ghostBtn {
+  color: var(--sdcl-ink-600) !important;
+}
+
+.ghostBtn:hover {
+  color: #1d4ed8 !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+}
+
+.empty {
+  color: var(--sdcl-ink-400) !important;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(206px, 1fr));
+  gap: 9px;
+  padding-right: 2px;
+}
+
+.card {
+  position: relative;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 8px 14px;
+  border-radius: var(--sdcl-radius, 8px);
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.13);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+}
+
+/* per-type accent stripe on the left edge */
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent, var(--sdcl-accent));
+  opacity: 0.9;
+}
+
+.card[data-type="release"] {
+  --accent: var(--sdcl-accent);
+}
+.card[data-type="snapshot"] {
+  --accent: #a78bfa;
+}
+.card[data-type="april_fools"] {
+  --accent: #f59e0b;
+}
+.card[data-type="old_beta"] {
+  --accent: #94a3b8;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(37, 99, 235, 0.32);
+  background: #f8fbff;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09);
+}
+
+.card:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.6);
+  outline-offset: 2px;
+}
+
+.versionId {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--sdcl-ink-800);
+}
+
+.releaseDate {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--sdcl-ink-500);
+}
+
+.latest {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--sdcl-accent-fill), var(--sdcl-accent-fill-hover));
+}
+
+.typeTag {
+  flex-shrink: 0;
+  border-radius: 5px !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  color: #1d4ed8 !important;
+}
+
+.typeTag[data-type="snapshot"] {
+  background: rgba(139, 92, 246, 0.1) !important;
+  border-color: rgba(139, 92, 246, 0.2) !important;
+  color: #6d28d9 !important;
+}
+
+.typeTag[data-type="april_fools"] {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.24) !important;
+  color: #b45309 !important;
+}
+
+.typeTag[data-type="old_beta"] {
+  background: rgba(100, 116, 139, 0.1) !important;
+  border-color: rgba(100, 116, 139, 0.2) !important;
+  color: #475569 !important;
+}
+
+.cardMeta {
+  width: 100%;
+  min-height: 22px;
+}
+
+.installIcon {
+  height: 22px !important;
+  min-width: 22px !important;
+  flex-shrink: 0;
+  color: var(--sdcl-ink-400) !important;
+}
+
+.installIcon:hover {
+  color: #ffffff !important;
+  background: #2563eb !important;
+}
+
+.iconBtn {
+  height: 22px !important;
+  min-width: 22px !important;
+  color: var(--sdcl-ink-400) !important;
+}
+
+.iconBtn:hover {
+  color: #1d4ed8 !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+}

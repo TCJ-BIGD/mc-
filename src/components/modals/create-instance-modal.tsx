@@ -26,7 +26,7 @@ import {
   useSteps,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GameVersionSelector } from "@/components/game-version-selector";
 import { InstanceBasicSettings } from "@/components/instance-basic-settings";
@@ -61,9 +61,12 @@ export const loaderTypesToIcon: Record<string, string> = {
   Quilt: "/images/icons/Quilt.png",
 };
 
-export const CreateInstanceModal: React.FC<Omit<ModalProps, "children">> = ({
-  ...modalProps
-}) => {
+export const CreateInstanceModal: React.FC<
+  Omit<ModalProps, "children"> & {
+    /** Pre-select this version when the modal opens (picked from a browser). */
+    initialGameVersion?: GameClientResourceInfo;
+  }
+> = ({ initialGameVersion, ...modalProps }) => {
   const { t } = useTranslation();
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
@@ -101,6 +104,26 @@ export const CreateInstanceModal: React.FC<Omit<ModalProps, "children">> = ({
     setIsInstallFabricApi(true);
     setIsInstallQfApi(true);
   }, [selectedGameVersion]);
+
+  // a version handed in from the download page lands on step 1 pre-selected
+  const lastInitialVersion = useRef<GameClientResourceInfo | undefined>(
+    undefined
+  );
+  useEffect(() => {
+    if (!modalProps.isOpen) {
+      lastInitialVersion.current = undefined;
+      return;
+    }
+    if (
+      !initialGameVersion ||
+      lastInitialVersion.current === initialGameVersion
+    )
+      return;
+    lastInitialVersion.current = initialGameVersion;
+    setSelectedGameVersion(initialGameVersion);
+    setActiveStep(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalProps.isOpen, initialGameVersion]);
 
   const handleCreateInstance = useCallback(() => {
     if (!selectedGameVersion || !instanceDirectory) return;
@@ -154,6 +177,9 @@ export const CreateInstanceModal: React.FC<Omit<ModalProps, "children">> = ({
           <GameVersionSelector
             selectedVersion={selectedGameVersion}
             onVersionSelect={setSelectedGameVersion}
+            requiredGameTypes={
+              initialGameVersion ? [initialGameVersion.gameType] : undefined
+            }
           />
         </ModalBody>
         <ModalFooter mt={1}>
@@ -172,7 +198,14 @@ export const CreateInstanceModal: React.FC<Omit<ModalProps, "children">> = ({
         </ModalFooter>
       </>
     );
-  }, [modalProps.onClose, primaryColor, selectedGameVersion, setActiveStep, t]);
+  }, [
+    modalProps.onClose,
+    primaryColor,
+    selectedGameVersion,
+    setActiveStep,
+    t,
+    initialGameVersion,
+  ]);
 
   const step2Content = useMemo(() => {
     return (

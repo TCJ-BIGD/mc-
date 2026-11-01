@@ -1,0 +1,42 @@
+/* Cross-fade between the boot logo and the mascot splash. Both layers are
+   stacked; opacity is toggled by the parent's data-phase attribute. */
+
+.wrap {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bootLayer,
+.mascotLayer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s ease;
+}
+
+.bootLayer {
+  opacity: 1;
+  z-index: 2;
+}
+
+.mascotLayer {
+  opacity: 0;
+  z-index: 1;
+}
+
+/* while fading, the boot layer dims out and the mascot fades in */
+.wrap[data-phase="fade"] .bootLayer,
+.wrap[data-phase="mascot"] .bootLayer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wrap[data-phase="fade"] .mascotLayer,
+.wrap[data-phase="mascot"] .mascotLayer {
+  opacity: 1;
+}
+
+/* once fully handed over, drop the boot layer from the tree entirely */
+.wrap[data-phase="mascot"] .bootLayer {
+  display: none;
+}

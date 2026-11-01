@@ -14,8 +14,7 @@ use tauri_plugin_opener::reveal_item_in_dir;
 use crate::instance::helpers::misc::refresh_instances;
 use crate::launcher_config::helpers::graphics::supported_graphics_renderers;
 use crate::launcher_config::helpers::java::{
-  build_mojang_java_download_params, get_java_info_from_command, get_java_info_from_release_file,
-  refresh_and_update_javas,
+  get_java_info_from_command, get_java_info_from_release_file, refresh_and_update_javas,
 };
 use crate::launcher_config::helpers::updater::{
   self, download_target_version, fetch_latest_version,
@@ -237,21 +236,6 @@ pub async fn validate_java(java_path: String) -> SJMCLResult<()> {
   } else {
     Err(LauncherConfigError::JavaExecInvalid.into())
   }
-}
-
-#[tauri::command]
-pub async fn download_mojang_java(app: AppHandle, version: String) -> SJMCLResult<()> {
-  let download_params = build_mojang_java_download_params(&app, &version).await?;
-
-  schedule_progressive_task_group(
-    app,
-    format!("mojang-java?{}", version),
-    download_params,
-    true,
-  )
-  .await?;
-
-  Ok(())
 }
 
 #[tauri::command]

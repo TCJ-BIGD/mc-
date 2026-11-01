@@ -2,6 +2,7 @@
   "AboutSettingsPage": {
     "about": {
       "title": "关于",
+      "followUs": "在 GitHub 上关注我们",
       "settings": {
         "version": {
           "title": "版本",
@@ -62,7 +63,7 @@
       "settings": {
         "copyright": {
           "title": "版权",
-          "description": "版权所有 © 2024-2026 SJMCL 开发团队."
+          "description": "版权所有 © 2024-2026 SJMCL 开发团队；SDCL 修改部分版权归 SDCL 贡献者所有。"
         },
         "userAgreement": {
           "title": "用户协议",
@@ -76,7 +77,7 @@
     },
     "workDeclaration": {
       "changelog": {
-        "description": "记录 SDCL 自身的修改内容，独立于 SJMCL 的原始变更历史。",
+        "description": "记录 SDCL 自身的修改内容，与 SJMCL 上游的更新日志相互独立。",
         "title": "SDCL 更新日志"
       },
       "modifiedCopyright": {
@@ -104,10 +105,23 @@
     "title": "账户",
     "view": {
       "players": "角色",
-      "worlds": "世界"
+      "worlds": "世界",
+      "instances": "实例管理"
     },
     "worlds": {
-      "instanceAll": "全部实例"
+      "instanceAll": "全部实例",
+      "emptyAll": "还没有任何世界存档，启动游戏创建世界后就会出现在这里",
+      "emptyInstance": "「{{instanceName}}」还没有世界存档，启动游戏创建世界后就会出现在这里",
+      "goToInstances": "前往实例管理",
+      "openInstance": "打开该实例"
+    },
+    "worldSearch": {
+      "placeholder": "搜索世界…",
+      "button": "搜索",
+      "spinning": "正在搜索：{{query}}",
+      "results": "找到 {{count}} 个与「{{query}}」相关的世界",
+      "empty": "没有找到与「{{query}}」相关的世界",
+      "ariaLabel": "世界搜索结果"
     }
   },
   "AddAndImportInstancePage": {
@@ -195,7 +209,7 @@
         "title": "高级选项",
         "uuid": {
           "label": "UUID",
-          "placeholder": "（由 SJMCL 自动生成）",
+          "placeholder": "（由 SDCL 自动生成）",
           "errorMessage": "UUID 格式不正确"
         }
       }
@@ -224,7 +238,7 @@
       "description": {
         "start": {
           "3rdparty": "此认证源支持 Yggdrasil Connect 规范提案",
-          "microsoft": "SJMCL 支持微软 OAuth 2.0 设备权限授予流"
+          "microsoft": "SDCL 支持微软 OAuth 2.0 设备权限授予流"
         },
         "next": "请点击继续登录按钮跳转登录页面，输入以上代码（已自动复制）"
       },
@@ -298,10 +312,6 @@
             "dark": "深色"
           }
         },
-        "useLiquidGlassDesign": {
-          "title": "液态玻璃效果",
-          "description": "启用后，部分界面将使用「液态玻璃」效果，这可能会影响性能"
-        },
         "headNavStyle": {
           "title": "顶部导航栏样式",
           "type": {
@@ -309,10 +319,6 @@
             "simplified": "简约",
             "adaptive": "自适应"
           }
-        },
-        "glassPanels": {
-          "description": "开启后，各页面的板块将变为半透明玻璃质感，可以透视下方背景",
-          "title": "板块玻璃化"
         }
       }
     },
@@ -336,32 +342,10 @@
     "background": {
       "title": "背景",
       "settings": {
-        "preset": {
-          "title": "预设图像"
-        },
-        "custom": {
-          "title": "自定义图像",
-          "add": "添加"
-        },
-        "randomCustom": {
-          "title": "随机自定义"
-        },
-        "autoDarken": {
-          "title": "深色模式下调暗背景"
-        }
-      },
-      "presetBgList": {
-        "Florwyn": {
-          "name": "樱满集"
-        },
-        "SJTU-eastgate": {
-          "name": "SJTU 紫气东来门"
-        },
-        "HeroBlue": {
-          "name": "首页蓝"
-        },
-        "SDCL": {
-          "name": "SDCL 深青"
+        "fixed": {
+          "title": "背景图",
+          "name": "首页背景",
+          "description": "固定使用启动页的背景图，不可更换"
         }
       }
     },
@@ -558,7 +542,7 @@
       "type": "类型"
     },
     "warning": {
-      "mojang": "由 Mojang 分发的 Java 运行时将由 SJMCL 安装到特定目录",
+      "mojang": "由 Mojang 分发的 Java 运行时将由 SDCL 安装到特定目录",
       "oracle": "从 Oracle 源下载可能需要登录"
     }
   },
@@ -660,9 +644,11 @@
       "pause": "暂停",
       "begin": "开始",
       "retry": "重试",
-      "clearHistory": "清空历史记录"
+      "clearHistory": "清空历史记录",
+      "expand": "展开或收起明细"
     },
     "label": {
+      "empty": "暂无任务",
       "paused": "已暂停",
       "completed": "已完成",
       "error": "失败",
@@ -870,10 +856,10 @@
     "title": "{{name}} 设置"
   },
   "ExtensionSettingsPage": {
-    "alert": "SJMCL 无法控制第三方扩展的行为，包括它们如何管理你的个人数据。请仅安装并启用来自可信来源的扩展。",
+    "alert": "SDCL 无法控制第三方扩展的行为，包括它们如何管理你的个人数据。请仅安装并启用来自可信来源的扩展。",
     "fileDnD": {
-      "title": "安装 SJMCL 扩展",
-      "desc": "将扩展文件 {{fileName}} 安装到 SJMCL"
+      "title": "安装 SDCL 扩展",
+      "desc": "将扩展文件 {{fileName}} 安装到 SDCL"
     },
     "installed": "已安装扩展",
     "menu": {
@@ -1308,14 +1294,14 @@
         "directories": {
           "special": {
             "CURRENT_DIR": "当前文件夹",
-            "APP_DATA_SUBDIR": "SJMCL 数据文件夹",
+            "APP_DATA_SUBDIR": "SDCL 数据文件夹",
             "OFFICIAL_DIR": "官方启动器文件夹"
           }
         }
       },
       "deleteDialog": {
         "title": "删除游戏目录",
-        "content": "确定要删除游戏目录 {{dirName}} 吗？（SJMCL 将不会扫描此目录，但不会删除硬盘上的文件）"
+        "content": "确定要删除游戏目录 {{dirName}} 吗？（SDCL 将不会扫描此目录，但不会删除硬盘上的文件）"
       },
       "directoryNotExist": "该目录不存在，请删除并重新添加"
     },
@@ -1434,7 +1420,9 @@
       "assets": "财产",
       "downloads": "下载",
       "home": "主页",
-      "mods": "模组"
+      "mods": "模组",
+      "toolbox": "工具箱",
+      "tutorial": "新手教程"
     }
   },
   "HelpSettingsPage": {
@@ -1707,29 +1695,6 @@
       "launch": "游玩此服务器"
     }
   },
-  "IntelligenceSettingsPage": {
-    "title": "SJMCL 智能",
-    "description": "将人工智能模型整合进您的启动器使用与 Minecraft 游玩体验",
-    "mcpServer": {
-      "title": "MCP 服务",
-      "headExtra": "以下设置重启后生效",
-      "settings": {
-        "enabled": {
-          "title": "启动器 MCP 服务",
-          "description": "启用本地 MCP 服务，以连接外部 Agent 应用实现启动器的自动化控制"
-        },
-        "docs": {
-          "title": "使用指南",
-          "description": "了解如何将启动器连接到外部 Agent 应用（如 Claude, Cherry Studio 等）",
-          "url": "https://mc.sjtu.cn/sjmcl/docs/intelligence/launcher-mcp"
-        },
-        "port": {
-          "title": "端口",
-          "description": "启动器 MCP 服务使用的固定本地端口"
-        }
-      }
-    }
-  },
   "JavaSettingsPage": {
     "javaList": {
       "title": "Java 管理",
@@ -1750,7 +1715,7 @@
     },
     "confirmDelete": {
       "title": "移除 Java",
-      "description": "确认要移除此版本 Java 吗？（SJMCL 将无法使用此 Java 启动游戏，但不会删除硬盘上的文件）"
+      "description": "确认要移除此版本 Java 吗？（SDCL 将无法使用此 Java 启动游戏，但不会删除硬盘上的文件）"
     }
   },
   "LanguageMenu": {
@@ -1767,7 +1732,7 @@
   "LastExitedAbnormallyDialog": {
     "dialog": {
       "title": "上次运行异常退出",
-      "content": "SJMCL 上次运行时异常退出。您可以将日志发送到<community>用户社群</community>，或在 <github>GitHub</github> 发起 Issue 以寻求帮助",
+      "content": "SDCL 上次运行时异常退出。您可以点击「查看日志」查看详细信息，或调整实例设置后重试。",
       "viewLog": "查看日志"
     }
   },
@@ -1821,7 +1786,7 @@
   "MainLayout": {
     "fileDnD": {
       "title": "导入整合包",
-      "desc": "将整合包文件 {{fileName}} 导入到 SJMCL"
+      "desc": "将整合包文件 {{fileName}} 导入到 SDCL"
     }
   },
   "ManageSkinModal": {
@@ -1997,10 +1962,14 @@
       "gameVer": "游戏版本",
       "tag": "类型",
       "sortBy": "排序",
-      "name": "名称"
+      "name": "名称",
+      "modLoader": "加载器"
     },
     "button": {
-      "search": "搜索"
+      "search": "搜索",
+      "retry": "重试",
+      "switchSource": "改用 {{source}}",
+      "networkSettings": "网络设置"
     },
     "modTagList": {
       "CurseForge": {
@@ -2273,12 +2242,19 @@
     },
     "versionList": {
       "All": "全部"
+    },
+    "error": {
+      "title": "无法从 {{source}} 获取资源列表",
+      "description": "请检查网络连接或代理设置，也可以换一个下载源再试。"
+    },
+    "toast": {
+      "switchedSource": "{{from}} 无法连接，已自动切换到 {{to}}"
     }
   },
   "RestartForUpdateConfirmDialog": {
     "title": "启动器更新",
-    "body": "新版本已完成下载，重新启动 SJMCL 以完成更新",
-    "bodyWinInstaller": "新版本已完成下载，点击安装将关闭 SJMCL 并运行安装程序",
+    "body": "新版本已完成下载，重新启动 SDCL 以完成更新",
+    "bodyWinInstaller": "新版本已完成下载，点击安装将关闭 SDCL 并运行安装程序",
     "button": {
       "restart": "重新启动",
       "install": "安装",
@@ -2289,9 +2265,7 @@
     "body": "请谨慎编辑启动器原始设置文件，错误的格式可能导致原有设置丢失或启动器无法正常工作"
   },
   "ScreenshotPreviewModal": {
-    "menu": {
-      "setAsBg": "设置为启动器背景"
-    }
+    "menu": {}
   },
   "SelectInstanceModal": {
     "header": {
@@ -3143,10 +3117,12 @@
       "general": "通用",
       "appearance": "外观",
       "download": "下载资源",
-      "intelligence": "智能",
+      "mascot": "吉祥物",
       "extension": "扩展插件",
       "help": "文档与帮助",
-      "about": "关于"
+      "about": "关于",
+      "dev": "开发调试",
+      "toolbox": "工具箱"
     }
   },
   "SkinPreview": {
@@ -3171,6 +3147,9 @@
       "error": "保存皮肤到本地失败",
       "success": "已将皮肤保存到本地"
     }
+  },
+  "Splash": {
+    "loading": "正在启动…"
   },
   "SpotlightSearchModal": {
     "input": {
@@ -3201,7 +3180,7 @@
     "header": {
       "title": "在 GitHub 为我们点亮星标"
     },
-    "body": "如果您喜爱 SJMCL，并希望支持我们，可以在 GitHub 为我们点一颗星吗？这个小小的动作对我们来说意义重大，能激励我们为您持续提供特性体验。",
+    "body": "如果您喜爱 SDCL，并希望支持我们，可以在 GitHub 为我们点一颗星吗？这个小小的动作对我们来说意义重大，能激励我们为您持续提供特性体验。",
     "button": {
       "later": "稍后",
       "starUs": "点亮星标"
@@ -3235,7 +3214,7 @@
   "UnavailableExePathAlertDialog": {
     "dialog": {
       "title": "无效的运行路径",
-      "content": "您正在临时或非法目录下运行 SJMCL，您的设置和游戏数据可能丢失。请将 SJMCL 移动到其他位置后再次运行。",
+      "content": "您正在临时或非法目录下运行 SDCL，您的设置和游戏数据可能丢失。请将 SDCL 移动到其他位置后再次运行。",
       "btnContinue": "仍要运行"
     }
   },
@@ -3278,12 +3257,12 @@
       "title": "欢迎！"
     },
     "body": {
-      "text": "欢迎使用 SJMCL！在开始使用之前，请务必阅读并同意我们的<terms>用户协议</terms>。",
+      "text": "欢迎使用 SDCL！在开始使用之前，请务必阅读并同意我们的<terms>用户协议</terms>。",
       "declaration": "SDCL 是基于 SJMCL 二次开发的 Minecraft 启动器，其修改部分版权归 SDCL 贡献者所有。"
     },
     "warning": {
-      "unstableVersion": "您正在使用{{versionLabel}}的 SJMCL，部分功能可能不稳定或未开发完成，欢迎报告使用问题与功能建议。",
-      "winArm64Notice": "SJMCL 现已支持 Windows on Arm 平台。<br/>如您正在使用 <b>高通</b> 平台，您可能需要安装 <glpack>OpenGL 兼容包</glpack> 后才能进行游戏。"
+      "unstableVersion": "您正在使用{{versionLabel}}的 SDCL，部分功能可能不稳定或未开发完成，欢迎报告使用问题与功能建议。",
+      "winArm64Notice": "SDCL 现已支持 Windows on Arm 平台。<br/>如您正在使用 <b>高通</b> 平台，您可能需要安装 <glpack>OpenGL 兼容包</glpack> 后才能进行游戏。"
     },
     "button": {
       "agree": "同意并继续"
@@ -3298,6 +3277,19 @@
     }
   },
   "DownloadsPage": {
+    "versionBrowser": {
+      "all": "我的世界游戏",
+      "release": "正式版",
+      "snapshot": "快照版本",
+      "april_fools": "愚人节版本",
+      "old_beta": "远古版本",
+      "searchPlaceholder": "搜索版本号，如 1.20.1",
+      "install": "安装",
+      "latest": "最新",
+      "emptyAll": "暂时取不到游戏版本数据",
+      "empty": "没有找到匹配的游戏版本",
+      "showMore": "显示更多（剩余 {{remaining}} 个）"
+    },
     "game": {
       "button": "选择游戏版本",
       "description": "选择任意正式版、快照或旧版本，并可同时安装 Fabric、Forge、NeoForge、Quilt 等模组加载器。",
@@ -3317,10 +3309,115 @@
       }
     },
     "tab": {
-      "game": "游戏版本",
+      "game": "游戏",
       "mod": "模组",
+      "resourcepack": "资源包",
+      "shader": "光影",
+      "datapack": "数据包",
+      "modpack": "模组包",
       "tasks": "下载任务"
     },
+    "tabGroupLabel": "下载分类",
     "title": "下载"
+  },
+  "MascotSettingsPage": {
+    "title": "吉祥物",
+    "description": "启动页上的方块与青蛙——长什么样，以及驱动它的大脑",
+    "appearance": {
+      "title": "外观",
+      "blockSkin": {
+        "title": "草方块皮肤",
+        "description": "选择启动页草方块的外观",
+        "options": {
+          "grass": "草",
+          "dirt": "泥土",
+          "stone": "石头",
+          "sand": "沙子",
+          "netherrack": "地狱岩",
+          "mint": "薄荷（SDCL）"
+        }
+      },
+      "frogSkin": {
+        "title": "青蛙皮肤",
+        "description": "选择启动页青蛙吉祥物的外观",
+        "options": {
+          "temperate": "温带",
+          "green": "翠绿",
+          "blue": "湛蓝",
+          "mint": "薄荷（SDCL）",
+          "desert": "沙漠",
+          "lava": "熔岩"
+        }
+      },
+      "tongue": {
+        "title": "舌头效果",
+        "description": "青蛙执行操作时会伸出舌头去点控件；关闭后仍会完成操作，只是不再伸舌头。"
+      }
+    },
+    "agent": {
+      "title": "AI Agent 接入",
+      "headExtra": "未配置时使用内置离线指令",
+      "settings": {
+        "enabled": {
+          "title": "使用外部对话 API",
+          "description": "由模型判断该执行哪个启动器动作；动作本身仍在本地执行，模型无法越权。"
+        },
+        "baseUrl": {
+          "title": "API 地址",
+          "description": "任意兼容 OpenAI 的接口地址",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        "model": {
+          "title": "模型",
+          "description": "请求该接口时使用的模型名",
+          "placeholder": "gpt-4o-mini"
+        },
+        "apiKey": {
+          "title": "API 密钥",
+          "description": "仅保存在本地，只会发送给上面的地址",
+          "placeholder": "sk-…"
+        },
+        "preset": {
+          "title": "服务商预设",
+          "description": "选择大模型供应商，自动填好接口地址与模型名"
+        },
+        "test": {
+          "title": "测试连接",
+          "description": "用当前配置请求一次模型，验证地址、模型与密钥是否有效",
+          "success": "连接成功，模型可用",
+          "notConfigured": "请先填写接口地址、模型与密钥"
+        },
+        "getApiKey": {
+          "title": "获取 API 密钥"
+        }
+      }
+    },
+    "mcpServer": {
+      "title": "MCP 服务",
+      "headExtra": "以下设置重启后生效",
+      "settings": {
+        "enabled": {
+          "title": "启动器 MCP 服务",
+          "description": "启用本地 MCP 服务，以连接外部 Agent 应用实现启动器的自动化控制"
+        },
+        "docs": {
+          "title": "使用指南",
+          "description": "了解如何将启动器连接到外部 Agent 应用（如 Claude, Cherry Studio 等）",
+          "url": "https://mc.sjtu.cn/sjmcl/docs/intelligence/launcher-mcp"
+        },
+        "port": {
+          "title": "端口",
+          "description": "启动器 MCP 服务使用的固定本地端口"
+        },
+        "endpoint": {
+          "title": "连接地址",
+          "description": "外部 Agent 应用应连接的地址"
+        },
+        "token": {
+          "title": "访问令牌",
+          "description": "客户端需携带的 Bearer 令牌，首次启动时自动生成"
+        }
+      }
+    }
   }
 }

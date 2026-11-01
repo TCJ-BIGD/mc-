@@ -1,9 +1,9 @@
 import {
+  Badge,
   Box,
-  Button,
+  Collapse,
   Flex,
   HStack,
-  Heading,
   Icon,
   IconButton,
   Progress,
@@ -14,45 +14,79 @@ import {
 } from "@chakra-ui/react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IconType } from "react-icons";
 import {
-  LuArrowRight,
   LuBoxes,
   LuChevronDown,
   LuChevronRight,
-  LuLayers,
+  LuChevronUp,
+  LuGamepad2,
+  LuHaze,
+  LuPackage,
   LuPause,
   LuPlay,
+  LuPuzzle,
   LuRotateCcw,
-  LuServer,
   LuSettings,
+  LuSquareLibrary,
   LuTrash2,
   LuX,
 } from "react-icons/lu";
-import Empty from "@/components/common/empty";
-import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
-import { Section } from "@/components/common/section";
-import SegmentedControl from "@/components/common/segmented";
 import { CommonIconButton } from "@/components/common/common-icon-button";
+import Empty from "@/components/common/empty";
+import NavMenu from "@/components/common/nav-menu";
+import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
+import GameVersionBrowser from "@/components/game-version-browser";
 import { CreateInstanceModal } from "@/components/modals/create-instance-modal";
 import { DownloadGameServerModal } from "@/components/modals/download-game-server-modal";
-import DownloadModpackModal from "@/components/modals/download-modpack-modal";
 import ResourceDownloader from "@/components/resource-downloader";
 import { useLauncherConfig } from "@/contexts/config";
+import { useGlobalData } from "@/contexts/global-data";
 import { parseTaskGroup, useTaskContext } from "@/contexts/task";
 import { OtherResourceType } from "@/enums/resource";
+import { InstanceSummary } from "@/models/instance/misc";
+import { GameClientResourceInfo } from "@/models/resource";
 import {
   GTaskEventStatusEnums,
   TaskDesc,
   TaskDescStatusEnums,
   TaskGroupDesc,
 } from "@/models/task";
+import cardStyles from "@/styles/card.module.css";
 import { formatTimeInterval } from "@/utils/datetime";
 import { formatByteSize } from "@/utils/string";
-import cardStyles from "@/styles/card.module.css";
 
-type DownloadTab = "game" | "mod";
+type DownloadTab =
+  | "game"
+  | "mod"
+  | "resourcepack"
+  | "shader"
+  | "datapack"
+  | "modpack";
+
+// every tab except "game" is a resource type handled by ResourceDownloader
+const RESOURCE_TAB_TYPES: Record<string, OtherResourceType> = {
+  mod: OtherResourceType.Mod,
+  resourcepack: OtherResourceType.ResourcePack,
+  shader: OtherResourceType.ShaderPack,
+  datapack: OtherResourceType.DataPack,
+  modpack: OtherResourceType.ModPack,
+};
+
+const DOWNLOAD_TABS: { value: DownloadTab; icon: IconType }[] = [
+  { value: "game", icon: LuGamepad2 },
+  { value: "mod", icon: LuSquareLibrary },
+  { value: "resourcepack", icon: LuPackage },
+  { value: "shader", icon: LuHaze },
+  { value: "datapack", icon: LuPuzzle },
+  { value: "modpack", icon: LuBoxes },
+];
+
+const isDownloadTab = (value: unknown): value is DownloadTab =>
+  typeof value === "string" &&
+  DOWNLOAD_TABS.some((item) => item.value === value);
 
 const DownloadTasksView = () => {
   const { t } = useTranslation();
@@ -72,6 +106,10 @@ const DownloadTasksView = () => {
   const [taskGroupList, setTaskGroupList] = useState<
     [TaskGroupDesc, boolean][]
   >([]); // boolean is used to record accordion state.
+
+  // drawer state: the whole task panel lives at the bottom of the page
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const didAutoOpen = useRef(false);
 
   useEffect(() => {
     setTaskGroupList((prev) => {
@@ -114,259 +152,477 @@ const DownloadTasksView = () => {
     )}`;
   };
 
+  const activeGroups = taskGroupList.filter(
+    ([g]) =>
+      g.status === GTaskEventStatusEnums.Started ||
+      g.status === GTaskEventStatusEnums.Stopped
+  );
+  const aggregateProgress = activeGroups.length
+    ? activeGroups.reduce((sum, [g]) => sum + (g.progress ?? 0), 0) /
+      activeGroups.length
+    : 0;
+  const finishedCount = taskGroupList.reduce(
+    (sum, [g]) => sum + (g.finishedCount ?? 0),
+    0
+  );
+  const totalCount = taskGroupList.reduce(
+    (sum, [g]) => sum + g.taskDescs.length,
+    0
+  );
+
+  // first time something starts downloading, slide the drawer open for feedback
+  useEffect(() => {
+    if (!didAutoOpen.current && activeGroups.length > 0) {
+      didAutoOpen.current = true;
+      setDrawerOpen(true);
+    }
+  }, [activeGroups.length]);
+
+  const dockPanelId = "sdcl-download-tasks-panel";
+
+  // Esc collapses the drawer from anywhere inside it (WCAG 2.1.1: the panel
+  // must be dismissible without reaching for the mouse).
+  const handleDockKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && drawerOpen) {
+      e.stopPropagation();
+      setDrawerOpen(false);
+    }
+  };
+
   return (
-    <Section
-      title={t("DownloadTasksPage.title")}
-      display="flex"
-      flexDirection="column"
-      h="100%"
-      minH={0}
-      headExtra={
-        <HStack>
-          <CommonIconButton
-            icon={LuTrash2}
-            label={t("DownloadTasksPage.button.clearHistory")}
-            onClick={handleClearHistoryTaskGroups}
-            isDisabled={tasks.every(
-              (t) =>
-                t.status === GTaskEventStatusEnums.Started ||
-                t.status === GTaskEventStatusEnums.Stopped
-            )}
-            size="xs"
-            fontSize="sm"
-            h={21}
-          />
-          <CommonIconButton
-            icon={LuSettings}
-            label={t("DownloadTasksPage.button.settings")}
-            onClick={() => {
-              router.push("/settings/download");
-            }}
-            size="xs"
-            fontSize="sm"
-            h={21}
-          />
-        </HStack>
-      }
+    <Box
+      className={cardStyles.taskDock}
+      flexShrink={0}
+      mt={2}
+      p={0}
+      boxShadow="0 6px 18px rgba(15, 23, 42, 0.06)"
+      role="region"
+      aria-label={t("DownloadTasksPage.title")}
+      onKeyDown={handleDockKeyDown}
     >
-      <Box flex="1" minH={0} overflowY="auto" pr={2}>
-        <VStack align="stretch" spacing={5}>
-          {taskGroupList.length === 0 && <Empty withIcon={false} size="sm" />}
-          {taskGroupList.map(([group, expanded]) => (
-          <OptionItemGroup
-            key={group.taskGroup}
-            items={[
-              <VStack align="stretch" key={group.taskGroup}>
-                <Flex justify="space-between" alignItems="center">
-                  <Text fontSize="xs-sm" fontWeight="bold">
-                    {parseGroupTitle(group.taskGroup)}
-                  </Text>
-
-                  <HStack alignItems="center">
-                    <Text fontSize="xs" className="secondary-text">
-                      {group.finishedCount} / {group.taskDescs.length}
-                    </Text>
-                    {group.status === GTaskEventStatusEnums.Started &&
-                      group.estimatedTime && (
-                        <Text fontSize="xs" className="secondary-text">
-                          {formatTimeInterval(group.estimatedTime.secs)}
-                        </Text>
-                      )}
-
-                    {group.status === GTaskEventStatusEnums.Stopped && (
-                      <Text fontSize="xs" className="secondary-text">
-                        {t("DownloadTasksPage.label.paused")}
-                      </Text>
-                    )}
-
-                    {group.status === GTaskEventStatusEnums.Completed && (
-                      <Text fontSize="xs" className="secondary-text">
-                        {t("DownloadTasksPage.label.completed")}
-                      </Text>
-                    )}
-
-                    {(group.status === GTaskEventStatusEnums.Failed ||
-                      group.reason) && (
-                      <Text fontSize="xs" color="red.600">
-                        {group.reason || t("DownloadTasksPage.label.error")}
-                      </Text>
-                    )}
-
-                    {group.status === GTaskEventStatusEnums.Cancelled && (
-                      <Text fontSize="xs" color="red.600">
-                        {t("DownloadTasksPage.label.cancelled")}
-                      </Text>
-                    )}
-
-                    {(group.status === GTaskEventStatusEnums.Stopped ||
-                      group.status === GTaskEventStatusEnums.Started) && (
-                      <Tooltip
-                        label={t(
-                          `DownloadTasksPage.button.${
-                            group.status === GTaskEventStatusEnums.Started
-                              ? "pause"
-                              : "begin"
-                          }`
-                        )}
-                      >
-                        <IconButton
-                          aria-label="pause / download"
-                          icon={
-                            group.status === GTaskEventStatusEnums.Started ? (
-                              <LuPause />
-                            ) : (
-                              <LuPlay />
-                            )
-                          }
-                          size="xs"
-                          fontSize="sm"
-                          h={21}
-                          ml={1}
-                          variant="ghost"
-                          onClick={() => {
-                            group.status === GTaskEventStatusEnums.Started
-                              ? handleStopProgressiveTaskGroup(group.taskGroup)
-                              : handleResumeProgressiveTaskGroup(
-                                  group.taskGroup
-                                );
-                          }}
-                        />
-                      </Tooltip>
-                    )}
-
-                    {(group.status === GTaskEventStatusEnums.Failed ||
-                      group.status === GTaskEventStatusEnums.Cancelled) && (
-                      <Tooltip label={t("DownloadTasksPage.button.retry")}>
-                        <IconButton
-                          aria-label="retry"
-                          icon={<LuRotateCcw />}
-                          size="xs"
-                          fontSize="sm"
-                          h={21}
-                          ml={1}
-                          variant="ghost"
-                          onClick={() =>
-                            handleScheduleProgressiveTaskGroup(
-                              "retry-" +
-                                parseTaskGroup(group.taskGroup).rawName.replace(
-                                  /^retry-/,
-                                  ""
-                                ),
-                              group.taskDescs
-                                .filter(
-                                  (t) =>
-                                    t.status !== TaskDescStatusEnums.Completed
-                                )
-                                .map((t) => t.payload)
-                            )
-                          }
-                        />
-                      </Tooltip>
-                    )}
-
-                    {group.status !== GTaskEventStatusEnums.Cancelled &&
-                      group.status !== GTaskEventStatusEnums.Completed && (
-                        <Tooltip label={t("General.cancel")}>
-                          <IconButton
-                            aria-label="cancel"
-                            icon={<LuX />}
-                            size="xs"
-                            fontSize="sm"
-                            h={21}
-                            variant="ghost"
-                            onClick={() =>
-                              handleCancelProgressiveTaskGroup(group.taskGroup)
-                            }
-                          />
-                        </Tooltip>
-                      )}
-
-                    <IconButton
-                      aria-label="toggle expansion"
-                      icon={expanded ? <LuChevronDown /> : <LuChevronRight />}
-                      size="xs"
-                      fontSize="sm"
-                      h={21}
-                      variant="ghost"
-                      onClick={() => toggleTaskExpansion(group.taskGroup)}
-                    />
-                  </HStack>
-                </Flex>
-
-                {group.status !== GTaskEventStatusEnums.Completed && (
-                  <Progress
-                    size="xs"
-                    value={group.progress}
-                    colorScheme={primaryColor}
-                    borderRadius="sm"
-                    mb={1}
-                  />
-                )}
-              </VStack>,
-
-              ...(expanded
-                ? group.taskDescs.map((task) => (
-                    <OptionItem
-                      key={`${task.taskId}-detail`}
-                      title={task.payload.filename}
-                      description={
-                        task.status === TaskDescStatusEnums.InProgress && (
-                          <Text
-                            fontSize="xs"
-                            className="secondary-text"
-                            mt={0.5}
-                          >
-                            {showTaskProgressInfo(task)}
-                          </Text>
-                        )
-                      }
-                    >
-                      {task.status !== TaskDescStatusEnums.Completed &&
-                        task.status !== TaskDescStatusEnums.Failed && (
-                          <Progress
-                            w={36}
-                            size="xs"
-                            value={task.progress}
-                            colorScheme={primaryColor}
-                            isIndeterminate={
-                              task.status === TaskDescStatusEnums.Waiting
-                            }
-                            borderRadius="sm"
-                          />
-                        )}
-                      {task.status === TaskDescStatusEnums.Failed && (
-                        <Tooltip label={task.reason}>
-                          <Text color="red.600" fontSize="xs">
-                            {t("DownloadTasksPage.label.error")}
-                          </Text>
-                        </Tooltip>
-                      )}
-                      {task.status === TaskDescStatusEnums.Completed && (
-                        <CommonIconButton
-                          icon="revealFile"
-                          size="xs"
-                          fontSize="sm"
-                          h={21}
-                          onClick={() => revealItemInDir(task.payload.dest)}
-                        />
-                      )}
-                    </OptionItem>
-                  ))
-                : []),
-            ]}
-            maxFirstVisibleItems={6}
-            enableShowAll={false}
+      {drawerOpen ? (
+        /* ---------- expanded: compact control row ---------- */
+        <Flex
+          position="relative"
+          align="center"
+          gap={2.5}
+          px={3}
+          h="28px"
+          _hover={{ bg: "blackAlpha.50" }}
+          userSelect="none"
+        >
+          {/* the row itself is one real button: it is focusable, works with
+              Enter/Space, and the icon buttons above it are siblings rather
+              than nested interactive elements */}
+          <button
+            type="button"
+            className={cardStyles.dockToggle}
+            aria-expanded
+            aria-controls={dockPanelId}
+            aria-label={t("DownloadTasksPage.title")}
+            onClick={() => setDrawerOpen(false)}
           />
-        ))}
-        </VStack>
-      </Box>
-    </Section>
+          <HStack spacing={1.5} flexShrink={0}>
+            <Icon as={LuChevronDown} boxSize={3} className="secondary-text" />
+            <Text fontSize="xs" fontWeight="semibold">
+              {t("DownloadTasksPage.title")}
+            </Text>
+            {activeGroups.length > 0 && (
+              <Badge
+                colorScheme={primaryColor}
+                fontSize="2xs"
+                lineHeight={1}
+                borderRadius="3px"
+                px={1}
+              >
+                {activeGroups.length}
+              </Badge>
+            )}
+          </HStack>
+
+          <Progress
+            flex="1"
+            h="2px"
+            value={aggregateProgress}
+            colorScheme={primaryColor}
+            borderRadius="sm"
+            aria-label={t("DownloadTasksPage.title")}
+          />
+
+          <Text
+            fontSize="2xs"
+            className="secondary-text"
+            whiteSpace="nowrap"
+            flexShrink={0}
+          >
+            {taskGroupList.length === 0
+              ? t("DownloadTasksPage.label.empty")
+              : `${finishedCount} / ${totalCount}`}
+          </Text>
+
+          <HStack
+            spacing={1}
+            flexShrink={0}
+            position="relative"
+            zIndex={1}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CommonIconButton
+              icon={LuTrash2}
+              label={t("DownloadTasksPage.button.clearHistory")}
+              onClick={handleClearHistoryTaskGroups}
+              isDisabled={tasks.every(
+                (t) =>
+                  t.status === GTaskEventStatusEnums.Started ||
+                  t.status === GTaskEventStatusEnums.Stopped
+              )}
+              size="xs"
+              fontSize="xs"
+              h={19}
+            />
+            <CommonIconButton
+              icon={LuSettings}
+              label={t("DownloadTasksPage.button.settings")}
+              onClick={() => {
+                router.push("/settings/download");
+              }}
+              size="xs"
+              fontSize="xs"
+              h={19}
+            />
+          </HStack>
+        </Flex>
+      ) : (
+        /* ---------- collapsed: slim handle, arrow appears on hover ---------- */
+        <Flex
+          position="relative"
+          align="center"
+          justify="center"
+          h="28px"
+          userSelect="none"
+          _hover={{ bg: "blackAlpha.50" }}
+          sx={{ "&:hover .dock-arrow": { opacity: 0.6 } }}
+        >
+          <button
+            type="button"
+            className={cardStyles.dockToggle}
+            aria-expanded={false}
+            aria-controls={dockPanelId}
+            aria-label={t("DownloadTasksPage.title")}
+            onClick={() => setDrawerOpen(true)}
+          />
+          {/* out of flow on purpose: the label keeps the exact vertical centre */}
+          <Icon
+            as={LuChevronUp}
+            position="absolute"
+            top="0px"
+            left="50%"
+            transform="translateX(-50%)"
+            boxSize={2}
+            className="dock-arrow"
+            opacity={0}
+            transition="opacity .16s ease"
+          />
+          <Text
+            fontSize="xs"
+            fontWeight="semibold"
+            letterSpacing="0.04em"
+            lineHeight={1}
+          >
+            {t("DownloadTasksPage.title")}
+          </Text>
+        </Flex>
+      )}
+
+      <Collapse in={drawerOpen} animateOpacity unmountOnExit>
+        <Box
+          id={dockPanelId}
+          px={3}
+          pb={2.5}
+          pt={1}
+          maxH="min(220px, 32vh)"
+          overflowY="auto"
+          borderTop="1px solid"
+          borderColor="blackAlpha.100"
+        >
+          <VStack align="stretch" spacing={5}>
+            {taskGroupList.length === 0 && <Empty withIcon={false} size="sm" />}
+            {taskGroupList.map(([group, expanded]) => (
+              <OptionItemGroup
+                key={group.taskGroup}
+                items={[
+                  <VStack align="stretch" key={group.taskGroup}>
+                    <Flex justify="space-between" alignItems="center">
+                      <Text fontSize="xs-sm" fontWeight="bold">
+                        {parseGroupTitle(group.taskGroup)}
+                      </Text>
+
+                      <HStack alignItems="center">
+                        <Text fontSize="xs" className="secondary-text">
+                          {group.finishedCount} / {group.taskDescs.length}
+                        </Text>
+                        {group.status === GTaskEventStatusEnums.Started &&
+                          group.estimatedTime && (
+                            <Text fontSize="xs" className="secondary-text">
+                              {formatTimeInterval(group.estimatedTime.secs)}
+                            </Text>
+                          )}
+
+                        {group.status === GTaskEventStatusEnums.Stopped && (
+                          <Text fontSize="xs" className="secondary-text">
+                            {t("DownloadTasksPage.label.paused")}
+                          </Text>
+                        )}
+
+                        {group.status === GTaskEventStatusEnums.Completed && (
+                          <Text fontSize="xs" className="secondary-text">
+                            {t("DownloadTasksPage.label.completed")}
+                          </Text>
+                        )}
+
+                        {(group.status === GTaskEventStatusEnums.Failed ||
+                          group.reason) && (
+                          <Text fontSize="xs" color="red.600">
+                            {group.reason || t("DownloadTasksPage.label.error")}
+                          </Text>
+                        )}
+
+                        {group.status === GTaskEventStatusEnums.Cancelled && (
+                          <Text fontSize="xs" color="red.600">
+                            {t("DownloadTasksPage.label.cancelled")}
+                          </Text>
+                        )}
+
+                        {(group.status === GTaskEventStatusEnums.Stopped ||
+                          group.status === GTaskEventStatusEnums.Started) && (
+                          <Tooltip
+                            label={t(
+                              `DownloadTasksPage.button.${
+                                group.status === GTaskEventStatusEnums.Started
+                                  ? "pause"
+                                  : "begin"
+                              }`
+                            )}
+                          >
+                            <IconButton
+                              aria-label={t(
+                                `DownloadTasksPage.button.${
+                                  group.status === GTaskEventStatusEnums.Started
+                                    ? "pause"
+                                    : "begin"
+                                }`
+                              )}
+                              icon={
+                                group.status ===
+                                GTaskEventStatusEnums.Started ? (
+                                  <LuPause />
+                                ) : (
+                                  <LuPlay />
+                                )
+                              }
+                              size="xs"
+                              fontSize="sm"
+                              h={21}
+                              ml={1}
+                              variant="ghost"
+                              onClick={() => {
+                                group.status === GTaskEventStatusEnums.Started
+                                  ? handleStopProgressiveTaskGroup(
+                                      group.taskGroup
+                                    )
+                                  : handleResumeProgressiveTaskGroup(
+                                      group.taskGroup
+                                    );
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+
+                        {(group.status === GTaskEventStatusEnums.Failed ||
+                          group.status === GTaskEventStatusEnums.Cancelled) && (
+                          <Tooltip label={t("DownloadTasksPage.button.retry")}>
+                            <IconButton
+                              aria-label={t("DownloadTasksPage.button.retry")}
+                              icon={<LuRotateCcw />}
+                              size="xs"
+                              fontSize="sm"
+                              h={21}
+                              ml={1}
+                              variant="ghost"
+                              onClick={() =>
+                                handleScheduleProgressiveTaskGroup(
+                                  "retry-" +
+                                    parseTaskGroup(
+                                      group.taskGroup
+                                    ).rawName.replace(/^retry-/, ""),
+                                  group.taskDescs
+                                    .filter(
+                                      (t) =>
+                                        t.status !==
+                                        TaskDescStatusEnums.Completed
+                                    )
+                                    .map((t) => t.payload)
+                                )
+                              }
+                            />
+                          </Tooltip>
+                        )}
+
+                        {group.status !== GTaskEventStatusEnums.Cancelled &&
+                          group.status !== GTaskEventStatusEnums.Completed && (
+                            <Tooltip label={t("General.cancel")}>
+                              <IconButton
+                                aria-label={t("General.cancel")}
+                                icon={<LuX />}
+                                size="xs"
+                                fontSize="sm"
+                                h={21}
+                                variant="ghost"
+                                onClick={() =>
+                                  handleCancelProgressiveTaskGroup(
+                                    group.taskGroup
+                                  )
+                                }
+                              />
+                            </Tooltip>
+                          )}
+
+                        <IconButton
+                          aria-label={t("DownloadTasksPage.button.expand")}
+                          aria-expanded={expanded}
+                          icon={
+                            expanded ? <LuChevronDown /> : <LuChevronRight />
+                          }
+                          size="xs"
+                          fontSize="sm"
+                          h={21}
+                          variant="ghost"
+                          onClick={() => toggleTaskExpansion(group.taskGroup)}
+                        />
+                      </HStack>
+                    </Flex>
+
+                    {group.status !== GTaskEventStatusEnums.Completed && (
+                      <Progress
+                        size="xs"
+                        value={group.progress}
+                        colorScheme={primaryColor}
+                        borderRadius="sm"
+                        mb={1}
+                        aria-label={parseGroupTitle(group.taskGroup)}
+                        aria-valuetext={`${Math.round(group.progress ?? 0)}%`}
+                      />
+                    )}
+                  </VStack>,
+
+                  ...(expanded
+                    ? group.taskDescs.map((task) => (
+                        <OptionItem
+                          key={`${task.taskId}-detail`}
+                          title={task.payload.filename}
+                          description={
+                            task.status === TaskDescStatusEnums.InProgress && (
+                              <Text
+                                fontSize="xs"
+                                className="secondary-text"
+                                mt={0.5}
+                              >
+                                {showTaskProgressInfo(task)}
+                              </Text>
+                            )
+                          }
+                        >
+                          {task.status !== TaskDescStatusEnums.Completed &&
+                            task.status !== TaskDescStatusEnums.Failed && (
+                              <Progress
+                                w={36}
+                                size="xs"
+                                value={task.progress}
+                                colorScheme={primaryColor}
+                                isIndeterminate={
+                                  task.status === TaskDescStatusEnums.Waiting
+                                }
+                                borderRadius="sm"
+                                aria-label={task.payload.filename}
+                                aria-valuetext={`${Math.round(
+                                  task.progress ?? 0
+                                )}%`}
+                              />
+                            )}
+                          {task.status === TaskDescStatusEnums.Failed && (
+                            <Tooltip label={task.reason}>
+                              <Text color="red.600" fontSize="xs">
+                                {t("DownloadTasksPage.label.error")}
+                              </Text>
+                            </Tooltip>
+                          )}
+                          {task.status === TaskDescStatusEnums.Completed && (
+                            <CommonIconButton
+                              icon="revealFile"
+                              size="xs"
+                              fontSize="sm"
+                              h={21}
+                              onClick={() => revealItemInDir(task.payload.dest)}
+                            />
+                          )}
+                        </OptionItem>
+                      ))
+                    : []),
+                ]}
+                maxFirstVisibleItems={6}
+                enableShowAll={false}
+              />
+            ))}
+          </VStack>
+        </Box>
+      </Collapse>
+    </Box>
   );
 };
 
 const DownloadsPage = () => {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<DownloadTab>("game");
+  const router = useRouter();
+  const { getInstanceList } = useGlobalData();
+  const initialTab = isDownloadTab(router.query.tab)
+    ? router.query.tab
+    : ("game" as DownloadTab);
+  const [tab, setTab] = useState<DownloadTab>(initialTab);
+
+  // 从其它入口（如导入页「下载模组包/服务端」）带 ?tab= 跳回本页时，
+  // 同路由仅 query 变化不会重挂载，需同步页签。
+  useEffect(() => {
+    const q = router.query.tab;
+    if (isDownloadTab(q) && q !== tab) setTab(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.query.tab]);
+
+  // 从实例管理（模组/资源包/光影页）的下载按钮跳过来时会带 ?instance=<id>，
+  // 下载器据此把默认版本、加载器锁定到该实例。
+  const [curInstance, setCurInstance] = useState<InstanceSummary>();
+  const instanceQuery = router.query.instance;
+
+  useEffect(() => {
+    const instanceId = Array.isArray(instanceQuery)
+      ? instanceQuery[0]
+      : instanceQuery;
+    if (!instanceId) {
+      setCurInstance(undefined);
+      return;
+    }
+    const instanceList = getInstanceList() || [];
+    setCurInstance(instanceList.find((instance) => instance.id === instanceId));
+  }, [getInstanceList, instanceQuery]);
+
+  const handleTabChange = (value: DownloadTab) => {
+    setTab(value);
+    if (router.query.tab === value) return;
+    router.replace(
+      { pathname: router.pathname, query: { ...router.query, tab: value } },
+      undefined,
+      { shallow: true }
+    );
+  };
 
   const {
     isOpen: isCreateInstanceModalOpen,
@@ -374,151 +630,80 @@ const DownloadsPage = () => {
     onClose: onCloseCreateInstanceModal,
   } = useDisclosure();
   const {
-    isOpen: isDownloadModpackModalOpen,
-    onOpen: onOpenDownloadModpackModal,
-    onClose: onCloseDownloadModpackModal,
-  } = useDisclosure();
-  const {
     isOpen: isDownloadGameServerModalOpen,
     onOpen: onOpenDownloadGameServerModal,
     onClose: onCloseDownloadGameServerModal,
   } = useDisclosure();
 
-  const gameEntries = [
-    {
-      icon: LuBoxes,
-      title: t("DownloadsPage.game.version.title"),
-      description: t("DownloadsPage.game.version.description"),
-      onClick: onOpenCreateInstanceModal,
-    },
-    {
-      icon: LuLayers,
-      title: t("DownloadsPage.game.modpack.title"),
-      description: t("DownloadsPage.game.modpack.description"),
-      onClick: onOpenDownloadModpackModal,
-    },
-    {
-      icon: LuServer,
-      title: t("DownloadsPage.game.server.title"),
-      description: t("DownloadsPage.game.server.description"),
-      onClick: onOpenDownloadGameServerModal,
-    },
-  ];
+  // version picked from the browser → install flow opens pre-filled
+  const [presetGameVersion, setPresetGameVersion] =
+    useState<GameClientResourceInfo>();
+
+  const handleSelectGameVersion = (version: GameClientResourceInfo) => {
+    setPresetGameVersion(version);
+    onOpenCreateInstanceModal();
+  };
 
   return (
     <Flex direction="column" h="100%" minH={0}>
-      <Flex align="center" justify="space-between" mb={4} flexWrap="wrap" gap={2}>
-        <Heading size="sm" fontWeight="bold">
-          {t("DownloadsPage.title")}
-        </Heading>
-        <SegmentedControl
+      {/* 一级导航：游戏 / 模组 / 资源包 / 光影 / 数据包 / 模组包，居中 */}
+      <Flex justify="center" mb={4} flexShrink={0}>
+        <NavMenu
+          orientation="horizontal"
+          className="sdcl-page-nav"
           size="sm"
-          colorScheme="blue"
-          items={[
-            { label: t("DownloadsPage.tab.game"), value: "game" },
-            { label: t("DownloadsPage.tab.mod"), value: "mod" },
-          ]}
-          selected={tab}
-          onSelectItem={(value) => setTab(value as DownloadTab)}
+          items={DOWNLOAD_TABS.map((item) => ({
+            value: item.value,
+            dataFrogTarget: `downloads-${item.value}`,
+            label: (
+              <HStack spacing={1.5}>
+                <Icon as={item.icon} boxSize={3.5} />
+                <Text fontSize="sm">
+                  {t(`DownloadsPage.tab.${item.value}`)}
+                </Text>
+              </HStack>
+            ),
+          }))}
+          selectedKeys={[tab]}
+          onClick={(value) => handleTabChange(value as DownloadTab)}
+          itemRole="tab"
+          aria-label={t("DownloadsPage.tabGroupLabel")}
         />
       </Flex>
 
-      <Flex
+      <Box
         flex="1"
         minH={0}
-        gap={6}
-        align="stretch"
-        direction={{ base: "column", lg: "row" }}
+        display="flex"
+        flexDirection="column"
+        role="tabpanel"
+        aria-label={t(`DownloadsPage.tab.${tab}`)}
       >
-        <Box flex="1" minW={0} minH={0} overflow="auto" pr={2}>
-          {tab === "game" && (
-            <VStack align="stretch" spacing={5}>
-              <Box
-                borderRadius="6px"
-                borderWidth="1px"
-                borderColor="var(--sdcl-hairline)"
-                bgGradient="linear(to-br, blue.500, blue.700)"
-                color="white"
-                p={6}
-                position="relative"
-                overflow="hidden"
-                _after={{
-                  content: '""',
-                  position: "absolute",
-                  right: "-8%",
-                  top: "-40%",
-                  w: "18rem",
-                  h: "18rem",
-                  borderRadius: "full",
-                  bg: "whiteAlpha.200",
-                }}
-              >
-                <VStack align="flex-start" spacing={2} position="relative" zIndex={1}>
-                  <Text fontSize="xs" letterSpacing="0.28em" opacity={0.85}>
-                    MINECRAFT
-                  </Text>
-                  <Heading size="md">{t("DownloadsPage.game.title")}</Heading>
-                  <Text fontSize="sm" maxW="34rem" opacity={0.92}>
-                    {t("DownloadsPage.game.description")}
-                  </Text>
-                  <Button
-                    mt={2}
-                    colorScheme="whiteAlpha"
-                    bg="white"
-                    color="blue.700"
-                    _hover={{ bg: "blue.50" }}
-                    onClick={onOpenCreateInstanceModal}
-                    rightIcon={<Icon as={LuArrowRight} />}
-                  >
-                    {t("DownloadsPage.game.button")}
-                  </Button>
-                </VStack>
-              </Box>
+        {tab === "game" ? (
+          <GameVersionBrowser
+            onSelectVersion={handleSelectGameVersion}
+            onDownloadServer={() => onOpenDownloadGameServerModal()}
+          />
+        ) : (
+          <Box flex="1" minH={0}>
+            <ResourceDownloader
+              key={tab}
+              resourceType={RESOURCE_TAB_TYPES[tab]}
+              curInstance={curInstance}
+              displayInModal={false}
+            />
+          </Box>
+        )}
+      </Box>
 
-              <OptionItemGroup
-                title={t("DownloadsPage.game.moreOptions")}
-                items={gameEntries.map((entry) => ({
-                  title: entry.title,
-                  description: entry.description,
-                  prefixElement: <Icon as={entry.icon} boxSize={4} />,
-                  children: <Icon as={LuArrowRight} boxSize={3.5} />,
-                  isFullClickZone: true,
-                  onClick: entry.onClick,
-                }))}
-              />
-            </VStack>
-          )}
-
-          {tab === "mod" && (
-            <Box h="100%" minH="28rem">
-              <ResourceDownloader
-                resourceType={OtherResourceType.Mod}
-                displayInModal={false}
-              />
-            </Box>
-          )}
-        </Box>
-
-        <Box
-          w={{ base: "100%", lg: "420px" }}
-          flex={{ base: "0 0 auto", lg: "0 0 420px" }}
-          minH={0}
-          maxH={{ base: "40vh", lg: "none" }}
-          className={cardStyles["card-front"]}
-          overflow="hidden"
-        >
-          <DownloadTasksView />
-        </Box>
-      </Flex>
+      <DownloadTasksView />
 
       <CreateInstanceModal
         isOpen={isCreateInstanceModalOpen}
         onClose={onCloseCreateInstanceModal}
+        initialGameVersion={presetGameVersion}
       />
-      <DownloadModpackModal
-        isOpen={isDownloadModpackModalOpen}
-        onClose={onCloseDownloadModpackModal}
-      />
+
       <DownloadGameServerModal
         isOpen={isDownloadGameServerModalOpen}
         onClose={onCloseDownloadGameServerModal}

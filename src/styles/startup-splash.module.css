@@ -1,0 +1,145 @@
+/* ---------------------------------------------------------------------------
+   SDCL startup splash.
+   Reuses the same 3D grass-block + frog mascot as the rest of the app, sitting
+   on the launch hero's deep-blue brand gradient. The frog idles on its own
+   (wander / breathe / blink), so this file only handles the backdrop, the
+   wordmark and the indeterminate loading bar.
+   --------------------------------------------------------------------------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  background-color: #070d1a;
+  background-image:
+    radial-gradient(
+      60% 70% at 78% 24%,
+      rgba(59, 130, 246, 0.4) 0%,
+      rgba(37, 99, 235, 0.16) 44%,
+      transparent 72%
+    ),
+    radial-gradient(
+      50% 62% at 16% 94%,
+      rgba(30, 58, 138, 0.55) 0%,
+      transparent 70%
+    ),
+    linear-gradient(125deg, #070d1a 0%, #0d1b36 46%, #122a52 100%);
+}
+
+/* faint engineering grid, masked toward the centre so it frames the mascot */
+.splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(147, 197, 253, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.1) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(72% 72% at 50% 42%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(72% 72% at 50% 42%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+/* slow breathing glow behind the mascot */
+.splash::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    40% 40% at 50% 40%,
+    rgba(59, 130, 246, 0.18),
+    transparent 70%
+  );
+  animation: splash-glow 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.stage {
+  width: 320px;
+  height: 320px;
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand {
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; /* compensate the trailing letter-spacing so it centres */
+  color: #93c5fd;
+  text-transform: uppercase;
+  text-shadow: 0 0 24px rgba(59, 130, 246, 0.45);
+}
+
+.tagline {
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  color: #bcd2f5;
+  opacity: 0.85;
+}
+
+/* indeterminate loading bar: a glowing pill slides across a track */
+.bar {
+  margin-top: 8px;
+  width: 208px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(147, 197, 253, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+
+.barFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6, #93c5fd);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
+  animation: splash-slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes splash-slide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+
+@keyframes splash-glow {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash::after,
+  .barFill {
+    animation: none;
+  }
+  /* a calm, full track instead of a moving pill */
+  .barFill {
+    width: 100%;
+    background: linear-gradient(90deg, #3b82f6, #93c5fd);
+  }
+}

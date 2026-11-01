@@ -7,6 +7,7 @@ import { useGlobalData } from "@/contexts/global-data";
 import { useToast } from "@/contexts/toast";
 import { InstanceSummary } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
+import { getInstancesBasePath } from "@/utils/route";
 
 interface DeleteInstanceDialogProps extends Omit<AlertDialogProps, "children"> {
   instance: InstanceSummary;
@@ -39,9 +40,10 @@ const DeleteInstanceDialog: React.FC<DeleteInstanceDialogProps> = ({
       }
     });
 
-    // Navigate to /instances/list
-    if (!router.asPath.startsWith("/instances/list")) {
-      router.push("/instances/list");
+    // 删除后回到实例管理列表
+    const listPath = `${getInstancesBasePath()}/list`;
+    if (!router.asPath.startsWith(listPath)) {
+      router.push(listPath);
     }
     getInstanceList(true);
   };

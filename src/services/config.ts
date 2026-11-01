@@ -3,8 +3,8 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { LauncherConfig, VersionMetaInfo } from "@/models/config";
 import { JavaInfo } from "@/models/misc";
 import { InvokeResponse } from "@/models/response";
-import { responseHandler } from "@/utils/response";
 import { isTauri } from "@/utils/env";
+import { responseHandler } from "@/utils/response";
 
 export const CONFIG_PARTIAL_UPDATE_EVENT = "config:partial-update";
 
@@ -130,18 +130,6 @@ export class ConfigService {
   @responseHandler("config")
   static async validateJava(javaPath: string): Promise<InvokeResponse<void>> {
     return await invoke("validate_java", { javaPath });
-  }
-
-  /**
-   * DOWNLOAD Java runtime distributed by Mojang API.
-   * @param {string} version - Java version to download
-   * @returns {Promise<InvokeResponse<void>>}
-   */
-  @responseHandler("config")
-  static async downloadMojangJava(
-    version: string
-  ): Promise<InvokeResponse<void>> {
-    return await invoke("download_mojang_java", { version });
   }
 
   /**

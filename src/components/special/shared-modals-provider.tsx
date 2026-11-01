@@ -12,6 +12,7 @@ import LaunchProcessModal from "@/components/modals/launch-process-modal";
 import NotifyNewVersionModal from "@/components/modals/notify-new-version-modal";
 import ReLoginPlayerModal from "@/components/modals/relogin-player-modal";
 import SpotlightSearchModal from "@/components/modals/spotlight-search-modal";
+import StarUsModal from "@/components/modals/star-us-modal";
 import { SharedModalContextProvider } from "@/contexts/shared-modal";
 import { useSharedModals } from "@/contexts/shared-modal";
 
@@ -45,6 +46,7 @@ const SharedModals: React.FC<{ children: React.ReactNode }> = ({
     "notify-new-version": NotifyNewVersionModal,
     relogin: ReLoginPlayerModal,
     "spotlight-search": SpotlightSearchModal,
+    "star-us": StarUsModal,
   };
 
   return (

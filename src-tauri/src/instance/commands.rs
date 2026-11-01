@@ -937,6 +937,43 @@ pub fn retrieve_screenshot_list(
   Ok(screenshot_list)
 }
 
+/// List the screenshots stored **inside a single world's save directory**
+/// (`<world_dir>/screenshots`). Unlike `retrieve_screenshot_list` which reads the
+/// instance-wide `.minecraft/screenshots` folder, this is scoped to one world so
+/// the launcher can show that world's own in-game photos on its card.
+#[tauri::command]
+pub fn retrieve_world_screenshots(world_dir: String) -> SJMCLResult<Vec<ScreenshotInfo>> {
+  let screenshots_dir = Path::new(&world_dir).join("screenshots");
+  if !screenshots_dir.exists() {
+    return Ok(Vec::new());
+  }
+
+  // The default screenshot format in Minecraft is PNG. For broader compatibility,
+  // JPG and JPEG formats are also included here.
+  let valid_extensions = RegexBuilder::new(r"\.(jpg|jpeg|png)$")
+    .case_insensitive(true)
+    .build()
+    .unwrap();
+  let mut screenshot_list: Vec<ScreenshotInfo> = Vec::new();
+  for path in get_files_with_regex(screenshots_dir, &valid_extensions)? {
+    let metadata = path.metadata().unwrap();
+    let modified_time = metadata.modified().unwrap();
+    let timestamp = modified_time
+      .duration_since(SystemTime::UNIX_EPOCH)
+      .unwrap()
+      .as_secs();
+    screenshot_list.push(ScreenshotInfo {
+      file_name: path.file_stem().unwrap().to_string_lossy().to_string(),
+      file_path: path,
+      time: timestamp,
+    });
+  }
+
+  // newest first, so the front of the stack is the latest screenshot
+  screenshot_list.sort_by(|a, b| b.time.cmp(&a.time));
+  Ok(screenshot_list)
+}
+
 lazy_static! {
   static ref RENAME_LOCK: Mutex<()> = Mutex::new(());
   static ref RENAME_REGEX: Regex = RegexBuilder::new(r"^(.*?)(\.disabled)*$")

@@ -28,6 +28,11 @@ struct McpOtherResourceSearchQuery {
   game_version: String,
   #[schemars(description = "Tag/category filter. Use an empty string for no filter.")]
   selected_tag: String,
+  #[schemars(
+    description = "Mod loader filter for mods/modpacks: `Forge`, `Fabric`, `NeoForge`, `Quilt`. Use an empty string for no filter."
+  )]
+  #[serde(default)]
+  mod_loader: String,
   #[schemars(description = "Sort key supported by the selected source.")]
   sort_by: String,
   #[schemars(description = "1-based page number.")]
@@ -42,6 +47,7 @@ fn to_search_query(query: McpOtherResourceSearchQuery) -> OtherResourceSearchQue
     search_query: query.search_query,
     game_version: query.game_version,
     selected_tag: query.selected_tag,
+    mod_loader: query.mod_loader,
     sort_by: query.sort_by,
     page: query.page,
     page_size: query.page_size,

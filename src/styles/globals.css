@@ -26,20 +26,187 @@ body img {
 }
 
 
-/* SDCL design tokens */
+/* ======================================================================
+   SDCL design tokens
+   ----------------------------------------------------------------------
+   Everything visual that is shared across pages lives here. Components read
+   var(--sdcl-*), they do not hard-code hex values.
+
+   Accent rule (WCAG 2.1 SC 1.4.3):
+     --sdcl-accent        #3b82f6  3.67:1 on white  → GRAPHICS ONLY.
+                                    icons, strokes, progress fills, ≥18px
+                                    (or ≥14px bold) display text, i.e. the
+                                    3:1 bar for UI components / large text.
+     --sdcl-accent-strong #2563eb  5.17:1 on white  → TEXT & FILL.
+                                    body links, button labels, solid button
+                                    backgrounds, any emphasis that must pass
+                                    the 4.5:1 body-text bar.
+     --sdcl-accent-deep   #1d4ed8  6.94:1 on white  → hover / pressed text.
+     --sdcl-accent-fill   #2563eb                  → SOLID FILL behind white
+                                    labels (buttons, selected pills, gradients).
+                                    It is the *same* blue in both themes: the
+                                    white-on-fill ratio does not depend on the
+                                    page, and in dark mode the text roles above
+                                    turn light, so they must never be reused as
+                                    a fill.
+   ====================================================================== */
 :root {
+  /* accent ------------------------------------------------------------- */
   --sdcl-accent: #3b82f6;
+  --sdcl-accent-strong: #2563eb;
+  --sdcl-accent-deep: #1d4ed8;
+  --sdcl-accent-deepest: #1e40af;
+  --sdcl-accent-fill: #2563eb;
+  --sdcl-accent-fill-hover: #1d4ed8;
+  --sdcl-accent-fill-deep: #1e40af;
   --sdcl-accent-soft: rgba(59, 130, 246, 0.16);
   --sdcl-accent-line: rgba(59, 130, 246, 0.32);
-  --sdcl-ink: #0b1220;
+
+  /* semantic (text variants are the ones that pass 4.5:1 on white) ------ */
+  --sdcl-success: #10b981;
+  --sdcl-warning: #f59e0b;
+  --sdcl-error: #ef4444;
+  --sdcl-info: var(--sdcl-accent);
+  --sdcl-success-text: #047857;
+  --sdcl-warning-text: #b45309;
+  --sdcl-error-text: #dc2626;
+
+  /* ink ---------------------------------------------------------------- */
+  --sdcl-ink-900: #1a202c;
+  --sdcl-ink-800: #2d3748;
+  --sdcl-ink-700: #4a5568;
+  --sdcl-ink-600: #4a5568;
+  --sdcl-ink-500: #718096;
+  --sdcl-ink-400: #a0aec0;
+  --sdcl-ink-300: #cbd5e0;
+  --sdcl-ink: var(--sdcl-ink-900);
+  --sdcl-ink-muted: var(--sdcl-ink-500);
+
+  /* surfaces ----------------------------------------------------------- */
   --sdcl-surface: #ffffff;
-  --sdcl-surface-2: #f3f7ff;
+  --sdcl-surface-muted: #f7fafc;
+  --sdcl-surface-blue: #eff6ff;
+  --sdcl-surface-2: var(--sdcl-surface-blue);
+  --sdcl-surface-dark: #0f1728;
+  --sdcl-surface-dark-2: #0e1628;
+
+  /* lines & shape ------------------------------------------------------ */
+  --sdcl-border: 1px solid var(--sdcl-ink-300);
   --sdcl-hairline: rgba(37, 99, 235, 0.14);
+  --sdcl-radius: 8px;
+  --sdcl-radius-sm: 4px;
+
+  /* elevation ---------------------------------------------------------- */
+  --sdcl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --sdcl-shadow-md: 0 4px 12px rgb(30 64 175 / 0.08);
+  --sdcl-shadow-lg: 0 12px 28px rgb(15 23 42 / 0.12);
+
+  /* type scale — rem, so a 200% system/browser zoom scales everything ---- */
+  --sdcl-fs-display: 1.5rem; /* 24px */
+  --sdcl-fs-title: 1.125rem; /* 18px */
+  --sdcl-fs-body: 0.875rem; /* 14px */
+  --sdcl-fs-caption: 0.75rem; /* 12px */
+  --sdcl-lh-title: 1.4;
+  --sdcl-lh-body: 1.6;
+
+  /* 4px spacing scale — padding / gap / margin take one of these steps --- */
+  --sdcl-space-1: 4px;
+  --sdcl-space-2: 8px;
+  --sdcl-space-3: 12px;
+  --sdcl-space-4: 16px;
+  --sdcl-space-5: 24px;
+  --sdcl-space-6: 32px;
+  --sdcl-space-7: 40px;
+  --sdcl-space-8: 48px;
+
+  /* minimum pointer/touch target (WCAG 2.5.5) -------------------------- */
+  --sdcl-tap-min: 44px;
 }
 
+/* Dark mode: the blue has to move *up* the scale to keep its contrast
+   against a near-black surface, so the same three roles are re-pointed. */
 [data-theme="dark"],
 body.chakra-ui-dark {
+  --sdcl-accent: #60a5fa;
+  --sdcl-accent-strong: #93c5fd;
+  --sdcl-accent-deep: #bfdbfe;
+  --sdcl-accent-soft: rgba(96, 165, 250, 0.2);
+  --sdcl-accent-line: rgba(96, 165, 250, 0.4);
+  /* Chakra's semantic text tokens are resolved from the provider's colour-mode
+     state. Re-point them at our ink tokens so anything that merely inherits
+     from <body> follows the same dark ink as the rest of the sheet, instead of
+     depending on that plumbing being in sync. */
+  --chakra-colors-chakra-body-text: var(--sdcl-ink-900);
+  --chakra-colors-chakra-body-bg: var(--sdcl-surface-dark);
+  /* fills stay put: white labels on them must keep their 5:1 either way */
+  --sdcl-accent-fill: #2563eb;
+  --sdcl-accent-fill-hover: #1d4ed8;
+  --sdcl-accent-fill-deep: #1e40af;
   --sdcl-hairline: rgba(59, 130, 246, 0.18);
+  --sdcl-ink-900: #e6eefc;
+  --sdcl-ink-800: #cfe0fb;
+  --sdcl-ink-700: #b9d0f2;
+  --sdcl-ink-600: #b9d0f2;
+  --sdcl-ink-500: rgba(191, 219, 254, 0.62);
+  --sdcl-ink-400: rgba(148, 163, 184, 0.85);
+  --sdcl-ink-300: rgba(147, 197, 253, 0.28);
+  --sdcl-surface: var(--sdcl-surface-dark);
+  --sdcl-surface-muted: #131e33;
+  --sdcl-surface-blue: #16233c;
+  --sdcl-success-text: #34d399;
+  --sdcl-warning-text: #fbbf24;
+  --sdcl-error-text: #f87171;
+  --sdcl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sdcl-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --sdcl-shadow-lg: 0 12px 28px rgb(0 0 0 / 0.55);
+}
+
+/* ----------------------------------------------------------------------
+   Focus visibility (WCAG 2.1 SC 2.4.7)
+   One rule for the whole app: whatever is keyboard-focused gets the same
+   2px strong-accent ring with a 2px gap. Buttons, nav entries, inputs,
+   cards and links all inherit it, so the cursor is never lost on the web
+   build (where there is no OS focus ring to fall back on).
+   ---------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--sdcl-accent-strong);
+  outline-offset: 2px;
+}
+
+/* inputs draw their own blue halo on focus — keep the ring, drop the halo
+   so the two indicators do not fight */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--sdcl-accent-strong);
+  outline-offset: 1px;
+}
+
+/* Forced-colours / high-contrast mode: let the OS paint the ring */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* ----------------------------------------------------------------------
+   Minimum target size (WCAG 2.5.5)
+   Dense launcher rows cannot be 44px tall, so the *hit area* is expanded
+   with a transparent overlay instead of the visual box: the button keeps
+   its compact look, the pointer/touch target is at least --sdcl-tap-min.
+   ---------------------------------------------------------------------- */
+.sdcl-tap-target {
+  position: relative;
+}
+
+.sdcl-tap-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--sdcl-tap-min));
+  height: max(100%, var(--sdcl-tap-min));
+  transform: translate(-50%, -50%);
 }
 
 ::selection {
@@ -69,11 +236,11 @@ body.chakra-ui-dark {
   background-color: rgba(37, 99, 235, 0.4);
 }
 
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
+body.chakra-ui-dark ::-webkit-scrollbar-thumb {
   background-color: rgba(96, 165, 250, 0.22);
 }
 
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+body.chakra-ui-dark ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(96, 165, 250, 0.45);
 }
 
@@ -100,7 +267,7 @@ body.chakra-ui-dark {
   will-change: opacity, transform;
 }
 
-[data-theme="dark"] .sdcl-ambient {
+body.chakra-ui-dark .sdcl-ambient {
   background:
     radial-gradient(
       44rem 32rem at 6% 0%,
@@ -143,11 +310,11 @@ body.chakra-ui-dark {
 }
 
 .secondary-text {
-  color: var(--chakra-colors-gray-500);
+  color: var(--sdcl-ink-500);
   line-height: var(--chakra-lineHeights-4);
 }
 
-[data-theme="dark"] .secondary-text {
+body.chakra-ui-dark .secondary-text {
   color: rgba(191, 219, 254, 0.62);
 }
 
@@ -176,7 +343,7 @@ body.chakra-ui-dark {
 .content-full-y {
   height: 100%;
   overflow-y: auto;
-  padding: var(--chakra-space-3-5);
+  padding: var(--sdcl-space-4);
   user-select: none;
 
   & * {
@@ -188,7 +355,7 @@ body.chakra-ui-dark {
 /* tag */
 .tag-xs {
   font-size: 0.675rem !important;
-  padding-inline: var(--chakra-space-1-5) !important;
+  padding-inline: var(--sdcl-space-2) !important;
   min-height: 1.125rem !important;
 }
 
@@ -209,3 +376,179 @@ body.chakra-ui-dark {
   padding-bottom: var(--chakra-space-2) !important;
 } */
  
+
+/* ---- in-page secondary navigation -------------------------------------
+   Every page is a white sheet now, so the in-page nav reads dark-on-light:
+   a plain tab row with a hairline rule underneath (no glass pill, no blur).
+   `.sdcl-page-nav` is the horizontal strip pinned to the top of a page;
+   `.sdcl-side-nav` is a vertical list that sits directly on the sheet.
+   Both are flat navigation on the white sheet — no panel, no card. */
+.sdcl-page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* the tab row spans the sheet so the hairline reads as a page rule, while
+     the tabs themselves stay centred inside it */
+  width: 100%;
+  flex-wrap: wrap;
+  gap: var(--sdcl-space-1);
+  padding: 0 0 var(--sdcl-space-3) 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--sdcl-hairline);
+  box-shadow: none;
+  overflow: visible !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* the tab list wraps onto a second line instead of being clipped when the
+   window is narrow */
+.sdcl-page-nav > * {
+  flex-wrap: wrap;
+  overflow: visible;
+  row-gap: var(--sdcl-space-1);
+}
+
+/* A nav that lives inside a toolbar row (right under the page rule) is a
+   filter chip row, not a page rule of its own: keep it inline, no underline. */
+.sdcl-page-nav--inline {
+  width: auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.sdcl-page-nav button,
+.sdcl-side-nav button {
+  color: var(--sdcl-ink-800);
+  flex: 0 0 auto;
+  white-space: nowrap;
+  justify-content: center;
+  font-size: var(--sdcl-fs-body);
+}
+
+.sdcl-page-nav button:hover,
+.sdcl-side-nav button:hover {
+  color: var(--sdcl-accent-deep);
+}
+
+.sdcl-page-nav .ellipsis-text {
+  max-width: none;
+}
+
+/* A vertical nav list that sits directly on the white sheet: the same chips
+   and the same blue selected pill as the horizontal page nav, but no panel
+   behind it, so the list reads as navigation instead of as a card. */
+.sdcl-side-nav {
+  padding: var(--sdcl-space-1) 0;
+}
+
+.sdcl-side-nav button {
+  color: var(--sdcl-ink-700);
+}
+
+/* every tab / nav entry is a full 44px pointer target even though the chip
+   itself stays compact (WCAG 2.5.5) */
+.sdcl-page-nav button,
+.sdcl-side-nav button {
+  position: relative;
+}
+
+.sdcl-page-nav button::after,
+.sdcl-side-nav button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--sdcl-tap-min));
+  height: max(100%, var(--sdcl-tap-min));
+  transform: translate(-50%, -50%);
+}
+
+/* the accent pill marks the current tab in both nav flavours. Both gradient
+   stops are ≥5:1 against white, so the white label clears AA. */
+.sdcl-page-nav button[data-selected="true"],
+.sdcl-side-nav button[data-selected="true"] {
+  background: linear-gradient(
+    135deg,
+    var(--sdcl-accent-fill) 0%,
+    var(--sdcl-accent-fill-hover) 100%
+  ) !important;
+  color: #ffffff !important;
+  border-color: var(--sdcl-accent-fill) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+}
+
+.sdcl-page-nav button[data-selected="true"]:hover,
+.sdcl-side-nav button[data-selected="true"]:hover {
+  background: linear-gradient(
+    135deg,
+    var(--sdcl-accent-fill-hover) 0%,
+    var(--sdcl-accent-fill-deep) 100%
+  ) !important;
+  color: #ffffff !important;
+}
+
+/* Page-level action buttons in a toolbar row (account page): the label takes
+   the ink token directly, so it stays readable in both themes instead of
+   depending on how Chakra resolves the ghost variant's colour mode. */
+/* `!important` because Chakra's ghost variant paints the label from an
+   emotion class of the same specificity — the token has to win. */
+.sdcl-toolbar-action {
+  color: var(--sdcl-ink-700) !important;
+}
+
+.sdcl-toolbar-action:hover {
+  color: var(--sdcl-accent-deep) !important;
+  background-color: var(--sdcl-accent-soft);
+}
+
+body.chakra-ui-dark .sdcl-toolbar-action:hover {
+  color: #ffffff !important;
+}
+
+/* Ghost icon buttons that live on the page sheet (section-head refresh etc.)
+   use the normal muted ink; they lift to the accent colour on hover. */
+.sdcl-section-head .sdcl-head-ink {
+  color: var(--sdcl-ink-500);
+}
+
+.sdcl-section-head .sdcl-head-ink:hover {
+  color: var(--sdcl-accent-deep);
+  background-color: var(--sdcl-accent-soft);
+}
+
+.sdcl-section-head .sdcl-head-ink:disabled {
+  color: var(--sdcl-ink-300);
+}
+
+/* ---- dark mode keeps the same layout, inverted ----------------------- */
+body.chakra-ui-dark .sdcl-page-nav {
+  border-bottom-color: var(--sdcl-hairline);
+}
+
+body.chakra-ui-dark .sdcl-page-nav button,
+body.chakra-ui-dark .sdcl-side-nav button {
+  color: var(--sdcl-ink-800);
+}
+
+body.chakra-ui-dark .sdcl-page-nav button:hover,
+body.chakra-ui-dark .sdcl-side-nav button:hover {
+  color: #ffffff;
+}
+
+body.chakra-ui-dark .sdcl-section-head .sdcl-head-ink {
+  color: var(--sdcl-ink-500);
+}
+
+body.chakra-ui-dark .sdcl-section-head .sdcl-head-ink:hover {
+  color: #ffffff;
+  background-color: var(--sdcl-accent-soft);
+}
+
+body.chakra-ui-dark .sdcl-section-head .sdcl-head-ink:disabled {
+  color: var(--sdcl-ink-300);
+}

@@ -3,11 +3,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import SkinPreview from "@/components/skin-preview";
 import {
   OptionItemGroup,
   OptionItemGroupProps,
 } from "@/components/common/option-item";
+import SkinPreview from "@/components/skin-preview";
 import { DownloadTaskParam, TaskParam, TaskTypeEnums } from "@/models/task";
 import { TaskService } from "@/services/task";
 import { isProd } from "@/utils/env";
@@ -99,7 +99,11 @@ const DevSettingsPage = () => {
         {
           title: "瞬态任务测试",
           description: "占位按钮，用于快速验证任务列表",
-          children: <Button variant="subtle" size="xs">瞬态任务</Button>,
+          children: (
+            <Button variant="subtle" size="xs">
+              瞬态任务
+            </Button>
+          ),
         },
       ],
     },

@@ -5,6 +5,7 @@ import {
   Button,
   Grid,
   HStack,
+  Icon,
   Input,
   Menu,
   MenuButton,
@@ -16,6 +17,7 @@ import {
   VStack,
   useDisclosure,
 } from "@chakra-ui/react";
+import { useRouter } from "next/router";
 import React, {
   useCallback,
   useEffect,
@@ -26,6 +28,7 @@ import React, {
 import { useTranslation } from "react-i18next";
 import {
   LuChevronDown,
+  LuCloudOff,
   LuDownload,
   LuGlobe,
   LuUpload,
@@ -100,6 +103,32 @@ const downloadSourceLists: Record<string, OtherResourceSource[]> = {
   shader: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
   modpack: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
   datapack: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
+};
+
+// 只有模组 / 整合包按加载器筛选才有意义
+const MOD_LOADER_FILTER_TYPES: string[] = [
+  OtherResourceType.Mod,
+  OtherResourceType.ModPack,
+];
+
+// 与 ModLoaderType 同名，后端再按下载源映射成各自的筛选参数
+const modLoaderFilterList: string[] = ["Forge", "Fabric", "NeoForge", "Quilt"];
+
+// 实例已装的加载器 → 筛选值（LegacyForge 归到 Forge，Cleanroom/LiteLoader 不筛）
+const cvtInstanceLoaderToFilter = (loaderType?: ModLoaderType): string => {
+  switch (loaderType) {
+    case ModLoaderType.Forge:
+    case ModLoaderType.LegacyForge:
+      return "Forge";
+    case ModLoaderType.Fabric:
+      return "Fabric";
+    case ModLoaderType.NeoForge:
+      return "NeoForge";
+    case ModLoaderType.Quilt:
+      return "Quilt";
+    default:
+      return "All";
+  }
 };
 
 const ResourceDownloaderMenu: React.FC<ResourceDownloaderMenuProps> = ({
@@ -300,6 +329,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
   displayInModal = true,
 }) => {
   const { t } = useTranslation();
+  const router = useRouter();
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const toast = useToast();
@@ -310,12 +340,16 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
   const [resourceList, setResourceList] = useState<OtherResourceInfo[]>([]);
   const [isLoadingResourceList, setIsLoadingResourceList] =
     useState<boolean>(false);
+  // 请求失败时保留错误态：toast 一闪而过，列表区需要给出可操作的出口
+  const [listError, setListError] = useState<{ details?: string } | null>(null);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [pageSize, setPageSize] = useState<number>(20);
 
   const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery);
   const [gameVersion, setGameVersion] = useState<string>("");
   const [selectedTag, setSelectedTag] = useState<string>("All");
+  // 加载器筛选只对模组 / 整合包有意义，其余资源类型不显示该下拉
+  const [modLoader, setModLoader] = useState<string>("All");
   const [sortBy, setSortBy] = useState<string>(
     initialDownloadSource === OtherResourceSource.CurseForge
       ? "Popularity"
@@ -327,12 +361,19 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
 
   const searchQueryRef = useRef(searchQuery);
   const pageRef = useRef(0);
+  // 网络失败时自动换源只做一次，避免两个源来回弹跳
+  const sourceFallbackTriedRef = useRef(false);
+  // handleFetchResourceListByName 必须保持引用稳定（否则会触发重取死循环），
+  // 所以把最新的源/类型/t 放在 ref 里读取，而不是进依赖数组
+  const latestRef = useRef({ downloadSource, resourceType, t });
+  latestRef.current = { downloadSource, resourceType, t };
 
   const tagList = (tagLists[resourceType] || modpackTagList)[downloadSource];
   const sortByList = sortByLists[downloadSource];
 
   const menuWidths = useMemo(
     () => ({
+      loader: { base: 20, lg: 24, xl: 28 },
       tag: displayInModal ? { base: 28, lg: 32 } : { base: 20, lg: 28, xl: 32 },
       version: { base: 20, lg: 28 },
       source: displayInModal
@@ -361,6 +402,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       downloadSource: string,
       page: number,
       pageSize: number,
+      modLoader: string = "All",
       isLoadMore: boolean = false
     ) => {
       if (page === 0) setIsLoadingResourceList(true);
@@ -373,10 +415,13 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
         sortBy,
         downloadSource,
         page,
-        pageSize
+        pageSize,
+        modLoader
       )
         .then((response) => {
           if (response.status === "success") {
+            setListError(null);
+            sourceFallbackTriedRef.current = false;
             const resourceData = response.data.list;
             if (!isLoadMore) {
               setResourceList(resourceData);
@@ -386,6 +431,43 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
             setHasMore(response.data.total > (page + 1) * pageSize);
           } else {
             setResourceList([]);
+
+            // 当前下载源连不上时，自动换到另一个源再试一次
+            // （CurseForge 在部分网络下会被完全阻断，Modrinth 通常可直连）
+            const {
+              downloadSource: curSource,
+              resourceType: curType,
+              t: translate,
+            } = latestRef.current;
+            const otherSource =
+              curSource === OtherResourceSource.CurseForge
+                ? OtherResourceSource.Modrinth
+                : OtherResourceSource.CurseForge;
+            const canFallback = (downloadSourceLists[curType] || []).includes(
+              otherSource
+            );
+
+            if (!sourceFallbackTriedRef.current && canFallback) {
+              sourceFallbackTriedRef.current = true;
+              setListError(null);
+              setSelectedTag("All");
+              setSortBy(
+                otherSource === OtherResourceSource.CurseForge
+                  ? "Popularity"
+                  : "relevance"
+              );
+              setDownloadSource(otherSource);
+              toast({
+                title: translate("ResourceDownloader.toast.switchedSource", {
+                  from: curSource,
+                  to: otherSource,
+                }),
+                status: "warning",
+              });
+              return;
+            }
+
+            setListError({ details: response.details });
             toast({
               title: response.message,
               description: response.details,
@@ -412,6 +494,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       downloadSource,
       currentPage + 1,
       pageSize,
+      modLoader,
       true
     );
     pageRef.current += 1;
@@ -429,7 +512,8 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       sortBy,
       downloadSource,
       0,
-      pageSize
+      pageSize,
+      modLoader
     );
   }, [
     handleFetchResourceListByName,
@@ -439,6 +523,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
     sortBy,
     downloadSource,
     pageSize,
+    modLoader,
   ]);
 
   useEffect(() => {
@@ -476,6 +561,11 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
     }
   }, [curInstance?.version, gameVersionList]);
 
+  // 从实例页面（模组/整合包下载按钮）进来时，默认按该实例已装的加载器筛选
+  useEffect(() => {
+    setModLoader(cvtInstanceLoaderToFilter(curInstance?.modLoader?.loaderType));
+  }, [curInstance?.modLoader?.loaderType]);
+
   useEffect(() => {
     if (
       resourceType &&
@@ -484,7 +574,18 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       onDownloadSourceChange(OtherResourceSource.CurseForge);
     }
     setSelectedTag("All");
+    if (!MOD_LOADER_FILTER_TYPES.includes(resourceType)) setModLoader("All");
   }, [resourceType, downloadSource]);
+
+  // 当前源不可达时，错误态里可以一键切到另一个可用源
+  const alternativeSource = [
+    OtherResourceSource.CurseForge,
+    OtherResourceSource.Modrinth,
+  ]
+    .filter((source) => source !== downloadSource)
+    .find((source) =>
+      (downloadSourceLists[resourceType] || []).includes(source)
+    );
 
   const renderTagMenuOptions = () => {
     if (typeof tagList === "object" && tagList !== null) {
@@ -533,7 +634,32 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
 
   return (
     <VStack fontSize="xs" h="100%">
-      <HStack gap={3}>
+      <HStack gap={3} flexWrap="wrap" rowGap={2}>
+        {MOD_LOADER_FILTER_TYPES.includes(resourceType) && (
+          <ResourceDownloaderMenu
+            label={t("ResourceDownloader.label.modLoader")}
+            displayText={
+              modLoader === "All"
+                ? t("ResourceDownloader.versionList.All")
+                : modLoader
+            }
+            onChange={setModLoader}
+            value={modLoader}
+            defaultValue={"All"}
+            options={[
+              <MenuItemOption key="all" value="All" fontSize="xs">
+                {t("ResourceDownloader.versionList.All")}
+              </MenuItemOption>,
+              ...modLoaderFilterList.map((item) => (
+                <MenuItemOption key={item} value={item} fontSize="xs">
+                  {item}
+                </MenuItemOption>
+              )),
+            ]}
+            width={menuWidths.loader}
+          />
+        )}
+
         <ResourceDownloaderMenu
           label={t("ResourceDownloader.label.tag")}
           displayText={t(
@@ -636,6 +762,43 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
         {isLoadingResourceList ? (
           <VStack mt={8}>
             <BeatLoader size={16} color="gray" />
+          </VStack>
+        ) : listError ? (
+          <VStack mt={10} spacing={3} px={4} textAlign="center">
+            <Icon as={LuCloudOff} boxSize={8} color="var(--sdcl-ink-300)" />
+            <VStack spacing={1}>
+              <Text fontSize="sm" fontWeight="semibold">
+                {t("ResourceDownloader.error.title", {
+                  source: downloadSource,
+                })}
+              </Text>
+              <Text fontSize="xs" className="secondary-text">
+                {listError.details || t("ResourceDownloader.error.description")}
+              </Text>
+            </VStack>
+            <HStack spacing={2} flexWrap="wrap" justify="center">
+              <Button size="xs" variant="outline" onClick={reFetchResourceList}>
+                {t("ResourceDownloader.button.retry")}
+              </Button>
+              {alternativeSource && (
+                <Button
+                  size="xs"
+                  colorScheme={primaryColor}
+                  onClick={() => onDownloadSourceChange(alternativeSource)}
+                >
+                  {t("ResourceDownloader.button.switchSource", {
+                    source: alternativeSource,
+                  })}
+                </Button>
+              )}
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => router.push("/settings/download")}
+              >
+                {t("ResourceDownloader.button.networkSettings")}
+              </Button>
+            </HStack>
           </VStack>
         ) : (
           <ResourceDownloaderList

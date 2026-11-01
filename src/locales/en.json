@@ -2,6 +2,7 @@
   "AboutSettingsPage": {
     "about": {
       "title": "About",
+      "followUs": "Follow us on GitHub",
       "settings": {
         "version": {
           "title": "Version",
@@ -62,23 +63,27 @@
       "settings": {
         "copyright": {
           "title": "Copyright",
-          "description": "Copyright © 2024-2026 SDCL Team."
+          "description": "Copyright © 2024-2026 the SJMCL developers. SDCL modifications © the SDCL contributors."
         },
         "openSourceLicense": {
           "title": "Open Source License",
           "description": "Licensed under the GNU General Public License v3.0, with additional terms."
+        },
+        "userAgreement": {
+          "title": "Terms of Service",
+          "url": "https://mc.sjtu.cn/sjmcl/docs/tos"
         }
       }
     },
     "workDeclaration": {
       "title": "SDCL work declaration",
       "modifiedCopyright": {
-        "title": "Copyright of modifications",
+        "title": "Copyright of modified portions",
         "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors."
       },
       "changelog": {
         "title": "SDCL changelog",
-        "description": "Records SDCL's own modifications, separate from SJMCL's original history."
+        "description": "Records SDCL's own modifications, independent of SJMCL's upstream changelog."
       }
     }
   },
@@ -100,10 +105,23 @@
     "title": "Accounts",
     "view": {
       "players": "Players",
-      "worlds": "Worlds"
+      "worlds": "Worlds",
+      "instances": "Instances"
     },
     "worlds": {
-      "instanceAll": "All Instances"
+      "instanceAll": "All Instances",
+      "emptyAll": "No worlds yet. Launch the game and create one, and it will show up here.",
+      "emptyInstance": "“{{instanceName}}” has no worlds yet. Launch the game to create one.",
+      "goToInstances": "Go to instances",
+      "openInstance": "Open instance"
+    },
+    "worldSearch": {
+      "placeholder": "Search worlds…",
+      "button": "Search",
+      "spinning": "Searching: {{query}}",
+      "results": "Found {{count}} world(s) for “{{query}}”",
+      "empty": "No worlds found for “{{query}}”",
+      "ariaLabel": "World search results"
     }
   },
   "AddAndImportInstancePage": {
@@ -294,14 +312,6 @@
             "dark": "Dark"
           }
         },
-        "useLiquidGlassDesign": {
-          "title": "Liquid Glass Effect",
-          "description": "When enabled, parts of the interface will use the 'Liquid Glass' effect, which may impact performance."
-        },
-        "glassPanels": {
-          "title": "Glass Panels",
-          "description": "When enabled, panels become translucent glass so the background shows through."
-        },
         "headNavStyle": {
           "title": "Sidebar Style",
           "type": {
@@ -332,32 +342,10 @@
     "background": {
       "title": "Background",
       "settings": {
-        "preset": {
-          "title": "Preset Images"
-        },
-        "custom": {
-          "title": "Custom Images",
-          "add": "Add"
-        },
-        "randomCustom": {
-          "title": "Random Custom Image"
-        },
-        "autoDarken": {
-          "title": "Dim Background in Dark Mode"
-        }
-      },
-      "presetBgList": {
-        "HeroBlue": {
-          "name": "Hero Blue"
-        },
-        "SDCL": {
-          "name": "SDCL Teal"
-        },
-        "Florwyn": {
-          "name": "Florwyn"
-        },
-        "SJTU-eastgate": {
-          "name": "SJTU East Gate"
+        "fixed": {
+          "title": "Wallpaper",
+          "name": "Home background",
+          "description": "Fixed to the launch page artwork; it cannot be changed."
         }
       }
     },
@@ -656,9 +644,11 @@
       "pause": "Pause",
       "begin": "Start",
       "retry": "Retry",
-      "clearHistory": "Clear History Records"
+      "clearHistory": "Clear History Records",
+      "expand": "Show or hide details"
     },
     "label": {
+      "empty": "No tasks",
       "paused": "Paused",
       "completed": "Completed",
       "error": "Failed",
@@ -874,6 +864,20 @@
     "installed": "Installed Extensions",
     "menu": {
       "info": "Extension Info"
+    },
+    "top": {
+      "settings": {
+        "awesomeExtensions": {
+          "title": "Discover community extensions",
+          "description": "Browse the list of community-built extensions on GitHub",
+          "url": "https://github.com/SJMC-Dev/awesome-SJMCL-extensions"
+        },
+        "extensionDocs": {
+          "title": "Extension development docs",
+          "description": "Read the introduction and API reference, or start quickly with the scaffolding template",
+          "url": "https://mc.sjtu.cn/sjmcl/dev/extension/"
+        }
+      }
     }
   },
   "ExtensionUpdateConfirmDialog": {
@@ -1118,7 +1122,8 @@
       "VICS_MODERN_WARFARE_ERROR": "The instance cannot continue due to Vic's Modern Warfare mod error. Please try updating or removing the mod.",
       "FORGE_LITELOADER_CONFLICT": "The instance cannot continue due to Forge and LiteLoader conflict. Please try removing LiteLoader or changing Forge version.",
       "UNKNOWN": "Cannot determine the cause of the crash. Please check the logs for more details or export the crash report."
-    }
+    },
+    "helpUrl": "https://mc.sjtu.cn/sjmcl/docs/user-group.html"
   },
   "GameLogPage": {
     "placeholder": "Filter by Text",
@@ -1415,10 +1420,26 @@
       "accounts": "Accounts",
       "discover": "Discover",
       "search": "Search",
-      "settings": "Settings"
+      "settings": "Settings",
+      "toolbox": "Toolbox",
+      "tutorial": "Tutorial"
     }
   },
   "HelpSettingsPage": {
+    "community": {
+      "title": "Campus player community",
+      "settings": {
+        "MUA": {
+          "title": "Minecraft University Alliance (MUA)",
+          "description": "Play together with players from universities across the country",
+          "url": "https://www.mualliance.cn"
+        },
+        "SJMC": {
+          "title": "Shanghai Jiao Tong University Minecraft Club (SJMC)",
+          "url": "https://mc.sjtu.cn"
+        }
+      }
+    },
     "minecraft": {
       "title": "Minecraft",
       "settings": {
@@ -1438,6 +1459,19 @@
         "modrinth": {
           "title": "Modrinth",
           "description": "An open-source, modern Minecraft resource platform"
+        }
+      }
+    },
+    "top": {
+      "settings": {
+        "LauncherDocs": {
+          "title": "SJMC Launcher docs",
+          "url": "https://mc.sjtu.cn/sjmcl/docs"
+        },
+        "UserGroup": {
+          "title": "User community",
+          "description": "Join the QQ group or GitHub Discussions to report issues, request features, or get help",
+          "url": "https://mc.sjtu.cn/sjmcl/docs/user-group"
         }
       }
     }
@@ -1661,24 +1695,6 @@
       "launch": "Play this Server"
     }
   },
-  "IntelligenceSettingsPage": {
-    "title": "SDCL Intelligence",
-    "description": "Integrate AI models into your launcher and Minecraft gameplay experience.",
-    "mcpServer": {
-      "title": "MCP Service",
-      "headExtra": "Restart Required",
-      "settings": {
-        "enabled": {
-          "title": "Launcher MCP Service",
-          "description": "Enable the local MCP service to connect external agent applications for automated launcher control."
-        },
-        "port": {
-          "title": "Port",
-          "description": "The fixed local port used by the launcher MCP service."
-        }
-      }
-    }
-  },
   "JavaSettingsPage": {
     "javaList": {
       "title": "Java Management",
@@ -1761,12 +1777,30 @@
     }
   },
   "DownloadsPage": {
+    "versionBrowser": {
+      "all": "Minecraft",
+      "release": "Releases",
+      "snapshot": "Snapshots",
+      "april_fools": "April Fools",
+      "old_beta": "Old Beta",
+      "searchPlaceholder": "Search versions, e.g. 1.20.1",
+      "install": "Install",
+      "latest": "Latest",
+      "emptyAll": "No version data available right now",
+      "empty": "No matching game version",
+      "showMore": "Show more ({{remaining}} left)"
+    },
     "title": "Downloads",
     "tab": {
       "game": "Game",
       "mod": "Mods",
+      "resourcepack": "Resource Packs",
+      "shader": "Shader Packs",
+      "datapack": "Data Packs",
+      "modpack": "Modpacks",
       "tasks": "Tasks"
     },
+    "tabGroupLabel": "Download category",
     "game": {
       "title": "Download Minecraft",
       "description": "Pick any release, snapshot or legacy version, and optionally install Fabric, Forge, NeoForge or Quilt loaders along with it.",
@@ -1972,10 +2006,14 @@
       "gameVer": "Game Ver.",
       "tag": "Type",
       "sortBy": "Sort by",
-      "name": "Name"
+      "name": "Name",
+      "modLoader": "Loader"
     },
     "button": {
-      "search": "Search"
+      "search": "Search",
+      "retry": "Retry",
+      "switchSource": "Use {{source}}",
+      "networkSettings": "Network settings"
     },
     "modTagList": {
       "CurseForge": {
@@ -2248,6 +2286,13 @@
     },
     "versionList": {
       "All": "All"
+    },
+    "error": {
+      "title": "Couldn't load resources from {{source}}",
+      "description": "Check your network or proxy settings, or try another download source."
+    },
+    "toast": {
+      "switchedSource": "{{from}} is unreachable — switched to {{to}}"
     }
   },
   "RestartForUpdateConfirmDialog": {
@@ -2264,9 +2309,7 @@
     "body": "Please be cautious when editing the raw launcher settings file. Incorrect formatting may lead to the loss of original settings or prevent the launcher from working properly."
   },
   "ScreenshotPreviewModal": {
-    "menu": {
-      "setAsBg": "Set as Launcher Background"
-    }
+    "menu": {}
   },
   "SelectInstanceModal": {
     "header": {
@@ -3118,10 +3161,12 @@
       "general": "General",
       "appearance": "Appearance",
       "download": "Download",
-      "intelligence": "Intelligence",
+      "mascot": "Mascot",
       "extension": "Extension",
       "help": "Docs & Help",
-      "about": "About"
+      "about": "About",
+      "dev": "Development",
+      "toolbox": "Toolbox"
     }
   },
   "SkinPreview": {
@@ -3147,6 +3192,9 @@
       "success": "Skin saved locally"
     }
   },
+  "Splash": {
+    "loading": "Loading…"
+  },
   "SpotlightSearchModal": {
     "input": {
       "placeholder": "Global Search"
@@ -3170,6 +3218,16 @@
       "player": "Player",
       "curseforge": "Search on CurseForge",
       "modrinth": "Search on Modrinth"
+    }
+  },
+  "StarUsModal": {
+    "header": {
+      "title": "Star us on GitHub"
+    },
+    "body": "If you enjoy SDCL and would like to support us, would you give us a star on GitHub? It is a small gesture, but it matters a lot and keeps us motivated to keep improving the experience.",
+    "button": {
+      "later": "Later",
+      "starUs": "Star us"
     }
   },
   "SyncConfigExportModal": {
@@ -3260,6 +3318,106 @@
   "WorldLevelDataModal": {
     "header": {
       "title": "World Level Data - {{worldName}}"
+    }
+  },
+  "MascotSettingsPage": {
+    "title": "Mascot",
+    "description": "The block and frog on the launch page — how they look, and the brain behind them",
+    "appearance": {
+      "title": "Appearance",
+      "blockSkin": {
+        "title": "Grass Block Skin",
+        "description": "Choose the look of the grass block on the launch page",
+        "options": {
+          "grass": "Grass",
+          "dirt": "Dirt",
+          "stone": "Stone",
+          "sand": "Sand",
+          "netherrack": "Netherrack",
+          "mint": "Mint (SDCL)"
+        }
+      },
+      "frogSkin": {
+        "title": "Frog Skin",
+        "description": "Choose the look of the frog mascot on the launch page",
+        "options": {
+          "temperate": "Temperate",
+          "green": "Green",
+          "blue": "Blue",
+          "mint": "Mint (SDCL)",
+          "desert": "Desert",
+          "lava": "Lava"
+        }
+      },
+      "tongue": {
+        "title": "Tongue effect",
+        "description": "The frog shoots its tongue out to press the control it acts on. Turn this off to keep every action but skip the tongue strike."
+      }
+    },
+    "agent": {
+      "title": "AI agent access",
+      "headExtra": "Falls back to the built-in offline commands when unset",
+      "settings": {
+        "enabled": {
+          "title": "Use an external chat API",
+          "description": "A model picks which launcher action to run. The action itself still executes locally, so the model never gets extra power."
+        },
+        "baseUrl": {
+          "title": "API address",
+          "description": "Any OpenAI-compatible base URL",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        "model": {
+          "title": "Model",
+          "description": "Model name sent to that endpoint",
+          "placeholder": "gpt-4o-mini"
+        },
+        "apiKey": {
+          "title": "API key",
+          "description": "Stored locally and only sent to the address above",
+          "placeholder": "sk-…"
+        },
+        "preset": {
+          "title": "Provider preset",
+          "description": "Pick a model provider to auto-fill the API base URL and model name"
+        },
+        "test": {
+          "title": "Test connection",
+          "description": "Sends one request to verify the address, model and key work",
+          "success": "Connected — model is reachable",
+          "notConfigured": "Fill in the API URL, model and key first"
+        },
+        "getApiKey": {
+          "title": "Get API key"
+        }
+      }
+    },
+    "mcpServer": {
+      "title": "MCP Service",
+      "headExtra": "Restart Required",
+      "settings": {
+        "docs": {
+          "title": "Quick start guide",
+          "description": "Learn how to connect the launcher to external agent apps such as Claude or Cherry Studio",
+          "url": "https://mc.sjtu.cn/sjmcl/docs/intelligence/launcher-mcp"
+        },
+        "enabled": {
+          "title": "Launcher MCP Service",
+          "description": "Enable the local MCP service to connect external agent applications for automated launcher control."
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "description": "Address external agent apps should connect to"
+        },
+        "port": {
+          "title": "Port",
+          "description": "The fixed local port used by the launcher MCP service."
+        },
+        "token": {
+          "title": "Access token",
+          "description": "Bearer token the client must send; generated on first launch"
+        }
+      }
     }
   }
 }

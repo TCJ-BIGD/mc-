@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Center,
   CircularProgress,
   CircularProgressLabel,
@@ -20,15 +21,18 @@ import {
   LuBoxes,
   LuCirclePlus,
   LuFolder,
+  LuPlay,
   LuSettings,
 } from "react-icons/lu";
 import NavMenu from "@/components/common/nav-menu";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
+import { useSharedModals } from "@/contexts/shared-modal";
 import { parseTaskGroup, useTaskContext } from "@/contexts/task";
 import { ChakraColorEnums } from "@/enums/misc";
 import { GTaskEventStatusEnums, TaskGroupDesc } from "@/models/task";
 import { getGameDirName } from "@/utils/instance";
+import { getInstancesBasePath } from "@/utils/route";
 
 interface InstancesLayoutProps {
   children: React.ReactNode;
@@ -37,14 +41,28 @@ interface InstancesLayoutProps {
 const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
   const router = useRouter();
   const { t } = useTranslation();
+  // 同一套布局被 /instances 与 /accounts/instances 两棵树共用
+  const base = getInstancesBasePath();
   const { getInstanceList } = useGlobalData();
   const instanceList = useMemo(
     () => getInstanceList() || [],
     [getInstanceList]
   );
   const { config } = useLauncherConfig();
+  const primaryColor = config.appearance.theme.primaryColor;
   const navBarType = config.general.functionality.instancesNavType;
   const showNavBar = navBarType !== "hidden";
+
+  const { openSharedModal } = useSharedModals();
+
+  // the instance the details page is showing, if any — the launch button only
+  // makes sense there (it needs a concrete instance to start)
+  const { id } = router.query;
+  const detailInstanceId = Array.isArray(id)
+    ? id[0]
+    : typeof id === "string"
+      ? id
+      : undefined;
 
   const { tasks } = useTaskContext();
 
@@ -66,7 +84,7 @@ const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
   }[] = useMemo(
     () => [
       {
-        value: "/instances/list",
+        value: `${base}/list`,
         icon: <Icon as={LuBoxes} />,
         label: t("AllInstancesPage.title"),
       },
@@ -99,24 +117,32 @@ const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
         : navBarType === "tag"
           ? ChakraColorEnums.map((color) => ({
               // group by color tag
-              value: `/instances/list?tag=${encodeURIComponent(color)}`,
+              value: `${base}/list?tag=${encodeURIComponent(color)}`,
               icon: <Icon as={GoDotFill} color={`${color}.500`} />,
               label: t(`Enums.chakraColors.${color}`),
             }))
           : config.localGameDirectories.map((item) => ({
-              value: `/instances/list?dir=${encodeURIComponent(item.name)}`,
+              value: `${base}/list?dir=${encodeURIComponent(item.name)}`,
               icon: <Icon as={LuFolder} />,
               label: getGameDirName(item),
             }))),
     ],
-    [config.localGameDirectories, instanceList, installTasks, navBarType, t]
+
+    [
+      base,
+      config.localGameDirectories,
+      instanceList,
+      installTasks,
+      navBarType,
+      t,
+    ]
   );
 
   const bottomNavMenuItems = [
     {
       icon: LuCirclePlus,
       label: t("AllInstancesPage.button.addAndImport"),
-      value: "/instances/add-import",
+      value: `${base}/add-import`,
     },
     {
       icon: LuSettings,
@@ -127,15 +153,22 @@ const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
 
   // Truncate to the ID, excluding subpage routes
   const isInstanceDetailsPage = (path: string) =>
-    path.startsWith("/instances/details/");
+    path.startsWith(`${base}/details/`);
+
+  // 详情页路径形如 `<base>/details/[id]/<tab>`，取 [id] 之后的那一段作为页签
+  const currentTabSegment = useMemo(() => {
+    const segs = router.pathname.split("/");
+    const index = segs.indexOf("[id]");
+    return index >= 0 ? segs[index + 1] : undefined;
+  }, [router.pathname]);
 
   const selectedKey = useMemo(() => {
-    const parts = router.asPath.split("/");
-    if (parts[2] === "details" && parts[3]) {
-      return decodeURIComponent(parts[3]);
+    const { id } = router.query;
+    if (typeof id === "string" && id) {
+      return decodeURIComponent(id);
     }
     return router.asPath;
-  }, [router.asPath]);
+  }, [router.asPath, router.query]);
 
   return (
     <Grid templateColumns={showNavBar ? "1fr 3fr" : "3fr"} gap={4} h="100%">
@@ -144,29 +177,29 @@ const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
           <VStack align="stretch" h="100%" spacing={4}>
             <Box flex="1" overflowY="auto">
               <NavMenu
+                className="sdcl-side-nav"
                 selectedKeys={[selectedKey]}
                 onClick={(value) => {
                   const detailsRoute = {
-                    pathname: "/instances/details/[id]",
+                    pathname: `${base}/details/[id]`,
                     query: { id: value },
                   };
                   if (
                     isInstanceDetailsPage(router.asPath) &&
                     typeof value === "string" &&
-                    !value.startsWith("/instances/")
+                    !value.startsWith(`${base}/`)
                   ) {
                     // Across instances, keep the current detail tab (preserves the first child segment only, e.g. "settings", rather than a deeper nested path like "settings/advanced")
                     router.push({
                       pathname:
-                        router.pathname === "/instances/details/[id]"
-                          ? "/instances/details/[id]"
-                          : `/instances/details/[id]/${router.pathname.split("/")[4] ?? "overview"}`,
+                        router.pathname === `${base}/details/[id]`
+                          ? `${base}/details/[id]`
+                          : `${base}/details/[id]/${currentTabSegment ?? "overview"}`,
                       query: { id: value },
                     });
                   } else {
                     router.push(
-                      typeof value === "string" &&
-                        value.startsWith("/instances/")
+                      typeof value === "string" && value.startsWith(`${base}/`)
                         ? value
                         : detailsRoute
                     );
@@ -186,10 +219,15 @@ const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
                   ),
                   value: item.value,
                   tooltip: item.label,
+                  dataFrogTarget:
+                    item.value === `${base}/list`
+                      ? "instances-list"
+                      : undefined,
                 }))}
               />
             </Box>
             <NavMenu
+              className="sdcl-side-nav"
               mt="auto"
               items={bottomNavMenuItems.map((item) => ({
                 label: (
@@ -202,10 +240,32 @@ const InstancesLayout: React.FC<InstancesLayoutProps> = ({ children }) => {
                 ),
                 value: item.value,
                 tooltip: item.label,
+                dataFrogTarget:
+                  item.value === `${base}/add-import`
+                    ? "instances-add"
+                    : undefined,
               }))}
               selectedKeys={[router.asPath]}
               onClick={(value) => router.push(value)}
             />
+            {detailInstanceId && (
+              <Button
+                leftIcon={<Icon as={LuPlay} boxSize={3.5} />}
+                w="full"
+                h={9}
+                flexShrink={0}
+                size="sm"
+                colorScheme={primaryColor}
+                data-frog-target="instance-launch"
+                onClick={() =>
+                  openSharedModal("launch", { instanceId: detailInstanceId })
+                }
+              >
+                <Text fontSize="sm">
+                  {t("InstanceDetailsLayout.button.launch")}
+                </Text>
+              </Button>
+            )}
           </VStack>
         </GridItem>
       )}

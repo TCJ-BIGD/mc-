@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-01T00:00:00+08:00",
+  "books": [
+    {
+      "id": "first-day",
+      "title": "生存第一天",
+      "color": "#3f9b4f",
+      "height": 190,
+      "status": "available",
+      "progress": 100,
+      "version": 1,
+      "updatedAt": "2026-11-01",
+      "author": "SDCL"
+    },
+    {
+      "id": "gather-craft",
+      "title": "采集与合成",
+      "color": "#b9742f",
+      "height": 177,
+      "status": "writing",
+      "progress": 40,
+      "version": 0,
+      "updatedAt": "2026-10-28",
+      "author": "SDCL"
+    },
+    {
+      "id": "build-shelter",
+      "title": "建造与庇护所",
+      "color": "#8a5a2b",
+      "height": 196,
+      "status": "writing",
+      "progress": 15,
+      "version": 0,
+      "updatedAt": "2026-10-30",
+      "author": "SDCL"
+    },
+    {
+      "id": "mine-gear",
+      "title": "挖矿与装备",
+      "color": "#5b6e7a",
+      "height": 182,
+      "status": "writing",
+      "progress": 0,
+      "version": 0,
+      "updatedAt": "2026-10-20",
+      "author": "SDCL"
+    },
+    {
+      "id": "combat-mob",
+      "title": "战斗与怪物",
+      "color": "#b23b3b",
+      "height": 188,
+      "status": "writing",
+      "progress": 0,
+      "version": 0,
+      "updatedAt": "2026-10-20",
+      "author": "SDCL"
+    },
+    {
+      "id": "farm-food",
+      "title": "农业与食物",
+      "color": "#6aa84f",
+      "height": 179,
+      "status": "writing",
+      "progress": 0,
+      "version": 0,
+      "updatedAt": "2026-10-20",
+      "author": "SDCL"
+    },
+    {
+      "id": "nether-end",
+      "title": "下界与末地",
+      "color": "#7a4fa3",
+      "height": 202,
+      "status": "writing",
+      "progress": 0,
+      "version": 0,
+      "updatedAt": "2026-10-20",
+      "author": "SDCL"
+    },
+    {
+      "id": "redstone",
+      "title": "红石入门",
+      "color": "#c9a227",
+      "height": 186,
+      "status": "writing",
+      "progress": 0,
+      "version": 0,
+      "updatedAt": "2026-10-20",
+      "author": "SDCL"
+    }
+  ]
+}

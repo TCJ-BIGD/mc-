@@ -1,4 +1,4 @@
-import { Flex, HStack, Image, Text, useColorModeValue } from "@chakra-ui/react";
+import { Flex, HStack, Image, Text } from "@chakra-ui/react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -9,12 +9,19 @@ import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
 import { isTauri } from "@/utils/env";
 
+// The bar is invisible (the sheets bleed to the window edge), so it only
+// carries the drag strip and the native window buttons. The ink follows the
+// surface underneath: dark over a white page, light over the launch artwork
+// and over the dark backdrop of the secondary windows.
+const TITLEBAR_FG_DARK = "rgba(30, 41, 59, 0.88)";
+const TITLEBAR_FG_LIGHT = "rgba(226, 236, 252, 0.92)";
+
 const MainWindowExtensionTitle = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const { extensionList } = useExtensionHost();
 
-  const textColor = useColorModeValue("blackAlpha.600", "whiteAlpha.700");
+  const textColor = TITLEBAR_FG_DARK;
 
   const extensionIdentifier = (() => {
     if (!router.isReady) return undefined;
@@ -69,12 +76,6 @@ const WindowTitlebar = () => {
   const [isLinuxMaximized, setIsLinuxMaximized] = useState(false);
   const [isMainWindow, setIsMainWindow] = useState(true);
   const [windowTitle, setWindowTitle] = useState("");
-
-  const titlebarBg = useColorModeValue("whiteAlpha.700", "#0b1220");
-  const titlebarBorderColor = useColorModeValue(
-    "blackAlpha.200",
-    "rgba(59, 130, 246, 0.14)"
-  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -219,55 +220,74 @@ const WindowTitlebar = () => {
 
   if (isMac && isMacFullscreen) return null;
 
+  // the launch hero paints its own dark artwork right up to the window edge
+  const isArtworkRoute =
+    router.pathname === "/launch" || router.pathname === "/";
+
   return (
+    // The main window has no visible title bar — the page sheet bleeds all the
+    // way to the top edge, so this is just a transparent overlay holding the
+    // native window buttons (dragging happens on the side rail instead).
+    // Secondary windows (game log / error) keep a slim real bar with their title.
     <Flex
+      position="fixed"
+      top={0}
+      left={0}
+      right={0}
       h={`${titlebarHeight}px`}
-      minH={`${titlebarHeight}px`}
-      bg={titlebarBg}
-      backdropFilter="blur(3px) saturate(140%)"
-      borderBottom="1px solid"
-      borderColor={titlebarBorderColor}
+      color={
+        isMainWindow && !isArtworkRoute ? TITLEBAR_FG_DARK : TITLEBAR_FG_LIGHT
+      }
       zIndex={9999}
-      pl={2}
+      pointerEvents="none"
+      justify={isMainWindow ? "flex-end" : "space-between"}
+      {...(!isMainWindow && {
+        bg: "rgba(7, 13, 26, 0.72)",
+        backdropFilter: "blur(14px) saturate(140%)",
+        borderBottom: "1px solid rgba(96, 165, 250, 0.16)",
+      })}
     >
       {isMainWindow && !router.pathname.startsWith("/standalone") && (
         <MainWindowExtensionTitle />
       )}
-      <Flex
-        id="sjmcl-window-drag-region"
-        data-tauri-drag-region
-        flex="1"
-        h="100%"
-        align="center"
-      >
-        {(isWindows || isLinux) && (
-          <Image
-            src="/images/icons/Logo_sdcl.svg"
-            alt="SDCL"
-            boxSize="16px"
-          />
-        )}
-        {!isMainWindow && windowTitle && (
-          <Text
-            ml={isMac ? 16 : 2}
-            fontSize="xs-sm"
-            fontWeight="semibold"
-            noOfLines={1}
-          >
-            {windowTitle}
-          </Text>
-        )}
-      </Flex>
+      {!isMainWindow && (
+        <HStack
+          data-tauri-drag-region
+          flex="1"
+          minW={0}
+          h="100%"
+          align="center"
+          spacing={2}
+          pl={2}
+          pointerEvents="auto"
+        >
+          <Image src="/images/icons/Logo_sdcl.svg" alt="SDCL" boxSize="16px" />
+          {windowTitle && (
+            <Text fontSize="xs-sm" fontWeight="semibold" noOfLines={1}>
+              {windowTitle}
+            </Text>
+          )}
+        </HStack>
+      )}
       {isWindows && (
         <HStack
           id="sjmcl-window-decorum-host"
           data-tauri-decorum-tb
           spacing={0}
           h="100%"
+          flexShrink={0}
+          pointerEvents="auto"
         />
       )}
       {isLinux && (
-        <HStack spacing={0} h="100%" align="center" pr={2}>
+        <HStack
+          spacing={0}
+          h="100%"
+          align="center"
+          pr={2}
+          flexShrink={0}
+          pointerEvents="auto"
+        >
           {linuxWindowButtons.map((button) => (
             <CommonIconButton
               key={button.label}

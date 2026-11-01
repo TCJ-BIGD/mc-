@@ -40,6 +40,7 @@ pub async fn fetch_resource_list_by_name_modrinth(
     search_query,
     game_version,
     selected_tag,
+    mod_loader,
     sort_by,
     page,
     page_size,
@@ -59,6 +60,10 @@ pub async fn fetch_resource_list_by_name_modrinth(
   }
   if !selected_tag.is_empty() && selected_tag != ALL_FILTER {
     facets.push(vec![format!("categories:{}", selected_tag)]);
+  }
+  // Modrinth 把加载器也当成 category 维度来筛选（fabric / forge / neoforge / quilt）
+  if !mod_loader.is_empty() && mod_loader != ALL_FILTER {
+    facets.push(vec![format!("categories:{}", mod_loader.to_lowercase())]);
   }
 
   let mut params = HashMap::new();

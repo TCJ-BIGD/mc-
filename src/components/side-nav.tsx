@@ -6,18 +6,20 @@ import {
   Image,
   Text,
   Tooltip,
-  useBreakpointValue,
   VStack,
+  useBreakpointValue,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconType } from "react-icons";
 import {
   LuArrowDownToLine,
+  LuBookOpen,
   LuCircleUserRound,
   LuCompass,
   LuSettings,
+  LuWrench,
 } from "react-icons/lu";
 import { DownloadIndicator } from "@/components/download-indicator";
 import { useLauncherConfig } from "@/contexts/config";
@@ -56,14 +58,31 @@ const SideNav = () => {
         label: "downloads",
         path: "/downloads",
       },
-      { key: "settings", icon: LuSettings, label: "settings", path: "/settings" },
+      {
+        key: "settings",
+        icon: LuSettings,
+        label: "settings",
+        path: "/settings",
+      },
       {
         key: "accounts",
         icon: LuCircleUserRound,
         label: "accounts",
         path: "/accounts",
       },
-      { key: "discover", icon: LuCompass, label: "discover", path: "/discover" },
+      {
+        key: "discover",
+        icon: LuCompass,
+        label: "discover",
+        path: "/discover",
+      },
+      { key: "toolbox", icon: LuWrench, label: "toolbox", path: "/toolbox" },
+      {
+        key: "tutorial",
+        icon: LuBookOpen,
+        label: "tutorial",
+        path: "/tutorial",
+      },
     ],
     []
   );
@@ -104,8 +123,28 @@ const SideNav = () => {
       as="nav"
       className={`${styles.nav} ${isAnimating ? "animated-card animate" : ""}`}
       data-simplified={isSimplified}
+      // the mascot centres itself on this element (see grass-mascot.tsx)
+      data-sdcl-nav
       aria-label={t("HeadNavBar.navList.home")}
     >
+      {/* Window drag handle. The window is frameless, so the top of the rail is
+          the natural place to grab it — but the drag region must stay on this
+          thin strip (plus the brand row below), never on the whole rail: Tauri
+          starts `start_dragging` on mousedown with no movement threshold, so a
+          full-surface region turned every stray press on empty nav space into a
+          window move, which un-maximises the window and looks like the page
+          shrinking away from under the cursor. `cursor: grab` is the only
+          affordance we need; it never covers a control. */}
+      <Box
+        data-tauri-drag-region
+        position="absolute"
+        top={0}
+        left={0}
+        right={0}
+        h="12px"
+        zIndex={1}
+        cursor="grab"
+      />
       <Flex direction="column" h="100%" w="100%" px={3} py={3}>
         <Flex
           className={styles.brand}
@@ -113,6 +152,8 @@ const SideNav = () => {
           justify={isSimplified ? "center" : "flex-start"}
           px={isSimplified ? 0 : 2}
           mb={4}
+          data-tauri-drag-region
+          cursor="grab"
         >
           <HStack
             spacing={2.5}
@@ -156,6 +197,8 @@ const SideNav = () => {
                   onClick={() => handleTabChange(index)}
                   color={isSelected ? "white" : undefined}
                   className={styles.tabButton}
+                  // the mascot's tongue aims for these ids (see frog-agent/agent.ts)
+                  data-frog-target={item.key}
                 >
                   <HStack
                     id={`head-navbar-tab-${item.key}`}
@@ -182,7 +225,14 @@ const SideNav = () => {
         </VStack>
 
         {isDownloadIndicatorShown && (
-          <Flex mt="auto" pt={3} justify="center">
+          <Flex
+            mt="auto"
+            pt={3}
+            justify="center"
+            // the mascot stands at the bottom of this rail and publishes its
+            // own height, so the progress ring steps over it
+            pb="var(--sdcl-mascot-clear, 0px)"
+          >
             <DownloadIndicator />
           </Flex>
         )}

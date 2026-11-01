@@ -85,7 +85,7 @@ const HeadNavBar = () => {
 
     return [
       { icon: LuZap, label: "launch", path: "/launch" },
-      { icon: LuBox, label: "instances", path: "/instances" },
+      { icon: LuBox, label: "instances", path: "/accounts/instances" },
       { icon: LuCircleUserRound, label: "accounts", path: "/accounts" },
       ...(discoverPageMode === "on"
         ? [{ icon: LuCompass, label: "discover", path: "/discover" }]
@@ -107,11 +107,7 @@ const HeadNavBar = () => {
     setIsAnimating(true);
     const timer = setTimeout(() => setIsAnimating(false), 700);
     return () => clearTimeout(timer);
-  }, [
-    config.appearance.theme.useLiquidGlassDesign,
-    isDownloadIndicatorShown,
-    isSimplified,
-  ]);
+  }, [isDownloadIndicatorShown, isSimplified]);
 
   const selectedIndex = navList.findIndex(
     (item) => item.path && router.pathname.startsWith(item.path)
@@ -240,6 +236,8 @@ const HeadNavBar = () => {
                     fontWeight={isSelected ? "600" : "normal"}
                     color={isSelected ? selectedTextColor : unselectTabColor}
                     className={styles.tabButton}
+                    // the mascot's tongue aims for these ids
+                    data-frog-target={item.label}
                   >
                     <HStack
                       id={`head-navbar-tab-${item.label}`}

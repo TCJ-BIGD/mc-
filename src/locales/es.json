@@ -2,6 +2,7 @@
   "AboutSettingsPage": {
     "about": {
       "title": "Acerca de",
+      "followUs": "Síguenos en GitHub",
       "settings": {
         "version": {
           "title": "Versión",
@@ -62,7 +63,7 @@
       "settings": {
         "copyright": {
           "title": "Derechos de Autor",
-          "description": "Derechos de Autor © 2024-2026 Equipo SJMCL."
+          "description": "Copyright © 2024-2026 el equipo de SJMCL. Las partes modificadas por SDCL son © los colaboradores de SDCL."
         },
         "userAgreement": {
           "title": "Acuerdo de Usuario",
@@ -76,14 +77,14 @@
     },
     "workDeclaration": {
       "changelog": {
-        "description": "Records SDCL's own modifications, separate from SJMCL's original history.",
-        "title": "SDCL changelog"
+        "description": "Registra los cambios propios de SDCL, independientes del historial original de SJMCL.",
+        "title": "Registro de cambios de SDCL"
       },
       "modifiedCopyright": {
-        "description": "The portions of this software modified on top of SJMCL are copyrighted by SDCL contributors.",
-        "title": "Copyright of modifications"
+        "description": "Las partes de este software modificadas sobre SJMCL son © los colaboradores de SDCL.",
+        "title": "Derechos sobre las partes modificadas"
       },
-      "title": "SDCL work declaration"
+      "title": "Declaración de obra de SDCL"
     }
   },
   "AccountsPage": {
@@ -104,10 +105,23 @@
     "title": "Accounts",
     "view": {
       "players": "Players",
-      "worlds": "Worlds"
+      "worlds": "Worlds",
+      "instances": "Instances"
     },
     "worlds": {
-      "instanceAll": "All Instances"
+      "instanceAll": "All Instances",
+      "emptyAll": "Aún no hay mundos. Inicia el juego y crea uno y aparecerá aquí.",
+      "emptyInstance": "«{{instanceName}}» todavía no tiene mundos. Inicia el juego para crear uno.",
+      "goToInstances": "Ir a instancias",
+      "openInstance": "Abrir instancia"
+    },
+    "worldSearch": {
+      "placeholder": "Buscar mundos…",
+      "button": "Buscar",
+      "spinning": "Buscando: {{query}}",
+      "results": "Se encontraron {{count}} mundo(s) para « {{query}} »",
+      "empty": "No se encontraron mundos para « {{query}} »",
+      "ariaLabel": "Resultados de búsqueda de mundos"
     }
   },
   "AddAndImportInstancePage": {
@@ -195,7 +209,7 @@
         "title": "Opciones Avanzadas",
         "uuid": {
           "label": "UUID",
-          "placeholder": "(Generado por SJMCL)",
+          "placeholder": "(Generado por SDCL)",
           "errorMessage": "Forma de UUID inválida"
         }
       }
@@ -298,10 +312,6 @@
             "dark": "Oscuro"
           }
         },
-        "useLiquidGlassDesign": {
-          "title": "Efecto de Vidrio Líquido",
-          "description": "Cuando está habilitado, partes de la interfaz usarán el efecto 'Vidrio Líquido', lo que puede afectar el rendimiento."
-        },
         "headNavStyle": {
           "title": "Estilo de Barra de Navegación",
           "type": {
@@ -309,10 +319,6 @@
             "simplified": "Simplificado",
             "adaptive": "Adaptativo"
           }
-        },
-        "glassPanels": {
-          "description": "Cuando está habilitado, los paneles se vuelven de vidrio translúcido y dejan ver el fondo.",
-          "title": "Paneles de cristal"
         }
       }
     },
@@ -336,32 +342,10 @@
     "background": {
       "title": "Fondo",
       "settings": {
-        "preset": {
-          "title": "Imágenes Preestablecidas"
-        },
-        "custom": {
-          "title": "Imágenes Personalizadas",
-          "add": "Agregar"
-        },
-        "randomCustom": {
-          "title": "Imagen Personalizada Aleatoria"
-        },
-        "autoDarken": {
-          "title": "Oscurecer Fondo en Modo Oscuro"
-        }
-      },
-      "presetBgList": {
-        "Florwyn": {
-          "name": "Florwyn"
-        },
-        "SJTU-eastgate": {
-          "name": "SJTU Eastgate"
-        },
-        "HeroBlue": {
-          "name": "Azul Portada"
-        },
-        "SDCL": {
-          "name": "SDCL Verde azulado"
+        "fixed": {
+          "title": "Imagen de fondo",
+          "name": "Fondo de inicio",
+          "description": "Fijado al fondo de la página de inicio; no se puede cambiar."
         }
       }
     },
@@ -558,7 +542,7 @@
       "type": "Tipo"
     },
     "warning": {
-      "mojang": "El tiempo de ejecución de Java de Mojang será instalado por SJMCL en un directorio específico.",
+      "mojang": "El tiempo de ejecución de Java de Mojang será instalado por SDCL en un directorio específico.",
       "oracle": "Descargar desde Oracle puede requerir inicio de sesión."
     }
   },
@@ -660,9 +644,11 @@
       "pause": "Pausar",
       "begin": "Iniciar",
       "retry": "Reintentar",
-      "clearHistory": "Limpiar Registros de Historial"
+      "clearHistory": "Limpiar Registros de Historial",
+      "expand": "Mostrar u ocultar detalles"
     },
     "label": {
+      "empty": "Sin tareas",
       "paused": "Pausado",
       "completed": "Completado",
       "error": "Fallido",
@@ -870,10 +856,10 @@
     "title": "Configuración de {{name}}"
   },
   "ExtensionSettingsPage": {
-    "alert": "SJMCL no puede controlar el comportamiento de las extensiones de terceros, incluyendo cómo manejan tus datos personales. Solo instala y habilita extensiones de fuentes confiables.",
+    "alert": "SDCL no puede controlar el comportamiento de las extensiones de terceros, incluyendo cómo manejan tus datos personales. Solo instala y habilita extensiones de fuentes confiables.",
     "fileDnD": {
-      "title": "Instalar Extensión de SJMCL",
-      "desc": "Instalar archivo de extensión {{fileName}} en SJMCL"
+      "title": "Instalar Extensión de SDCL",
+      "desc": "Instalar archivo de extensión {{fileName}} en SDCL"
     },
     "installed": "Extensiones Instaladas",
     "menu": {
@@ -1308,14 +1294,14 @@
         "directories": {
           "special": {
             "CURRENT_DIR": "Actual",
-            "APP_DATA_SUBDIR": "Datos de SJMCL",
+            "APP_DATA_SUBDIR": "Datos de SDCL",
             "OFFICIAL_DIR": "Lanzador Oficial"
           }
         }
       },
       "deleteDialog": {
         "title": "Eliminar Directorio del Juego",
-        "content": "¿Confirmar la eliminación del directorio del juego {{dirName}}? (SJMCL ya no escaneará este directorio, pero tus archivos permanecerán en el disco.)"
+        "content": "¿Confirmar la eliminación del directorio del juego {{dirName}}? (SDCL ya no escaneará este directorio, pero tus archivos permanecerán en el disco.)"
       },
       "directoryNotExist": "El directorio no existe, por favor agrega la ruta de nuevo."
     },
@@ -1434,7 +1420,9 @@
       "assets": "Bienes",
       "downloads": "Descargas",
       "home": "Inicio",
-      "mods": "Mods"
+      "mods": "Mods",
+      "toolbox": "Caja de herramientas",
+      "tutorial": "Tutorial"
     }
   },
   "HelpSettingsPage": {
@@ -1707,29 +1695,6 @@
       "launch": "Jugar en este servidor"
     }
   },
-  "IntelligenceSettingsPage": {
-    "title": "SJMCL Intelligence",
-    "description": "Integra modelos de IA en tu lanzador y experiencia de juego de Minecraft.",
-    "mcpServer": {
-      "title": "Servicio MCP",
-      "headExtra": "Reinicio necesario",
-      "settings": {
-        "enabled": {
-          "title": "Servicio MCP del lanzador",
-          "description": "Habilita el servicio MCP local para conectar aplicaciones de agentes externos para el control automatizado del lanzador."
-        },
-        "docs": {
-          "title": "Guía del usuario",
-          "description": "Aprende cómo conectar el lanzador a aplicaciones de agentes externos (como Claude, Cherry Studio, y más).",
-          "url": "https://mc.sjtu.cn/sjmcl/en/docs/intelligence/launcher-mcp"
-        },
-        "port": {
-          "title": "Puerto",
-          "description": "El puerto local fijo utilizado por el servicio MCP del lanzador."
-        }
-      }
-    }
-  },
   "JavaSettingsPage": {
     "javaList": {
       "title": "Gestión de Java",
@@ -1750,7 +1715,7 @@
     },
     "confirmDelete": {
       "title": "Eliminar Java",
-      "description": "¿Confirmar la eliminación de este Java? (SJMCL ya no escaneará este directorio, pero tus archivos permanecerán en el disco.)"
+      "description": "¿Confirmar la eliminación de este Java? (SDCL ya no escaneará este directorio, pero tus archivos permanecerán en el disco.)"
     }
   },
   "LanguageMenu": {
@@ -1767,7 +1732,7 @@
   "LastExitedAbnormallyDialog": {
     "dialog": {
       "title": "La ejecución anterior terminó anormalmente",
-      "content": "SJMCL terminó anormalmente durante la última ejecución. Puedes enviar los registros a la <community>comunidad</community>, o abrir un issue en <github>GitHub</github> para obtener ayuda.",
+      "content": "SDCL terminó anormalmente durante la última ejecución. Revisa los registros para obtener más información o vuelve a intentarlo tras ajustar la configuración de la instancia.",
       "viewLog": "Ver registros"
     }
   },
@@ -1821,7 +1786,7 @@
   "MainLayout": {
     "fileDnD": {
       "title": "Importar Modpack",
-      "desc": "Importar archivo de modpack {{fileName}} a SJMCL"
+      "desc": "Importar archivo de modpack {{fileName}} a SDCL"
     }
   },
   "ManageSkinModal": {
@@ -1997,10 +1962,14 @@
       "gameVer": "Ver. del juego",
       "tag": "Tipo",
       "sortBy": "Ordenar por",
-      "name": "Nombre"
+      "name": "Nombre",
+      "modLoader": "Cargador"
     },
     "button": {
-      "search": "Buscar"
+      "search": "Buscar",
+      "retry": "Reintentar",
+      "switchSource": "Usar {{source}}",
+      "networkSettings": "Ajustes de red"
     },
     "modTagList": {
       "CurseForge": {
@@ -2273,12 +2242,19 @@
     },
     "versionList": {
       "All": "Todos"
+    },
+    "error": {
+      "title": "No se pudieron cargar los recursos desde {{source}}",
+      "description": "Comprueba tu conexión o el proxy, o prueba otra fuente de descarga."
+    },
+    "toast": {
+      "switchedSource": "No se pudo conectar con {{from}}; se cambió a {{to}}"
     }
   },
   "RestartForUpdateConfirmDialog": {
     "title": "Actualización del lanzador",
-    "body": "La nueva versión ha sido descargada. Reinicia SJMCL para completar la actualización.",
-    "bodyWinInstaller": "La nueva versión ha sido descargada. Al hacer clic en Instalar se cerrará SJMCL y se ejecutará el instalador.",
+    "body": "La nueva versión ha sido descargada. Reinicia SDCL para completar la actualización.",
+    "bodyWinInstaller": "La nueva versión ha sido descargada. Al hacer clic en Instalar se cerrará SDCL y se ejecutará el instalador.",
     "button": {
       "restart": "Reiniciar",
       "install": "Instalar",
@@ -2289,9 +2265,7 @@
     "body": "Ten cuidado al editar el archivo de configuración sin procesar del lanzador. Un formato incorrecto puede provocar la pérdida de la configuración original o impedir que el lanzador funcione correctamente."
   },
   "ScreenshotPreviewModal": {
-    "menu": {
-      "setAsBg": "Establecer como fondo del lanzador"
-    }
+    "menu": {}
   },
   "SelectInstanceModal": {
     "header": {
@@ -3143,10 +3117,12 @@
       "general": "General",
       "appearance": "Apariencia",
       "download": "Descarga",
-      "intelligence": "Inteligencia",
+      "mascot": "Mascota",
       "extension": "Extensión",
       "help": "Documentos y Ayuda",
-      "about": "Acerca de"
+      "about": "Acerca de",
+      "dev": "Desarrollo",
+      "toolbox": "Caja de herramientas"
     }
   },
   "SkinPreview": {
@@ -3171,6 +3147,9 @@
       "error": "No se pudo guardar la skin localmente",
       "success": "Skin guardada localmente"
     }
+  },
+  "Splash": {
+    "loading": "Cargando…"
   },
   "SpotlightSearchModal": {
     "input": {
@@ -3235,7 +3214,7 @@
   "UnavailableExePathAlertDialog": {
     "dialog": {
       "title": "Ruta de Ejecución No Segura",
-      "content": "SJMCL se está ejecutando actualmente desde un directorio temporal o no válido. Tu configuración y datos del juego podrían perderse. Por favor, mueve SJMCL a otra ubicación y ejecútalo nuevamente.",
+      "content": "SDCL se está ejecutando actualmente desde un directorio temporal o no válido. Tu configuración y datos del juego podrían perderse. Por favor, mueve SDCL a otra ubicación y ejecútalo nuevamente.",
       "btnContinue": "Ejecutar de Todas Formas"
     }
   },
@@ -3278,12 +3257,12 @@
       "title": "¡Bienvenido!"
     },
     "body": {
-      "text": "¡Bienvenido a SJMCL! Antes de comenzar, por favor asegúrate de leer y aceptar nuestro <terms>Acuerdo de Usuario</terms>.",
+      "text": "¡Bienvenido a SDCL! Antes de comenzar, por favor asegúrate de leer y aceptar nuestro <terms>Acuerdo de Usuario</terms>.",
       "declaration": "SDCL is a Minecraft launcher based on SJMCL; the modified portions are copyrighted by SDCL contributors."
     },
     "warning": {
-      "unstableVersion": "Estás usando la versión {{versionLabel}} de SJMCL. Algunas funciones pueden ser inestables o incompletas. Los reportes de errores y solicitudes de funciones son bienvenidos.",
-      "winArm64Notice": "SJMCL ahora es compatible con Windows en Arm. Si estás usando una plataforma <b>QUALCOMM</b>, es posible que necesites instalar el <glpack>OpenGL Compatibility Pack</glpack> antes de iniciar el juego."
+      "unstableVersion": "Estás usando la versión {{versionLabel}} de SDCL. Algunas funciones pueden ser inestables o incompletas. Los reportes de errores y solicitudes de funciones son bienvenidos.",
+      "winArm64Notice": "SDCL ahora es compatible con Windows en Arm. Si estás usando una plataforma <b>QUALCOMM</b>, es posible que necesites instalar el <glpack>OpenGL Compatibility Pack</glpack> antes de iniciar el juego."
     },
     "button": {
       "agree": "Aceptar"
@@ -3298,6 +3277,19 @@
     }
   },
   "DownloadsPage": {
+    "versionBrowser": {
+      "all": "Minecraft",
+      "release": "Versiones estables",
+      "snapshot": "Snapshots",
+      "april_fools": "Día de los Inocentes",
+      "old_beta": "Betas antiguas",
+      "searchPlaceholder": "Buscar versión, p. ej. 1.20.1",
+      "install": "Instalar",
+      "latest": "Última",
+      "emptyAll": "No hay datos de versiones disponibles",
+      "empty": "No hay versiones coincidentes",
+      "showMore": "Mostrar más (quedan {{remaining}})"
+    },
     "game": {
       "button": "Elegir versión del juego",
       "description": "Elige cualquier versión estable, snapshot o antigua, e instala a la vez Fabric, Forge, NeoForge, Quilt y otros loaders de mods.",
@@ -3317,10 +3309,115 @@
       }
     },
     "tab": {
-      "game": "Versiones del juego",
+      "game": "Juego",
       "mod": "Mods",
+      "resourcepack": "Paquetes de Recursos",
+      "shader": "Paquetes de Shaders",
+      "datapack": "Paquetes de Datos",
+      "modpack": "Modpacks",
       "tasks": "Tareas de descarga"
     },
+    "tabGroupLabel": "Categoría de descarga",
     "title": "Descargas"
+  },
+  "MascotSettingsPage": {
+    "title": "Mascota",
+    "description": "El bloque y la rana de la página de inicio: su aspecto y el cerebro que los mueve",
+    "appearance": {
+      "title": "Apariencia",
+      "blockSkin": {
+        "title": "Grass Block Skin",
+        "description": "Choose the look of the grass block on the launch page",
+        "options": {
+          "grass": "Grass",
+          "dirt": "Dirt",
+          "stone": "Stone",
+          "sand": "Sand",
+          "netherrack": "Netherrack",
+          "mint": "Mint (SDCL)"
+        }
+      },
+      "frogSkin": {
+        "title": "Frog Skin",
+        "description": "Choose the look of the frog mascot on the launch page",
+        "options": {
+          "temperate": "Templado",
+          "green": "Green",
+          "blue": "Blue",
+          "mint": "Mint (SDCL)",
+          "desert": "Desert",
+          "lava": "Lava"
+        }
+      },
+      "tongue": {
+        "title": "Efecto de lengua",
+        "description": "La rana saca la lengua para pulsar el control correspondiente. Desactívalo para mantener las acciones sin esa animación."
+      }
+    },
+    "agent": {
+      "title": "Acceso del agente de IA",
+      "headExtra": "Si no se configura, usa los comandos locales integrados",
+      "settings": {
+        "enabled": {
+          "title": "Usar una API de chat externa",
+          "description": "Un modelo decide qué acción del launcher ejecutar. La acción se ejecuta en local, así que el modelo nunca gana privilegios."
+        },
+        "baseUrl": {
+          "title": "Dirección de la API",
+          "description": "Cualquier URL base compatible con OpenAI",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        "model": {
+          "title": "Modelo",
+          "description": "Nombre del modelo que se enviará a esa dirección",
+          "placeholder": "gpt-4o-mini"
+        },
+        "apiKey": {
+          "title": "Clave de API",
+          "description": "Se guarda en local y solo se envía a la dirección anterior",
+          "placeholder": "sk-…"
+        },
+        "preset": {
+          "title": "Ajuste del proveedor",
+          "description": "Elige un proveedor de modelo para rellenar automáticamente la URL base y el nombre del modelo"
+        },
+        "test": {
+          "title": "Probar conexión",
+          "description": "Envía una petición al modelo para verificar la dirección, el modelo y la clave",
+          "success": "Conectado — el modelo responde",
+          "notConfigured": "Rellena primero la URL, el modelo y la clave"
+        },
+        "getApiKey": {
+          "title": "Obtener clave API"
+        }
+      }
+    },
+    "mcpServer": {
+      "title": "Servicio MCP",
+      "headExtra": "Reinicio necesario",
+      "settings": {
+        "enabled": {
+          "title": "Servicio MCP del lanzador",
+          "description": "Habilita el servicio MCP local para conectar aplicaciones de agentes externos para el control automatizado del lanzador."
+        },
+        "docs": {
+          "title": "Guía del usuario",
+          "description": "Aprende cómo conectar el lanzador a aplicaciones de agentes externos (como Claude, Cherry Studio, y más).",
+          "url": "https://mc.sjtu.cn/sjmcl/en/docs/intelligence/launcher-mcp"
+        },
+        "port": {
+          "title": "Puerto",
+          "description": "El puerto local fijo utilizado por el servicio MCP del lanzador."
+        },
+        "endpoint": {
+          "title": "Punto de conexión",
+          "description": "Dirección a la que deben conectarse las apps de agentes externas"
+        },
+        "token": {
+          "title": "Token de acceso",
+          "description": "Token Bearer que debe enviar el cliente; se genera en el primer inicio"
+        }
+      }
+    }
   }
 }

@@ -59,6 +59,13 @@ pub fn build_sdcl_client(app: &AppHandle, use_proxy: bool) -> Client {
       if let Ok(proxy) = Proxy::all(&proxy_url) {
         builder = builder.proxy(proxy);
       }
+    } else {
+      // The launcher-level proxy is disabled (or this client must bypass it).
+      // reqwest otherwise falls back to the HTTP_PROXY / HTTPS_PROXY / ALL_PROXY
+      // environment variables, so a stale system proxy (e.g. a closed local
+      // Clash/v2ray port) would silently swallow every request and surface as
+      // "服务器返回数据格式错误" or "无法连接到服务器".
+      builder = builder.no_proxy();
     }
   }
 

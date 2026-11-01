@@ -1,11 +1,10 @@
 import { Box, BoxProps, HStack, Radio, RadioGroup } from "@chakra-ui/react";
 import Empty from "@/components/common/empty";
 import { OptionItemGroup } from "@/components/common/option-item";
-import { WrapCardGroup } from "@/components/common/wrap-card";
 import PlayerAvatar from "@/components/player-avatar";
+import PlayerCardCarousel from "@/components/player-card-carousel";
 import PlayerMenu from "@/components/player-menu";
 import { useLauncherConfig } from "@/contexts/config";
-import { PlayerType } from "@/enums/account";
 import { Player } from "@/models/account";
 import { generatePlayerDesc } from "@/utils/account";
 
@@ -67,41 +66,22 @@ const PlayersView: React.FC<PlayersViewProps> = ({
     ),
   }));
 
-  const gridItems = players.map((player) => ({
-    cardContent: {
-      title: player.name,
-      description: showDesc ? generatePlayerDesc(player, false) : "",
-      image: (
-        <PlayerAvatar avatar={player.avatar} boxSize="36px" objectFit="cover" />
-      ),
-      ...(withMenu
-        ? {
-            extraContent: (
-              <Box position="absolute" top={0.5} right={1}>
-                <PlayerMenu
-                  player={player}
-                  withFriendsButton={player.playerType === PlayerType.Microsoft}
-                />
-              </Box>
-            ),
-          }
-        : {}),
-    },
-    isSelected: selectedPlayer?.id === player.id,
-    onSelect: () => handleSelectPlayer(player),
-    radioValue: player.id,
-  }));
-
   return (
-    <Box {...boxProps}>
+    <Box display="flex" flexDir="column" flex="1" minH={0} {...boxProps}>
       {players.length > 0 ? (
-        <RadioGroup value={selectedPlayer?.id}>
-          {viewType === "list" ? (
+        viewType === "list" ? (
+          <RadioGroup value={selectedPlayer?.id}>
             <OptionItemGroup items={listItems} />
-          ) : (
-            <WrapCardGroup items={gridItems} variant="radio" />
-          )}
-        </RadioGroup>
+          </RadioGroup>
+        ) : (
+          <PlayerCardCarousel
+            players={players}
+            selectedPlayer={selectedPlayer}
+            showDesc={showDesc}
+            withMenu={withMenu}
+            onSelect={handleSelectPlayer}
+          />
+        )
       ) : (
         <Empty withIcon={false} size="sm" />
       )}

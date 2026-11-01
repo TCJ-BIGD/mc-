@@ -86,6 +86,7 @@ pub async fn run() {
 
     builder
       .invoke_handler(tauri::generate_handler![
+        intelligence::agent::route_frog_query,
         launcher_config::commands::retrieve_launcher_config,
         launcher_config::commands::update_launcher_config,
         launcher_config::commands::reset_launcher_config,
@@ -97,7 +98,6 @@ pub async fn run() {
         launcher_config::commands::delete_custom_background,
         launcher_config::commands::retrieve_java_list,
         launcher_config::commands::validate_java,
-        launcher_config::commands::download_mojang_java,
         launcher_config::commands::retrieve_supported_graphics_renderers,
         launcher_config::commands::check_game_directory,
         launcher_config::commands::clear_download_cache,
@@ -147,6 +147,7 @@ pub async fn run() {
         instance::commands::retrieve_schematic_list,
         instance::commands::retrieve_shader_pack_list,
         instance::commands::retrieve_screenshot_list,
+        instance::commands::retrieve_world_screenshots,
         instance::commands::toggle_mod_by_extension,
         instance::commands::create_launch_desktop_shortcut,
         instance::commands::finish_mod_loader_install,

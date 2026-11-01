@@ -296,7 +296,8 @@ const DownloadSpecificResourceModal: React.FC<
       ]);
       closeSharedModal("download-specific-resource");
       if (isModpack) closeSharedModal("download-modpack");
-      router.push("/downloads");
+      // already on the downloads page: stay put so the current tab is kept
+      if (router.pathname !== "/downloads") router.push("/downloads");
     });
   }, [
     selectedItem,
@@ -372,7 +373,8 @@ const DownloadSpecificResourceModal: React.FC<
     ]);
     closeSharedModal("download-specific-resource");
     closeSharedModal("download-modpack");
-    router.push("/downloads");
+    // already on the downloads page: stay put so the current tab is kept
+    if (router.pathname !== "/downloads") router.push("/downloads");
   }, [
     selectedItem,
     config.download.cache.directory,

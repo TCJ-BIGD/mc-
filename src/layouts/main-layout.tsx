@@ -1,7 +1,6 @@
 import {
   Box,
   Button,
-  Center,
   Flex,
   HStack,
   Text,
@@ -13,33 +12,38 @@ import { appLogDir, join } from "@tauri-apps/api/path";
 import { openPath } from "@tauri-apps/plugin-opener";
 import { t } from "i18next";
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useRef } from "react";
+import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import {
   LuGrid2X2Plus,
   LuLanguages,
   LuPackagePlus,
   LuScrollText,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import AdvancedCard from "@/components/common/advanced-card";
 import DevToolbar from "@/components/dev/dev-toolbar";
-import SideNav from "@/components/side-nav";
 import LanguageMenu from "@/components/language-menu";
 import WelcomeAndTermsModal from "@/components/modals/welcome-and-terms-modal";
-import cardStyles from "@/styles/card.module.css";
+import SideNav from "@/components/side-nav";
 import {
   FileDnDProvider,
   useFileDnD,
 } from "@/components/special/file-dnd-overlay";
+import GrassMascot from "@/components/special/grass-mascot";
+import StartupSequence from "@/components/special/startup-sequence";
 import WindowTitlebar from "@/components/window-titlebar";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
 import { useSharedModals } from "@/contexts/shared-modal";
+import cardStyles from "@/styles/card.module.css";
 import { isDev, isTauri } from "@/utils/env";
 
 interface MainLayoutProps {
   children: React.ReactNode;
 }
+
+// Settings pages and content pages share one white sheet; the only difference
+// is that settings rows drop their own card frames (see card.module.css).
+const isSettingsRoute = (pathname: string) => pathname.startsWith("/settings");
 
 const MainLayout = ({ children }: MainLayoutProps) => {
   const router = useRouter();
@@ -48,7 +52,35 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   const primaryColor = config.appearance.theme.primaryColor;
   const { openGenericConfirmDialog } = useSharedModals();
 
+  // The launcher window is frameless (`decorations: false`): the native
+  // minimise / maximise / close buttons float in the top-right corner. Keep a
+  // slim strip free for them so page content never ends up underneath — in the
+  // plain browser preview there are no buttons, so the pages bleed to the edge.
+  // The launch hero is pure artwork with nothing interactive in that corner, so
+  // it stays full-bleed and the buttons float over the decoration.
+  const topInset =
+    isTauri() && router.pathname !== "/launch"
+      ? config.basicInfo.osType === "windows"
+        ? 32
+        : 28
+      : 0;
+
   const isStartupFlowStarted = useRef(false);
+
+  // `isTauri()` can only answer on the client: on the server there is no
+  // `window`, so it replies "false" while the desktop shell replies "true".
+  // Branching the tree on it directly made the first client render disagree
+  // with the server HTML (StartupSplash vs. the whole layout), which made React
+  // throw the server tree away ("Expected server HTML to contain a matching
+  // <span> in <div>"). Both sides now start from the same neutral "ssr" state
+  // and the real environment is resolved in an effect, after hydration.
+  const [clientEnv, setClientEnv] = useState<"ssr" | "tauri" | "browser">(
+    "ssr"
+  );
+
+  useEffect(() => {
+    setClientEnv(isTauri() ? "tauri" : "browser");
+  }, []);
 
   const {
     isOpen: isWelcomeAndTermsModalOpen,
@@ -159,15 +191,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     update,
   ]);
 
-  // toggle the "glass panels" mode: translucent panels that reveal the
-  // background board through a blur, styled in card.module.css.
-  useEffect(() => {
-    document.body.classList.toggle(
-      "glass-panels",
-      config.appearance.theme.glassPanels
-    );
-  }, [config.appearance.theme.glassPanels]);
-
   // update font family to body CSS by config.
   useEffect(() => {
     const body = document.body;
@@ -252,15 +275,23 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   }
 
   // In the real Tauri shell, `config.mocked` stays true only until the backend
-  // config arrives; show a spinner meanwhile. In a plain-browser preview there
-  // is no backend to load config from, so we render the full UI with the
-  // built-in `defaultConfig` instead of spinning forever.
-  if (config.mocked && isTauri())
-    return (
-      <Center h="100vh" style={getGlobalExtraStyle(config)}>
-        <BeatLoader size={16} color="gray" />
-      </Center>
-    );
+  // config arrives; show the branded splash meanwhile. In a plain-browser
+  // preview there is no backend to load config from, so we render the full UI
+  // with the built-in `defaultConfig` instead of spinning forever.
+  // The first pass (server + hydration) renders the same splash on both sides.
+  // `devSplashPreview` is a dev-only escape hatch (?splash=1) so the splash can
+  // be inspected in a browser where the gate below would never fire.
+  const devSplashPreview =
+    isDev &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("splash");
+
+  if (
+    clientEnv === "ssr" ||
+    (clientEnv === "tauri" && config.mocked) ||
+    devSplashPreview
+  )
+    return <StartupSequence />;
 
   return (
     <Flex
@@ -290,6 +321,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
           zIndex={1}
           flex="1"
           minH={0}
+          minW={0}
+          overflow="hidden"
           align="stretch"
           gap={0}
         >
@@ -300,11 +333,23 @@ const MainLayout = ({ children }: MainLayoutProps) => {
             flex="1"
             minW={0}
             minH={0}
-            // The launch page is a full-bleed hero: no padding so it touches
-            // the side nav and window edges; other pages keep the framed look.
-            p={router.pathname === "/launch" ? 0 : 3}
-            pt={router.pathname === "/launch" ? 0 : 2}
+            position="relative"
+            // Both branches are full-bleed: the launch hero paints its own
+            // artwork, every other page is a white sheet that reaches the side
+            // nav, the window edges and the bottom of the window.
+            p={0}
           >
+            {topInset > 0 && (
+              <Box
+                data-tauri-drag-region
+                position="absolute"
+                top={0}
+                left={0}
+                right={0}
+                h={`${topInset}px`}
+                zIndex={2}
+              />
+            )}
             <FileDnDProvider>
               <MainLayoutFileDnD />
               {router.pathname === "/launch" ? (
@@ -314,7 +359,20 @@ const MainLayout = ({ children }: MainLayoutProps) => {
                   level="back"
                   flex="1"
                   overflow="auto"
-                  className={cardStyles.pageBoard}
+                  className={
+                    isSettingsRoute(router.pathname)
+                      ? cardStyles.settingsBoard
+                      : cardStyles.pageBoard
+                  }
+                  // the sheet is edge-to-edge, so the only thing it has to
+                  // dodge is the frameless window controls at the top
+                  style={
+                    {
+                      // 4px baseline: the top inset is snapped to the scale
+                      // instead of landing on an arbitrary pixel value
+                      "--sdcl-sheet-top": `${Math.ceil((topInset + 10) / 4) * 4}px`,
+                    } as CSSProperties
+                  }
                 >
                   {children}
                 </AdvancedCard>
@@ -330,6 +388,12 @@ const MainLayout = ({ children }: MainLayoutProps) => {
               )}
             </FileDnDProvider>
           </Box>
+
+          {/* The grass block + frog mascot is part of the shell, not of a page:
+              it stands on the navigation rail and stays there no matter which
+              page is showing. Mounted after the content sheet so its chat
+              bubble is never painted underneath a page. */}
+          <GrassMascot />
         </Flex>
       </Box>
     </Flex>

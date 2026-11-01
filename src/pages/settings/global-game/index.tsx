@@ -29,6 +29,7 @@ import { useRoutingHistory } from "@/contexts/routing-history";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { GameDirectory } from "@/models/config";
 import { getGameDirName, isSpecialGameDir } from "@/utils/instance";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
 const GlobalGameSettingsPage = () => {
   const router = useRouter();
@@ -89,10 +90,10 @@ const GlobalGameSettingsPage = () => {
     );
     getInstanceList(true); // refresh frontend state of instance list
     removeHistory(
-      `/instances/details/${encodeURIComponent(`${selectedDir.name}:`)}`
+      `${ACCOUNTS_INSTANCES_BASE}/details/${encodeURIComponent(`${selectedDir.name}:`)}`
     );
     removeHistory(
-      `/instances/list?dir=${encodeURIComponent(selectedDir.name)}`
+      `${ACCOUNTS_INSTANCES_BASE}/list?dir=${encodeURIComponent(selectedDir.name)}`
     );
     closeSharedModal("generic-confirm");
   };
@@ -234,7 +235,7 @@ const GlobalGameSettingsPage = () => {
               color={`${primaryColor}.500`}
               onClick={() => {
                 router.push({
-                  pathname: "/instances/details/[id]/settings",
+                  pathname: `${ACCOUNTS_INSTANCES_BASE}/details/[id]/settings`,
                   query: {
                     id: selectedInstance.id,
                   },

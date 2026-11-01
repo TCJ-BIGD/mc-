@@ -243,7 +243,7 @@ const NewsCarousel: React.FC<NewsCarouselProps> = ({
 
   return (
     <Box h="100%">
-      <Flex align="center" mb={2.5}>
+      <Flex align="center" mb={2.5} className="sdcl-section-head">
         <HStack spacing={2} align="center" flex={1}>
           <Icon as={LuGlobe} color={accentColor} />
           <Text fontSize="sm" fontWeight="bold">
@@ -479,6 +479,7 @@ const HotModpackGrid: React.FC<HotModpackGridProps> = ({
           fontSize="sm"
           isDisabled={loading}
           h={21}
+          className="sdcl-head-ink"
         />
       }
     >

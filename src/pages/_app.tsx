@@ -14,6 +14,7 @@ import { GlobalDataContextProvider } from "@/contexts/global-data";
 import { RoutingHistoryContextProvider } from "@/contexts/routing-history";
 import { TaskContextProvider } from "@/contexts/task";
 import { ToastContextProvider } from "@/contexts/toast";
+import AccountsLayout from "@/layouts/accounts-layout";
 import DiscoverLayout from "@/layouts/discover-layout";
 import InstanceDetailsLayout from "@/layouts/instance-details-layout";
 import InstancesLayout from "@/layouts/instances-layout";
@@ -69,10 +70,11 @@ export default function App({ Component, pageProps }: AppProps) {
       { prefix: "/discover", key: "discover" },
       { prefix: "/settings", key: "settings" },
       {
-        prefix: "/instances/details",
-        key: "instances-details",
+        // 账户页内嵌的实例管理，保留账户页三个页签
+        prefix: "/accounts/instances/details",
+        key: "accounts-instances-details",
       },
-      { prefix: "/instances", key: "instances" },
+      { prefix: "/accounts/instances", key: "accounts-instances" },
     ],
     []
   );
@@ -84,8 +86,12 @@ export default function App({ Component, pageProps }: AppProps) {
     () => ({
       discover: [DiscoverLayout],
       settings: [SettingsLayout],
-      "instances-details": [InstancesLayout, InstanceDetailsLayout],
-      instances: [InstancesLayout],
+      "accounts-instances-details": [
+        AccountsLayout,
+        InstancesLayout,
+        InstanceDetailsLayout,
+      ],
+      "accounts-instances": [AccountsLayout, InstancesLayout],
     }),
     []
   ); // not nest MainLayout to avoid tab flashing

@@ -101,15 +101,15 @@
 }
 
 .chipMc {
-  background: linear-gradient(160deg, #3b82f6, #2563eb);
+  background: linear-gradient(160deg, var(--sdcl-accent-fill), var(--sdcl-accent-fill-hover));
 }
 
 .chipSchool {
-  background: linear-gradient(160deg, #34d399, #059669);
+  background: linear-gradient(160deg, #059669, #047857);
 }
 
 .chipPlay {
-  background: linear-gradient(160deg, #a78bfa, #7c3aed);
+  background: linear-gradient(160deg, #7c3aed, #6d28d9);
 }
 
 .chipMod {

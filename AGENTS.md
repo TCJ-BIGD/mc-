@@ -65,6 +65,7 @@ SJMCL/
 │   ├── create-extension-CLI/ # create-sjmcl-extension 扩展脚手架
 │   └── vscode-extension/     # SJMCL VS Code 开发辅助扩展
 ├── scripts/                  # 项目维护相关脚本
+│   ├── clean/                # 开发残留清理（Edge 测试 profile、构建缓存）
 │   ├── game/                 # 游戏版本列表与模组数据维护（用于 GitHub Actions 定时任务）
 │   ├── locale/               # 国际化文本检查与维护
 │   ├── release/              # 发布打包、上传与更新日志生成
@@ -92,6 +93,14 @@ SJMCL 的扩展系统允许开发者在不修改核心代码的情况下添加�
 - 我们推荐使用 [脚手架](https://www.npmjs.com/package/create-sjmcl-extension) 初始化项目。
 - 具体的扩展接口可以参考 [API 文档](https://mc.sjtu.cn/sjmcl/dev/extension/api.html) 或 `src/contexts/extension/host.tsx`。
 - 开发完成后，可以在 [社区精选列表](https://github.com/SJMC-Dev/awesome-SJMCL-extensions) 提交扩展。
+
+## 临时调试脚本规范
+
+编写截图、E2E、CDP 探测等一次性脚本时：
+
+- Edge 实例的 `--user-data-dir` 必须使用固定目录 `.workbuddy/tmp/edgeprof-shared`，**禁止**拼接 `${Date.now()}` 一类的时间戳后缀。动态目录会让每次运行都生成一个新的约 85 MB 的浏览器 profile 且永不回收，历史上曾累积到 464 个、占用 16.8 GB。
+- 脚本产物（截图、临时日志、探测输出）统一放 `.workbuddy/tmp/` 下，不要散落到仓库根目录。
+- 收尾执行 `pnpm clean` 回收测试 profile 与 `.next` 缓存；`pnpm clean:all` 额外清理 Rust 增量编译缓存与 `cli/target`；`pnpm clean:dry` 只统计不删除。dev server 或 cargo 正在运行时，对应目录会被自动跳过而不是强行删除。
 
 ---
 

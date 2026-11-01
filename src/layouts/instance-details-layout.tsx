@@ -39,6 +39,7 @@ import { useSharedModals } from "@/contexts/shared-modal";
 import { useToast } from "@/contexts/toast";
 import { isChakraColor } from "@/enums/misc";
 import { InstanceService } from "@/services/instance";
+import { getInstancesBasePath } from "@/utils/route";
 
 const InstanceDetailsLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -60,7 +61,14 @@ const InstanceDetailsLayoutContent: React.FC<{ children: React.ReactNode }> = ({
     useSharedModals();
   const { id } = router.query;
   const instanceId = Array.isArray(id) ? id[0] : id;
-  const selectedTab = router.pathname.split("/")[4] || "overview";
+  // 同一套布局被 /instances 与 /accounts/instances 两棵树共用
+  const base = getInstancesBasePath();
+  // 路径形如 `<base>/details/[id]/<tab>`，取 [id] 之后那一段
+  const selectedTab = (() => {
+    const segs = router.pathname.split("/");
+    const index = segs.indexOf("[id]");
+    return (index >= 0 ? segs[index + 1] : undefined) || "overview";
+  })();
 
   const { summary, handleUpdateInstanceConfig } = useInstanceSharedData();
   const { config, isZh } = useLauncherConfig();
@@ -169,7 +177,7 @@ const InstanceDetailsLayoutContent: React.FC<{ children: React.ReactNode }> = ({
       height="100%"
       title={summary?.name}
       withBackButton={navBarType !== "instance"}
-      backRoutePath="/instances/list"
+      backRoutePath={`${base}/list`}
       titleExtra={
         <HStack spacing={1} marginInlineEnd="0.5rem">
           <CommonIconButton
@@ -178,6 +186,7 @@ const InstanceDetailsLayoutContent: React.FC<{ children: React.ReactNode }> = ({
               `InstanceDetailsLayout.secMenu.${summary?.starred ? "unstar" : "star"}`
             )}
             color={summary?.starred ? "yellow.500" : "inherit"}
+            data-frog-target="instance-star"
             onClick={() => {
               handleUpdateInstanceConfig("starred", !summary?.starred);
             }}
@@ -204,22 +213,29 @@ const InstanceDetailsLayoutContent: React.FC<{ children: React.ReactNode }> = ({
               h={21}
             />
           ))}
-          <Button
-            leftIcon={<LuPlay />}
-            size="xs"
-            ml={1}
-            colorScheme={primaryColor}
-            onClick={() => {
-              openSharedModal("launch", { instanceId: summary?.id });
-            }}
-          >
-            {t("InstanceDetailsLayout.button.launch")}
-          </Button>
+          {/* normally the launch button lives at the bottom-left of the
+              sidebar; with the sidebar hidden there is nowhere to put it,
+              so it falls back to the header */}
+          {navBarType === "hidden" && (
+            <Button
+              leftIcon={<LuPlay />}
+              size="xs"
+              ml={1}
+              colorScheme={primaryColor}
+              data-frog-target="instance-launch"
+              onClick={() => {
+                openSharedModal("launch", { instanceId: summary?.id });
+              }}
+            >
+              {t("InstanceDetailsLayout.button.launch")}
+            </Button>
+          )}
         </HStack>
       }
       maxTitleLines={1}
     >
       <NavMenu
+        className="sdcl-page-nav sdcl-page-nav--inline"
         flexWrap="wrap"
         selectedKeys={[selectedTab]}
         direction="row"
@@ -228,6 +244,7 @@ const InstanceDetailsLayoutContent: React.FC<{ children: React.ReactNode }> = ({
         spacing={isZh ? "0.05rem" : 0.5}
         items={instanceTabList.map((item) => ({
           value: item.key,
+          dataFrogTarget: `instance-tab-${item.key}`,
           label: (
             <HStack spacing={1.5}>
               <Icon as={item.icon} />
@@ -239,7 +256,7 @@ const InstanceDetailsLayoutContent: React.FC<{ children: React.ReactNode }> = ({
         }))}
         onClick={(value) =>
           router.push({
-            pathname: `/instances/details/[id]/${value}`,
+            pathname: `${base}/details/[id]/${value}`,
             query: { id: instanceId || "" },
           })
         }

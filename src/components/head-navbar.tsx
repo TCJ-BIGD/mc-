@@ -42,15 +42,11 @@ const HeadNavBar = () => {
   useEffect(() => {
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 700);
-  }, [
-    config.appearance.theme.useLiquidGlassDesign,
-    isDownloadIndicatorShown,
-    isSimplified,
-  ]);
+  }, [isDownloadIndicatorShown, isSimplified]);
 
   const navList = [
     { icon: LuZap, label: "launch", path: "/launch" },
-    { icon: LuBox, label: "instances", path: "/instances" },
+    { icon: LuBox, label: "instances", path: "/accounts/instances" },
     { icon: LuCircleUserRound, label: "accounts", path: "/accounts" },
     { icon: LuCompass, label: "discover", path: "/discover" },
     { icon: LuSettings, label: "settings", path: "/settings" },

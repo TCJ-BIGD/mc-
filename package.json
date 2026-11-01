@@ -15,7 +15,10 @@
     "lint-staged": "lint-staged",
     "prepare": "husky",
     "version": "node scripts/version/index.js",
-    "locale": "node scripts/locale/index.js"
+    "locale": "node scripts/locale/index.js",
+    "clean": "node scripts/clean/index.js",
+    "clean:all": "node scripts/clean/index.js --all",
+    "clean:dry": "node scripts/clean/index.js --dry-run"
   },
   "lint-staged": {
     "src/**/*.{js,jsx,ts,tsx}": [
@@ -59,7 +62,8 @@
     "react-spinners": "^0.14.1",
     "react-virtualized": "^9.22.6",
     "remark-gfm": "^4.0.1",
-    "skinview3d": "^3.1.0"
+    "skinview3d": "^3.1.0",
+    "three": "0.156.1"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "16.3.0",
@@ -69,6 +73,7 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/react-virtualized": "^9.22.0",
+    "@types/three": "0.156.0",
     "chalk": "^4.1.2",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.4",

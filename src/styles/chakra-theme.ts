@@ -64,6 +64,30 @@ const customGraySolidButtonTheme = {
   },
 };
 
+/*
+ * Solid buttons for every other colour scheme.
+ *
+ * Chakra's default solid fill is `${colorScheme}.500`, which puts white label
+ * text at roughly 3.5–4:1 — below the 4.5:1 body-text bar of WCAG 2.1
+ * SC 1.4.3. Stepping one stop down (`.600` fill / `.700` hover / `.800`
+ * pressed) buys the missing contrast without changing the hue.
+ */
+const genericSolidButtonTheme = (props: any) => {
+  const c = props.colorScheme;
+  return {
+    bg: `${c}.600`,
+    color: "white",
+    _hover: {
+      bg: `${c}.700`,
+      _disabled: { bg: `${c}.600` },
+    },
+    _active: {
+      bg: `${c}.800`,
+      _disabled: { bg: `${c}.600` },
+    },
+  };
+};
+
 // Primary actions are a saturated blue with a soft blue glow.
 const primarySolidButtonTheme = {
   bg: "#2563EB",
@@ -153,7 +177,7 @@ const chakraExtendTheme = extendTheme({
         solid: (props: any) => {
           if (props.colorScheme === "gray") return customGraySolidButtonTheme;
           if (props.colorScheme === "blue") return primarySolidButtonTheme;
-          return {};
+          return genericSolidButtonTheme(props);
         },
       },
     },

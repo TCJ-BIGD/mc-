@@ -126,6 +126,7 @@ export const CommunityNewsPage = () => {
               size="xs"
               fontSize="sm"
               h={21}
+              className="sdcl-head-ink"
             />
           ))}
         </HStack>

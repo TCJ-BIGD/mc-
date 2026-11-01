@@ -1,9 +1,6 @@
 import {
   Card,
-  Center,
   HStack,
-  Icon,
-  IconButton,
   Image,
   Slider,
   SliderFilledTrack,
@@ -11,17 +8,10 @@ import {
   SliderTrack,
   Switch,
   Text,
-  Tooltip,
   VStack,
-  Wrap,
-  WrapItem,
 } from "@chakra-ui/react";
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { appDataDir } from "@tauri-apps/api/path";
-import { open } from "@tauri-apps/plugin-dialog";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuPlus, LuTrash } from "react-icons/lu";
 import { ChakraColorSelectPopover } from "@/components/chakra-color-selector";
 import { MenuSelector } from "@/components/common/menu-selector";
 import {
@@ -29,144 +19,14 @@ import {
   OptionItemGroupProps,
 } from "@/components/common/option-item";
 import SegmentedControl from "@/components/common/segmented";
-import { useLauncherConfig } from "@/contexts/config";
-import { useToast } from "@/contexts/toast";
-import { ConfigService } from "@/services/config";
-import { UtilsService } from "@/services/utils";
-import { removeFileExt } from "@/utils/string";
+import { BG_IMAGE_SRC, useLauncherConfig } from "@/contexts/config";
 
 const AppearanceSettingsPage = () => {
   const { t } = useTranslation();
   const { config, update } = useLauncherConfig();
-  const toast = useToast();
   const appearanceConfigs = config.appearance;
   const primaryColor = appearanceConfigs.theme.primaryColor;
-  const builtInBgPrefix = "%built-in:";
-  const selectedBgKey = appearanceConfigs.background.choice.replace(
-    builtInBgPrefix,
-    ""
-  );
-
   const [fonts, setFonts] = useState<string[]>([]);
-
-  const [customBgList, setCustomBgList] = useState<Record<string, string>[]>(
-    []
-  );
-  const [bgCacheKey, setBgCacheKey] = useState(0);
-
-  useEffect(() => {
-    const handleRetrieveFontList = async () => {
-      const res = await UtilsService.retrieveFontList();
-      if (res.status === "success") {
-        setFonts(["%built-in", ...res.data]);
-      }
-    };
-    handleRetrieveFontList();
-  }, []);
-
-  const handleRetrieveCustomBackgroundList = useCallback(() => {
-    appDataDir()
-      .then((_appDataDir) => {
-        ConfigService.retrieveCustomBackgroundList().then((response) => {
-          if (response.status === "success") {
-            const list = response.data;
-            const updatedList = list.map((bg) => ({
-              fileName: bg,
-              fullPath: `${_appDataDir}/UserContent/Backgrounds/${bg}`,
-            }));
-            setCustomBgList(updatedList);
-            setBgCacheKey((k) => k + 1);
-          } else {
-            toast({
-              title: response.message,
-              description: response.details,
-              status: "error",
-            });
-            setCustomBgList([]);
-          }
-        });
-      })
-      .catch(() => {
-        setCustomBgList([]);
-      });
-  }, [toast]);
-
-  useEffect(() => {
-    handleRetrieveCustomBackgroundList();
-  }, [handleRetrieveCustomBackgroundList]);
-
-  const handleAddCustomBackground = () => {
-    open({
-      multiple: false,
-      filters: [
-        {
-          name: t("General.dialog.filterName.image"),
-          extensions: ["jpg", "jpeg", "png", "gif", "webp"],
-        },
-      ],
-    })
-      .then((selectedPath) => {
-        if (!selectedPath) return;
-        ConfigService.addCustomBackground(selectedPath).then((response) => {
-          if (response.status === "success") {
-            handleRetrieveCustomBackgroundList();
-            // set selected background to the new added one.
-            update("appearance.background.choice", response.data);
-            toast({
-              title: response.message,
-              status: "success",
-            });
-          } else {
-            toast({
-              title: response.message,
-              description: response.details,
-              status: "error",
-            });
-          }
-        });
-      })
-      .catch(() => {});
-  };
-
-  const handleDeleteCustomBackground = (fileName: string) => {
-    ConfigService.deleteCustomBackground(fileName).then((response) => {
-      if (response.status === "success") {
-        toast({
-          title: response.message,
-          status: "success",
-        });
-
-        // set the next bgKey (custom+1 > custom-1 > default) if current choice is deleted
-        if (fileName === selectedBgKey) {
-          const deletedIndex = customBgList.findIndex(
-            (bg) => bg.fileName === fileName
-          );
-
-          let newSelectedBgKey;
-          if (customBgList.length === 1) {
-            newSelectedBgKey = `${builtInBgPrefix}SDCL`;
-            if (appearanceConfigs.background.randomCustom)
-              update("appearance.background.randomCustom", false);
-          } else {
-            newSelectedBgKey =
-              deletedIndex < customBgList.length - 1
-                ? customBgList[deletedIndex + 1].fileName
-                : customBgList[deletedIndex - 1].fileName;
-          }
-          update("appearance.background.choice", newSelectedBgKey);
-        }
-
-        // refresh custom bg list state
-        handleRetrieveCustomBackgroundList();
-      } else {
-        toast({
-          title: response.message,
-          description: response.details,
-          status: "error",
-        });
-      }
-    });
-  };
 
   const HeadNavStyleMenu = () => {
     const headNavStyleTypes = ["standard", "simplified", "adaptive"];
@@ -258,151 +118,38 @@ const AppearanceSettingsPage = () => {
     );
   };
 
-  interface BackgroundCardProps {
-    bgAlt: string;
-    bgSrc: string;
-    selected: boolean;
-    onSelect: () => void;
-    label: string;
-    extra?: React.ReactNode;
-    extraOnHover?: React.ReactNode;
-  }
+  // Static preview of the (single, fixed) launcher wallpaper.
+  const BackgroundCard = ({ label }: { label: string }) => (
+    <VStack spacing={1}>
+      <Card
+        w="6rem"
+        h="3.375rem"
+        boxShadow={`0 0 0 1.5px var(--chakra-colors-${primaryColor}-500)`}
+        overflow="hidden"
+      >
+        <Image
+          w="100%"
+          h="100%"
+          src={BG_IMAGE_SRC}
+          alt="hero-background"
+          objectFit="cover"
+          position="absolute"
+          borderRadius="sm"
+        />
+      </Card>
+      <Text maxW="6rem" fontSize="xs" mt="-1px" isTruncated>
+        {label}
+      </Text>
+    </VStack>
+  );
 
-  const BackgroundCard: React.FC<BackgroundCardProps> = ({
-    bgAlt,
-    bgSrc,
-    selected,
-    onSelect,
-    label,
-    extra,
-    extraOnHover,
-  }) => {
-    const [isHovered, setIsHovered] = useState(false);
-
-    return (
-      <VStack spacing={1}>
-        <Card
-          w="6rem"
-          h="3.375rem"
-          {...(selected && {
-            boxShadow: `0 0 0 1.5px var(--chakra-colors-${primaryColor}-500)`,
-          })}
-          overflow="hidden"
-          cursor="pointer"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
-          <Image
-            w="100%"
-            h="100%"
-            src={bgSrc}
-            alt={bgAlt}
-            objectFit="cover"
-            position="absolute"
-            borderRadius="sm"
-            onClick={onSelect}
-          />
-          {extra}
-          {isHovered && extraOnHover}
-        </Card>
-        <Text
-          maxW="6rem"
-          fontSize="xs"
-          className={!selected ? "secondary-text" : ""}
-          mt={selected ? "-1px" : 0} // compensate for the offset caused by selected card's border
-          isTruncated
-        >
-          {label}
-        </Text>
-      </VStack>
-    );
-  };
-
-  const PresetBackgroundList = () => {
-    const presetBgList = [
-      { key: "HeroBlue", ext: "svg" },
-      { key: "SDCL", ext: "svg" },
-      { key: "Florwyn", ext: "jpg" },
-      { key: "SJTU-eastgate", ext: "jpg" },
-    ];
-
-    return (
-      <Wrap spacing={3.5} justify="right">
-        {presetBgList.map(({ key, ext }) => (
-          <WrapItem key={key}>
-            <BackgroundCard
-              bgAlt={key}
-              bgSrc={`/images/backgrounds/${key}-thumbnail.${ext}`}
-              selected={selectedBgKey === key}
-              onSelect={() =>
-                update("appearance.background.choice", `${builtInBgPrefix}${key}`)
-              }
-              label={t(
-                `AppearanceSettingsPage.background.presetBgList.${key}.name`
-              )}
-            />
-          </WrapItem>
-        ))}
-      </Wrap>
-    );
-  };
-
-  const CustomBackgroundList = () => {
-    return (
-      <Wrap spacing={3.5} justify="right">
-        {customBgList.map((bg) => (
-          <WrapItem key={bg.fileName}>
-            <BackgroundCard
-              bgAlt={bg.fileName}
-              bgSrc={convertFileSrc(bg.fullPath) + "?v=" + bgCacheKey}
-              selected={selectedBgKey === bg.fileName}
-              onSelect={() =>
-                update("appearance.background.choice", bg.fileName)
-              }
-              label={removeFileExt(bg.fileName)}
-              extraOnHover={
-                <Tooltip label={t("General.delete")} placement="top">
-                  <IconButton
-                    icon={<Icon as={LuTrash} />}
-                    aria-label="delete"
-                    size="xs"
-                    colorScheme="blackAlpha"
-                    position="absolute"
-                    top={1}
-                    right={1}
-                    onClick={() => handleDeleteCustomBackground(bg.fileName)}
-                  />
-                </Tooltip>
-              }
-            />
-          </WrapItem>
-        ))}
-        <WrapItem>
-          <VStack spacing={1}>
-            <Card
-              w="6rem"
-              h="3.375rem"
-              borderWidth={1}
-              borderStyle="dashed"
-              borderColor="gray.400"
-              bgColor="transparent"
-              variant="outline"
-              overflow="hidden"
-              cursor="pointer"
-              onClick={handleAddCustomBackground}
-            >
-              <Center h="100%" color={`${primaryColor}.500`}>
-                <LuPlus />
-              </Center>
-            </Card>
-            <Text fontSize="xs" className="secondary-text">
-              {t("AppearanceSettingsPage.background.settings.custom.add")}
-            </Text>
-          </VStack>
-        </WrapItem>
-      </Wrap>
-    );
-  };
+  // The wallpaper is fixed to the launch-page artwork: one non-
+  // interactive preview, no presets, no custom uploads.
+  const FixedBackground = () => (
+    <BackgroundCard
+      label={t("AppearanceSettingsPage.background.settings.fixed.name")}
+    />
+  );
 
   const appearanceSettingGroups: OptionItemGroupProps[] = [
     {
@@ -428,47 +175,13 @@ const AppearanceSettingsPage = () => {
                 update("appearance.theme.colorMode", s as string);
               }}
               size="xs"
+              itemTarget={(v) => v}
               items={["system", "light", "dark"].map((item) => ({
                 label: t(
                   `AppearanceSettingsPage.theme.settings.colorMode.type.${item}`
                 ),
                 value: item,
               }))}
-            />
-          ),
-        },
-        {
-          title: t(
-            "AppearanceSettingsPage.theme.settings.useLiquidGlassDesign.title"
-          ),
-          description: t(
-            "AppearanceSettingsPage.theme.settings.useLiquidGlassDesign.description"
-          ),
-          children: (
-            <Switch
-              colorScheme={primaryColor}
-              isChecked={appearanceConfigs.theme.useLiquidGlassDesign}
-              onChange={(e) => {
-                update(
-                  "appearance.theme.useLiquidGlassDesign",
-                  e.target.checked
-                );
-              }}
-            />
-          ),
-        },
-        {
-          title: t("AppearanceSettingsPage.theme.settings.glassPanels.title"),
-          description: t(
-            "AppearanceSettingsPage.theme.settings.glassPanels.description"
-          ),
-          children: (
-            <Switch
-              colorScheme={primaryColor}
-              isChecked={appearanceConfigs.theme.glassPanels}
-              onChange={(e) => {
-                update("appearance.theme.glassPanels", e.target.checked);
-              }}
             />
           ),
         },
@@ -528,54 +241,11 @@ const AppearanceSettingsPage = () => {
       title: t("AppearanceSettingsPage.background.title"),
       items: [
         {
-          title: t("AppearanceSettingsPage.background.settings.preset.title"),
-          children: <PresetBackgroundList />,
-        },
-        {
-          title: t("AppearanceSettingsPage.background.settings.custom.title"),
-          children: <CustomBackgroundList />,
-        },
-        {
-          title: t(
-            "AppearanceSettingsPage.background.settings.randomCustom.title"
+          title: t("AppearanceSettingsPage.background.settings.fixed.title"),
+          description: t(
+            "AppearanceSettingsPage.background.settings.fixed.description"
           ),
-          children: (
-            <Switch
-              colorScheme={primaryColor}
-              isChecked={appearanceConfigs.background.randomCustom}
-              disabled={customBgList.length === 0}
-              onChange={(e) => {
-                update("appearance.background.randomCustom", e.target.checked);
-                if (
-                  e.target.checked &&
-                  appearanceConfigs.background.choice.startsWith(
-                    builtInBgPrefix
-                  )
-                ) {
-                  update(
-                    "appearance.background.choice",
-                    customBgList[
-                      Math.floor(Math.random() * customBgList.length)
-                    ]?.fileName
-                  );
-                }
-              }}
-            />
-          ),
-        },
-        {
-          title: t(
-            "AppearanceSettingsPage.background.settings.autoDarken.title"
-          ),
-          children: (
-            <Switch
-              colorScheme={primaryColor}
-              isChecked={appearanceConfigs.background.autoDarken}
-              onChange={(e) => {
-                update("appearance.background.autoDarken", e.target.checked);
-              }}
-            />
-          ),
+          children: <FixedBackground />,
         },
       ],
     },
@@ -589,6 +259,7 @@ const AppearanceSettingsPage = () => {
           children: (
             <Switch
               colorScheme={primaryColor}
+              data-frog-target="invertColors"
               isChecked={appearanceConfigs.accessibility.invertColors}
               onChange={(e) => {
                 update(
@@ -606,6 +277,7 @@ const AppearanceSettingsPage = () => {
           children: (
             <Switch
               colorScheme={primaryColor}
+              data-frog-target="enhanceContrast"
               isChecked={appearanceConfigs.accessibility.enhanceContrast}
               onChange={(e) => {
                 update(

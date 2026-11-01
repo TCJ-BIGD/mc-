@@ -42,6 +42,7 @@ const ChakraColorSelector: React.FC<ChakraColorSelectorProps> = ({
                 variant={current === color ? "solid" : "subtle"}
                 colorScheme={color}
                 aria-label={color}
+                data-frog-target={`accent-${color}`}
                 icon={
                   current === color ? (
                     <FaCircleCheck color="white" />
@@ -87,6 +88,7 @@ export const ChakraColorSelectPopover: React.FC<
           colorScheme={current || "gray"}
           variant={hasSelectedColor ? "solid" : "outline"}
           aria-label="color"
+          data-frog-target="primaryColor"
           icon={<LuChevronDown />}
         />
       </PopoverTrigger>

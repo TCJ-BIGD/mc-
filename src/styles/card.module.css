@@ -4,17 +4,17 @@
     rgba(255, 255, 255, 0.92),
     rgba(244, 249, 255, 0.86)
   ) !important;
-  border: 1px solid rgba(37, 99, 235, 0.14) !important;
-  border-radius: 6px !important;
+  border: 1px solid var(--sdcl-hairline) !important;
+  border-radius: var(--sdcl-radius) !important;
   backdrop-filter: blur(20px) saturate(120%);
   box-shadow: 0 8px 24px rgba(37, 99, 235, 0.07);
 }
 
 .card-front {
-  background-color: #ffffff !important;
-  border: 1px solid rgba(37, 99, 235, 0.1) !important;
-  border-radius: 6px !important;
-  padding: var(--chakra-space-3);
+  background-color: var(--sdcl-surface) !important;
+  border: 1px solid var(--sdcl-hairline) !important;
+  border-radius: var(--sdcl-radius) !important;
+  padding: var(--sdcl-space-3);
 }
 
 :global(body.chakra-ui-dark) .card-back {
@@ -30,83 +30,104 @@
 }
 
 :global(body.chakra-ui-dark) .card-front {
-  background-color: #0e1628 !important;
-  border: 1px solid rgba(59, 130, 246, 0.14) !important;
+  background-color: var(--sdcl-surface-dark-2) !important;
+  border: 1px solid var(--sdcl-hairline) !important;
 }
 
-/* Full-page board behind non-launch pages: the homepage hero's blue artwork
-   (gradient + faint engineering grid), WITHOUT the floating tool decorations.
-   Defined after .card-back so it wins the !important tie in source order. */
-.pageBoard {
-  position: relative;
-  background:
-    radial-gradient(
-      58% 74% at 84% 26%,
-      rgba(59, 130, 246, 0.3) 0%,
-      rgba(37, 99, 235, 0.14) 42%,
-      transparent 74%
-    ),
-    radial-gradient(
-      46% 60% at 62% 92%,
-      rgba(30, 58, 138, 0.55) 0%,
-      transparent 72%
-    ),
-    linear-gradient(120deg, #070d1a 0%, #0d1b36 46%, #122a52 100%) !important;
-  border: 1px solid rgba(59, 130, 246, 0.16) !important;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+/* Bottom dock that hosts the download-task drawer (downloads page).
+   Collapsed it is only a slim centered handle; expanded the same bar hosts
+   the controls and the task list slides open underneath. No padding here —
+   every inner row manages its own spacing. */
+.taskDock {
+  background-color: var(--sdcl-surface);
+  border: 1px solid var(--sdcl-hairline);
+  border-radius: var(--sdcl-radius);
+  /* own ink token rather than Chakra's `chakra-body-text`: the semantic token
+     does not flip with body.chakra-ui-dark in this build, which left the dock
+     label at 1.1:1 in dark mode */
+  color: var(--sdcl-ink-800);
+  overflow: hidden;
 }
 
-/* faint engineering grid, faded toward the upper-right (same as the hero) */
-.pageBoard::before {
-  content: "";
+/* The dock header is one real <button> that fills the row *behind* its
+   content, so the toggle is keyboard reachable and no button is ever nested
+   inside another interactive element. */
+.dockToggle {
   position: absolute;
   inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
   border-radius: inherit;
-  background-image: linear-gradient(
-      rgba(147, 197, 253, 0.1) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgba(147, 197, 253, 0.1) 1px, transparent 1px);
-  background-size: 44px 44px;
-  -webkit-mask-image: radial-gradient(78% 86% at 82% 34%, #000 0%, transparent 76%);
-  mask-image: radial-gradient(78% 86% at 82% 34%, #000 0%, transparent 76%);
-  pointer-events: none;
+  background: transparent;
+  cursor: pointer;
 }
 
-/* section headers sit directly on the dark board — lighten them */
-.pageBoard :global(.sdcl-section-head) {
-  color: #dce7fb;
-}
-.pageBoard :global(.sdcl-section-head) :global(.secondary-text) {
-  color: #8fb3e8 !important;
+.dockToggle:focus-visible {
+  outline-offset: -2px;
 }
 
-/* ---- 板块玻璃化 (glass panels): panels turn translucent so the blue
-        background board shows through. Toggled via body.glass-panels ---- */
-:global(body.glass-panels) .card-front {
-  background-color: rgba(255, 255, 255, 0.55) !important;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+:global(body.chakra-ui-dark) .taskDock {
+  background-color: var(--sdcl-surface-dark-2);
+  border-color: var(--sdcl-hairline);
 }
 
-:global(body.glass-panels) .card-back:not(.pageBoard) {
-  background: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.42),
-    rgba(235, 244, 255, 0.3)
-  ) !important;
-  backdrop-filter: blur(20px) saturate(130%);
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
+/* ---- Unified page sheet --------------------------------------------------
+   Every page except the launch hero is ONE continuous white surface that
+   fills the content area edge to edge — no artwork showing through, no gap
+   around it, no radius, no shadow. The top padding is fed in by the layout
+   (`--sdcl-sheet-top`) so page content clears the frameless window controls
+   without a second, differently-coloured strip appearing above the sheet. */
+.pageBoard,
+.settingsBoard {
+  position: relative;
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--sdcl-ink-800);
+  /* 4px baseline: 24px on every side, the top one fed by the layout */
+  padding: var(--sdcl-sheet-top, var(--sdcl-space-5)) var(--sdcl-space-5)
+    var(--sdcl-space-5);
 }
 
-:global(body.glass-panels.chakra-ui-dark) .card-front {
-  background-color: rgba(14, 22, 40, 0.55) !important;
+body.chakra-ui-dark .pageBoard,
+body.chakra-ui-dark .settingsBoard {
+  background: var(--sdcl-surface-dark) !important;
+  color: var(--sdcl-ink-900);
 }
 
-:global(body.glass-panels.chakra-ui-dark) .card-back:not(.pageBoard) {
-  background: linear-gradient(
-    150deg,
-    rgba(16, 26, 48, 0.5),
-    rgba(9, 15, 30, 0.42)
-  ) !important;
+/* the option groups on settings pages are not panels of their own — same
+   white, no box, and their rows line up with the section headings */
+.settingsBoard .card-front,
+.settingsBoard .card-back:not(.settingsBoard) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* content cards that sit on the white sheet need a slightly stronger edge
+   than they did on the dark board, or they read as invisible */
+.pageBoard .card-front {
+  border-color: rgba(37, 99, 235, 0.13) !important;
+}
+
+.settingsBoard :global(.sdcl-section-head) {
+  color: var(--sdcl-ink-700);
+}
+
+.settingsBoard :global(.sdcl-section-head) :global(.secondary-text) {
+  color: var(--sdcl-ink-500) !important;
+}
+
+/* Ten tabs on one row: the settings rail stays left-aligned (a centred rail
+   with a wrapped second line reads like a mistake); the rows below drop their
+   inner gutter in settings-layout.tsx so headings line up with the tabs. */
+.settingsBoard :global(.sdcl-page-nav) {
+  justify-content: flex-start;
 }

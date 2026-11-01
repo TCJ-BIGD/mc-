@@ -277,7 +277,6 @@ structstruck::strike! {
         pub primary_color: String,
         #[default = "light"]
         pub color_mode: String,
-        pub use_liquid_glass_design: bool,
         #[default = "adaptive"]
         pub head_nav_style: String,
       },
@@ -302,7 +301,18 @@ structstruck::strike! {
       pub accessibility: struct {
         pub invert_colors: bool,
         pub enhance_contrast: bool,
-      }
+      },
+      pub mascot: struct MascotConfig {
+        #[default = "grass"]
+        pub block_skin: String,
+        #[default = "temperate"]
+        pub frog_skin: String,
+        // Whether the frog may shoot its tongue out to the control it presses.
+        // Off = it still performs every action, just without the strike
+        // animation (some users find it distracting or too much motion).
+        #[default = true]
+        pub tongue_enabled: bool,
+      },
     },
     pub download: struct DownloadConfig {
       pub source: struct {
@@ -351,6 +361,16 @@ structstruck::strike! {
       }
     },
     pub intelligence: struct IntelligenceConfig {
+      // The frog mascot's brain. When enabled and pointed at an OpenAI-compatible
+      // chat endpoint, the in-app agent asks that model to route the sentence
+      // instead of using the built-in keyword router; everything else (which
+      // launcher action actually runs) stays decided locally.
+      pub agent: struct LauncherAgentConfig {
+        pub enabled: bool,
+        pub base_url: String,
+        pub api_key: String,
+        pub model: String,
+      },
       pub mcp_server: struct {
         pub launcher: struct LauncherMcpServerConfig{
           #[default = true]

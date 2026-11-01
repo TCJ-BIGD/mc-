@@ -1,12 +1,4 @@
-import {
-  Grid,
-  GridItem,
-  HStack,
-  Icon,
-  Kbd,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Flex, HStack, Icon, Kbd, Text, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -68,12 +60,12 @@ const DiscoverLayout: React.FC<{ children: React.ReactNode }> = ({
   ): Array<MenuItem & { route?: string; onClick?: () => void }> => {
     return items.map((item) => ({
       label: (
-        <HStack spacing={2} overflow="hidden" w="100%">
+        <HStack spacing={2} overflow="hidden">
           <Icon as={item.icon} />
           <Text fontSize="sm" className="ellipsis-text">
             {t(`DiscoverLayout.discoverDomainList.${item.key}`)}
           </Text>
-          {item.key === "search" && (
+          {item.key === "search" && config.basicInfo.osType && (
             <HStack spacing={0.5} ml="auto">
               <Kbd>
                 {t(
@@ -91,6 +83,16 @@ const DiscoverLayout: React.FC<{ children: React.ReactNode }> = ({
       route: item.route,
       onClick: item.onClick,
       tooltip: t(`DiscoverLayout.discoverDomainList.${item.key}`),
+      dataFrogTarget:
+        item.key === "search"
+          ? "discover-search"
+          : item.key === "home"
+            ? "discover-home"
+            : item.key === "minecraft-news"
+              ? "discover-minecraft-news"
+              : item.key === "community-news"
+                ? "discover-community-news"
+                : undefined,
     }));
   };
 
@@ -102,45 +104,50 @@ const DiscoverLayout: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const isAtHomePage = router.pathname === "/discover/home";
+  const menuItems = discoverDomainList.flatMap((group) => {
+    const items = createMenuItems(group);
+    return items.map((item, idx) => ({
+      ...item,
+      originalItem: group[idx],
+    }));
+  });
 
   return (
-    <Grid templateColumns="1fr 3fr" gap={4} h="100%">
-      <GridItem className="content-full-y">
-        <VStack align="stretch" spacing={4}>
-          {discoverDomainList.map((group, index) => {
-            const menuItems = createMenuItems(group);
-            const itemsWithMetadata = menuItems.map((item, idx) => ({
-              ...item,
-              originalItem: group[idx],
-            }));
+    <Flex direction="column" h="100%" minH={0} gap={3}>
+      {/* secondary nav pinned to the top of the page board */}
+      <Flex
+        className="sdcl-page-nav"
+        align="center"
+        flexShrink={0}
+        minW={0}
+        overflow="hidden"
+      >
+        <NavMenu
+          orientation="horizontal"
+          selectedKeys={[router.asPath]}
+          onClick={(value) => {
+            const item = menuItems.find((i) => i.value === value);
+            if (item) {
+              handleMenuClick(value, item);
+            }
+          }}
+          items={menuItems}
+        />
+      </Flex>
 
-            return (
-              <NavMenu
-                key={index}
-                selectedKeys={[router.asPath]}
-                onClick={(value) => {
-                  const item = itemsWithMetadata.find((i) => i.value === value);
-                  if (item) {
-                    handleMenuClick(value, item);
-                  }
-                }}
-                items={menuItems}
-              />
-            );
-          })}
-        </VStack>
-      </GridItem>
-      <GridItem
-        className="content-full-y"
+      <Box
+        flex="1"
+        minH={0}
+        overflowY="auto"
         key={router.asPath}
-        ml={isAtHomePage ? -4 : 0}
+        p={3.5}
+        sx={{ "& *": { userSelect: "none" } }}
       >
         <VStack align="stretch" spacing={4} h="100%">
           {children}
         </VStack>
-      </GridItem>
-    </Grid>
+      </Box>
+    </Flex>
   );
 };
 

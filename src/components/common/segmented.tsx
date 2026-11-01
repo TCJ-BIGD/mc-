@@ -19,6 +19,9 @@ interface SegmentedControlProps extends BoxProps {
   onSelectItem: (label: string) => void;
   direction?: "row" | "column";
   withTooltip?: boolean;
+  /** optional: map an item's value to a `data-frog-target` id so the mascot
+   *  tongue can aim at that specific segment */
+  itemTarget?: (value: string) => string | undefined;
 }
 
 const SegmentedControl: React.FC<SegmentedControlProps> = ({
@@ -29,6 +32,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
   onSelectItem,
   direction = "row",
   withTooltip = false,
+  itemTarget,
   ...boxProps
 }) => {
   const sp = { "2xs": 0.5, xs: 0.5, sm: "0.175rem", md: 1, lg: 2 }[size];
@@ -55,6 +59,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({
               key={item.value}
               size={size == "2xs" ? "xs" : size}
               {...(size == "2xs" && { h: "1.2rem", w: "1.25rem" })}
+              data-frog-target={itemTarget?.(item.value)}
               colorScheme={colorScheme}
               variant={isSelected ? "outline" : "subtle"}
               bgColor={isSelected ? coreColor : `${colorScheme}.${palettes[0]}`}

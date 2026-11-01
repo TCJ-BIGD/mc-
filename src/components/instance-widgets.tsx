@@ -51,6 +51,7 @@ import {
   formatTimeInterval,
 } from "@/utils/datetime";
 import { getInstanceIconSrc, parseModLoaderVersion } from "@/utils/instance";
+import { getInstancesBasePath } from "@/utils/route";
 import { base64ImgSrc } from "@/utils/string";
 
 // All these widgets are used in InstanceContext with WarpCard wrapped.
@@ -164,6 +165,7 @@ export const InstanceScreenshotsWidget = () => {
   const { getScreenshotList, isScreenshotListLoading: isLoading } =
     useInstanceSharedData();
   const router = useRouter();
+  const base = getInstancesBasePath();
   const { id } = router.query;
   const instanceId = Array.isArray(id) ? id[0] : id;
 
@@ -229,7 +231,7 @@ export const InstanceScreenshotsWidget = () => {
           onClick={() => {
             router.push(
               {
-                pathname: "/instances/details/[id]/screenshots",
+                pathname: `${base}/details/[id]/screenshots`,
                 query: { id: instanceId || "" },
               },
               undefined,
@@ -247,6 +249,7 @@ export const InstanceScreenshotsWidget = () => {
 export const InstanceModsWidget = () => {
   const { t } = useTranslation();
   const router = useRouter();
+  const base = getInstancesBasePath();
   const { id } = router.query;
   const instanceId = Array.isArray(id) ? id[0] : id;
   const { config } = useLauncherConfig();
@@ -316,7 +319,7 @@ export const InstanceModsWidget = () => {
           colorScheme={primaryColor}
           onClick={() => {
             router.push({
-              pathname: "/instances/details/[id]/mods",
+              pathname: `${base}/details/[id]/mods`,
               query: { id: instanceId || "" },
             });
           }}
@@ -441,6 +444,7 @@ export const InstanceMoreWidget = () => {
   const { config, isZh } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const router = useRouter();
+  const base = getInstancesBasePath();
   const { id } = router.query;
   const instanceId = Array.isArray(id) ? id[0] : id;
 
@@ -464,7 +468,7 @@ export const InstanceMoreWidget = () => {
               colorScheme={primaryColor}
               onClick={() =>
                 router.push({
-                  pathname: `/instances/details/[id]/${key}`,
+                  pathname: `${base}/details/[id]/${key}`,
                   query: { id: instanceId || "" },
                 })
               }
@@ -488,7 +492,7 @@ export const InstanceMoreWidget = () => {
                 colorScheme={primaryColor}
                 onClick={() =>
                   router.push({
-                    pathname: `/instances/details/[id]/${key}`,
+                    pathname: `${base}/details/[id]/${key}`,
                     query: { id: instanceId || "" },
                   })
                 }

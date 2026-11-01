@@ -1,11 +1,15 @@
 import { Box } from "@chakra-ui/react";
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import styles from "@/styles/launch-hero.module.css";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   MC_TOOL_SPRITES,
   TOOL_GRID_SIZE,
   type ToolSpriteKey,
 } from "@/components/special/mc-tool-sprites";
+import styles from "@/styles/launch-hero.module.css";
 
 // Pixel-perfect vanilla Minecraft item sprites (16x16, decoded from the actual
 // game textures) remapped to the hand-drawn reference palette, with a 1px black
@@ -47,13 +51,16 @@ const McToolSvg = ({ sprite }: { sprite: ToolSpriteKey }) => (
 // Pixel-art Minecraft tools floating over the hero grid. Each one is draggable
 // (mouse / touch) — grab to reposition; the float animation pauses while held.
 const McToolsArt = () => {
-  const [offsets, setOffsets] = useState<Record<string, { x: number; y: number }>>(
-    {}
-  );
+  const [offsets, setOffsets] = useState<
+    Record<string, { x: number; y: number }>
+  >({});
   const [dragging, setDragging] = useState<string | null>(null);
-  const start = useRef<{ px: number; py: number; ox: number; oy: number } | null>(
-    null
-  );
+  const start = useRef<{
+    px: number;
+    py: number;
+    ox: number;
+    oy: number;
+  } | null>(null);
 
   const onDown = (e: ReactPointerEvent<HTMLElement>, key: string) => {
     e.preventDefault();
@@ -84,10 +91,7 @@ const McToolsArt = () => {
         const off = offsets[key] ?? { x: 0, y: 0 };
         const isDrag = dragging === key;
         return (
-          <Box
-            key={key}
-            className={`${styles.tool} ${styles[`tool_${key}`]}`}
-          >
+          <Box key={key} className={`${styles.tool} ${styles[`tool_${key}`]}`}>
             <Box
               className={`${styles.toolGrab}${isDrag ? ` ${styles.dragging}` : ""}`}
               onPointerDown={(e) => onDown(e, key)}

@@ -1,17 +1,18 @@
 import { Box, Text } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
-import { cleanHtmlText } from "@/utils/string";
-import { DiscoverService } from "@/services/discover";
-import { ResourceService } from "@/services/resource";
 import { OtherResourceSource, OtherResourceType } from "@/enums/resource";
+import { InstanceSummary } from "@/models/instance/misc";
 import { NewsPostSummary } from "@/models/news-post";
 import { OtherResourceInfo } from "@/models/resource";
-import { InstanceSummary } from "@/models/instance/misc";
 import { MC_NEWS_SOURCE_URL } from "@/pages/discover/minecraft-news";
+import { DiscoverService } from "@/services/discover";
+import { ResourceService } from "@/services/resource";
 import styles from "@/styles/news-bulletin.module.css";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
+import { cleanHtmlText } from "@/utils/string";
 
 type Category = "mc" | "school" | "play" | "mod";
 
@@ -156,7 +157,8 @@ const NewsBulletin = () => {
         category: "play",
         label: "最近游玩",
         text: inst.name,
-        onClick: () => router.push(`/instances/details/${inst.id}`),
+        onClick: () =>
+          router.push(`${ACCOUNTS_INSTANCES_BASE}/details/${inst.id}`),
       })
     );
     return out;

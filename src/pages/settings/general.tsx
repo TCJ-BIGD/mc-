@@ -15,6 +15,7 @@ import { useRoutingHistory } from "@/contexts/routing-history";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { useToast } from "@/contexts/toast";
 import { ConfigService } from "@/services/config";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
 const GeneralSettingsPage = () => {
   const { t } = useTranslation();
@@ -155,7 +156,7 @@ const GeneralSettingsPage = () => {
                   "general.functionality.instancesNavType",
                   value as string
                 );
-                removeHistory("/instances");
+                removeHistory(ACCOUNTS_INSTANCES_BASE);
               }}
             />
           ),

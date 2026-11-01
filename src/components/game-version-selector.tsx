@@ -46,11 +46,14 @@ const gameTypesToIcon: Record<string, string> = {
 interface GameVersionSelectorProps extends BoxProps {
   selectedVersion: GameClientResourceInfo | undefined;
   onVersionSelect: (version: GameClientResourceInfo) => void;
+  /** Game types that must be visible even if the saved filter excludes them. */
+  requiredGameTypes?: string[];
 }
 
 export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
   selectedVersion,
   onVersionSelect,
+  requiredGameTypes,
   ...props
 }) => {
   const { t } = useTranslation();
@@ -64,9 +67,11 @@ export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
     GameClientResourceInfo[]
   >([]);
   const [counts, setCounts] = useState<Map<string, number>>();
-  const [selectedTypes, setSelectedTypes] = useState<Set<string>>(
-    new Set(config.states.gameVersionSelector.gameTypes)
-  );
+  const [selectedTypes, setSelectedTypes] = useState<Set<string>>(() => {
+    const types = new Set(config.states.gameVersionSelector.gameTypes);
+    requiredGameTypes?.forEach((type) => types.add(type));
+    return types;
+  });
   const [searchText, setSearchText] = useState("");
   const [mounted, setMounted] = useState(false);
 

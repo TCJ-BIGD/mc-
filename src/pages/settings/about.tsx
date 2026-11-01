@@ -1,5 +1,6 @@
 import {
   Button,
+  Flex,
   HStack,
   Text,
   useToast as useChakraToast,
@@ -7,6 +8,7 @@ import {
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LuGithub } from "react-icons/lu";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import {
   OptionItemGroup,
@@ -126,14 +128,14 @@ const AboutSettingsPage = () => {
           title: t("AboutSettingsPage.about.settings.sourceCode.title"),
           children: (
             <CommonIconButton
-              label="https://github.com/UNIkeEN/SJMCL"
+              label="https://github.com/TCJ-BIGD/mc-"
               icon="external"
               withTooltip
               tooltipPlacement="bottom-end"
               size="xs"
               h={18}
               onClick={() => {
-                openUrl("https://github.com/UNIkeEN/SJMCL");
+                openUrl("https://github.com/TCJ-BIGD/mc-");
               }}
             />
           ),
@@ -219,6 +221,17 @@ const AboutSettingsPage = () => {
       {aboutSettingGroups.map((group, index) => (
         <OptionItemGroup title={group.title} items={group.items} key={index} />
       ))}
+      <Flex justify="center" mt={3} mb={1}>
+        <Button
+          variant="subtle"
+          colorScheme={primaryColor}
+          size="sm"
+          leftIcon={<LuGithub />}
+          onClick={() => openSharedModal("star-us")}
+        >
+          {t("AboutSettingsPage.about.followUs")}
+        </Button>
+      </Flex>
     </>
   );
 };

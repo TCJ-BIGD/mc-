@@ -13,9 +13,9 @@ import {
   OtherResourceVersionPack,
 } from "@/models/resource";
 import { InvokeResponse } from "@/models/response";
+import { isTauri } from "@/utils/env";
 import { getResourceCompatibleModLoader } from "@/utils/resource";
 import { responseHandler } from "@/utils/response";
-import { isTauri } from "@/utils/env";
 
 export const RESOURCE_REFRESH_EVENT = "instance:refresh-resource-list";
 
@@ -88,7 +88,9 @@ export class ResourceService {
     sortBy: string,
     downloadSource: string,
     page: number,
-    pageSize: number
+    pageSize: number,
+    // 模组加载器筛选（"Forge"/"Fabric"/"NeoForge"/"Quilt"），"All" 或空串表示不筛选
+    modLoader: string = "All"
   ): Promise<InvokeResponse<OtherResourceSearchRes>> {
     return await invoke("fetch_resource_list_by_name", {
       downloadSource,
@@ -97,6 +99,7 @@ export class ResourceService {
         searchQuery,
         gameVersion,
         selectedTag,
+        modLoader,
         sortBy,
         page,
         pageSize,

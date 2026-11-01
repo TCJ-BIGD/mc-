@@ -21,6 +21,7 @@ import {
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { InstanceSummary } from "@/models/instance/misc";
+import { getInstancesBasePath } from "@/utils/route";
 
 interface InstanceMenuProps {
   instance: InstanceSummary;
@@ -33,6 +34,7 @@ export const InstanceMenu: React.FC<InstanceMenuProps> = ({
 }) => {
   const { t } = useTranslation();
   const router = useRouter();
+  const base = getInstancesBasePath();
   const { openSharedModal } = useSharedModals();
 
   const instanceMenuOperations = [
@@ -48,7 +50,7 @@ export const InstanceMenu: React.FC<InstanceMenuProps> = ({
       label: t("InstanceMenu.label.details"),
       onClick: () => {
         router.push({
-          pathname: "/instances/details/[id]",
+          pathname: `${base}/details/[id]`,
           query: { id: instance.id },
         });
       },

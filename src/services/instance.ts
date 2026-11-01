@@ -400,6 +400,21 @@ export class InstanceService {
   }
 
   /**
+   * RETRIEVE the list of screenshots stored inside a single world's save
+   * directory (`<world_dir>/screenshots`).
+   * @param {string} worldDir - The world save directory path.
+   * @returns {Promise<InvokeResponse<ScreenshotInfo[]>>}
+   */
+  @responseHandler("instance")
+  static async retrieveWorldScreenshots(
+    worldDir: string
+  ): Promise<InvokeResponse<ScreenshotInfo[]>> {
+    return await invoke("retrieve_world_screenshots", {
+      worldDir,
+    });
+  }
+
+  /**
    * TOGGLE the mod status by changing the file extension.
    * @param {string} filePath - The path of the file to toggle mod for.
    * @param {boolean} enable - Whether to enable or disable the mod (true to enable, false to disable).

@@ -13,12 +13,13 @@ import { useTranslation } from "react-i18next";
 import { LuPlus } from "react-icons/lu";
 import AdvancedCard from "@/components/common/advanced-card";
 import HomeButtonGroup from "@/components/home-button-group";
+import NewsBulletin from "@/components/news-bulletin";
 import McToolsArt from "@/components/special/mc-tools-art";
 import SkinShowcase from "@/components/special/skin-showcase";
-import NewsBulletin from "@/components/news-bulletin";
 import { useGlobalData } from "@/contexts/global-data";
 import { ModLoaderStatus } from "@/models/instance/misc";
 import styles from "@/styles/launch-hero.module.css";
+import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
 const tagStyle = {
   bg: "rgba(7, 15, 34, 0.66)",
@@ -53,7 +54,8 @@ const LaunchHero = () => {
         position="relative"
         zIndex={2}
       >
-        <VStack align="flex-start" spacing={3} maxW="62%" w="100%">
+        {/* 顶部：新闻快报 + 标题 + 实例信息 */}
+        <VStack align="flex-start" spacing={3} w="100%">
           <NewsBulletin />
           <VStack align="flex-start" spacing={2} w="100%">
             <Text className={styles.eyebrow}>SDCL</Text>
@@ -81,7 +83,9 @@ const LaunchHero = () => {
                   leftIcon={<LuPlus />}
                   size="sm"
                   className={styles.cta}
-                  onClick={() => router.push("/instances/add-import")}
+                  onClick={() =>
+                    router.push(`${ACCOUNTS_INSTANCES_BASE}/add-import`)
+                  }
                 >
                   {t("LaunchPage.button.addInstance")}
                 </Button>
@@ -90,8 +94,11 @@ const LaunchHero = () => {
           </VStack>
         </VStack>
 
-        <Flex justify="flex-end" align="flex-end" w="100%" gap={6}>
-          <SkinShowcase />
+        {/* 底部：左=人物展示，右=启动按钮组 */}
+        <Flex justify="space-between" align="flex-end" w="100%" gap={6}>
+          <Box flexShrink={0}>
+            <SkinShowcase />
+          </Box>
           <HomeButtonGroup />
         </Flex>
       </Flex>

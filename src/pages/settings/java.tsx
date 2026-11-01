@@ -8,7 +8,6 @@ import { CommonIconButton } from "@/components/common/common-icon-button";
 import Empty from "@/components/common/empty";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
-import { DownloadJavaModal } from "@/components/modals/download-java-modal";
 import ManualAddJavaPathModal from "@/components/modals/manual-add-java-path-modal";
 import { useLauncherConfig } from "@/contexts/config";
 import { useSharedModals } from "@/contexts/shared-modal";
@@ -34,12 +33,6 @@ const JavaSettingsPage = () => {
   useEffect(() => {
     setJavaInfos(getJavaInfos() || []);
   }, [getJavaInfos]);
-
-  const {
-    isOpen: isDownloadJavaModalOpen,
-    onOpen: onDownloadJavaModalOpen,
-    onClose: onDownloadJavaModalClose,
-  } = useDisclosure();
 
   const {
     isOpen: isManualAddJavaPathModalOpen,
@@ -147,11 +140,6 @@ const JavaSettingsPage = () => {
 
   const javaSecMenuOperations = [
     {
-      icon: "download",
-      label: t("JavaSettingsPage.javaList.download"),
-      onClick: () => onDownloadJavaModalOpen(),
-    },
-    {
       icon: "add",
       label: t("JavaSettingsPage.javaList.add"),
       onClick: (event: React.MouseEvent) => handleAddJavaPath(event.altKey),
@@ -247,10 +235,6 @@ const JavaSettingsPage = () => {
           <Empty withIcon={false} size="sm" />
         )}
       </Section>
-      <DownloadJavaModal
-        isOpen={isDownloadJavaModalOpen}
-        onClose={onDownloadJavaModalClose}
-      />
       <ManualAddJavaPathModal
         isOpen={isManualAddJavaPathModalOpen}
         onClose={onManualAddJavaPathModalClose}
