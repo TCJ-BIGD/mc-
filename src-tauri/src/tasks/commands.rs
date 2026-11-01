@@ -69,42 +69,51 @@ pub async fn schedule_progressive_task_group(
   })
 }
 
+// NOTE: everything below that touches task handles must stay `async`.
+// Tauri runs synchronous commands on the main thread, and cancelling a group
+// walks every task to mark it cancelled and flush its descriptor to disk — with
+// a few hundred files in flight that freezes the whole window.
+
 #[tauri::command]
-pub fn create_transient_task(app: AppHandle, desc: THandle) -> SJMCLResult<()> {
+pub async fn create_transient_task(app: AppHandle, desc: THandle) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.create_transient_task(app.clone(), desc);
   Ok(())
 }
 
 #[tauri::command]
-pub fn set_transient_task_state(app: AppHandle, task_id: u32, state: String) -> SJMCLResult<()> {
+pub async fn set_transient_task_state(
+  app: AppHandle,
+  task_id: u32,
+  state: String,
+) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.set_transient_task(app.clone(), task_id, state);
   Ok(())
 }
 
 #[tauri::command]
-pub fn cancel_transient_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
+pub async fn cancel_transient_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.cancel_transient_task(task_id);
   Ok(())
 }
 
 #[tauri::command]
-pub fn get_transient_task(app: AppHandle, task_id: u32) -> SJMCLResult<Option<THandle>> {
+pub async fn get_transient_task(app: AppHandle, task_id: u32) -> SJMCLResult<Option<THandle>> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   Ok(monitor.get_transient_task(task_id))
 }
 
 #[tauri::command]
-pub fn cancel_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
+pub async fn cancel_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.cancel_progress(task_id);
   Ok(())
 }
 
 #[tauri::command]
-pub fn resume_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
+pub async fn resume_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.resume_progress(task_id);
   Ok(())
@@ -118,21 +127,21 @@ pub async fn restart_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResu
 }
 
 #[tauri::command]
-pub fn stop_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
+pub async fn stop_progressive_task(app: AppHandle, task_id: u32) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.stop_progress(task_id);
   Ok(())
 }
 
 #[tauri::command]
-pub fn cancel_progressive_task_group(app: AppHandle, task_group: String) -> SJMCLResult<()> {
+pub async fn cancel_progressive_task_group(app: AppHandle, task_group: String) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.cancel_progressive_task_group(task_group);
   Ok(())
 }
 
 #[tauri::command]
-pub fn stop_progressive_task_group(app: AppHandle, task_group: String) -> SJMCLResult<()> {
+pub async fn stop_progressive_task_group(app: AppHandle, task_group: String) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.stop_progressive_task_group(task_group);
   Ok(())
@@ -146,14 +155,14 @@ pub async fn resume_progressive_task_group(app: AppHandle, task_group: String) -
 }
 
 #[tauri::command]
-pub fn delete_progressive_task_group(app: AppHandle, task_group: String) -> SJMCLResult<()> {
+pub async fn delete_progressive_task_group(app: AppHandle, task_group: String) -> SJMCLResult<()> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.delete_progressive_task_group(task_group);
   Ok(())
 }
 
 #[tauri::command]
-pub fn retrieve_progressive_task_list(app: AppHandle) -> Vec<PTaskGroupDesc> {
+pub async fn retrieve_progressive_task_list(app: AppHandle) -> Vec<PTaskGroupDesc> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();
   monitor.state_list()
 }

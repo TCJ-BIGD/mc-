@@ -5,6 +5,8 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,6 +38,9 @@ import { InstanceService } from "@/services/instance";
 import { RESOURCE_REFRESH_EVENT } from "@/services/resource";
 import { TaskService } from "@/services/task";
 
+/** How long progress ticks are batched before hitting React state. */
+const PROGRESS_FLUSH_MS = 250;
+
 interface TaskContextType {
   tasks: TaskGroupDesc[];
   generalPercent: number | undefined; // General progress percentage for all tasks
@@ -62,71 +67,81 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
   const { config, getJavaInfos } = useLauncherConfig();
   const { openSharedModal, openGenericConfirmDialog } = useSharedModals();
   const [tasks, setTasks] = useState<TaskGroupDesc[]>([]);
-  const [generalPercent, setGeneralPercent] = useState<number>();
   const { t } = useTranslation();
   const modLoaderLoadingToastRef = React.useRef<ToastId | null>(null);
   const optifineLoadingToastRef = React.useRef<ToastId | null>(null);
 
-  const updateGroupInfo = useCallback((group: TaskGroupDesc) => {
-    if (group.status === GTaskEventStatusEnums.Completed) {
-      group.taskDescs.forEach((t) => {
-        t.status = TaskDescStatusEnums.Completed;
-        t.current = t.total; // Ensure current is set to total for completed tasks
-      });
-    }
-
-    group.finishedCount = group.taskDescs.filter(
-      (t) => t.status === TaskDescStatusEnums.Completed
-    ).length;
-
-    let knownTotalArr = group.taskDescs.filter((t) => t.total && t.total > 0);
-    let knownTotal = knownTotalArr.reduce((acc, t) => acc + t.total, 0);
-    let knownCurrent = knownTotalArr.reduce(
-      (acc, t) => acc + (t.current || 0),
-      0
-    );
-    let estimatedTotal;
-    if (knownTotalArr.length > 0) {
-      estimatedTotal =
-        knownTotal +
-        (group.taskDescs.length - knownTotalArr.length) *
-          (knownTotal / knownTotalArr.length); // Estimate unknown task's size based on known tasks' average size
-    } else {
-      estimatedTotal = knownTotal; // Fallback when no known tasks exist
-    }
-
-    group.progress = estimatedTotal ? (knownCurrent * 100) / estimatedTotal : 0;
-
-    group.estimatedTime = undefined;
-    group.taskDescs.forEach((t) => {
-      if (t.status === TaskDescStatusEnums.InProgress && t.estimatedTime) {
-        if (
-          !group.estimatedTime ||
-          group.estimatedTime.secs < t.estimatedTime.secs
-        ) {
-          group.estimatedTime = t.estimatedTime;
-        }
+  // Recompute the derived counters of a group. `reorder` is skipped for plain
+  // progress ticks: the ordering only depends on task status, so sorting the
+  // whole list on every tick was pure overhead (and made rows jump around).
+  const updateGroupInfo = useCallback(
+    (group: TaskGroupDesc, reorder: boolean = true) => {
+      if (group.status === GTaskEventStatusEnums.Completed) {
+        group.taskDescs.forEach((t) => {
+          t.status = TaskDescStatusEnums.Completed;
+          t.current = t.total; // Ensure current is set to total for completed tasks
+        });
       }
-      t.progress = t.total ? (t.current * 100) / t.total : 0;
-    });
-    group.taskDescs.sort((a, b) => {
-      let level = (desc: TaskDesc) => {
-        switch (desc.status) {
-          case TaskDescStatusEnums.Failed:
-            return 0;
-          case TaskDescStatusEnums.InProgress:
-            return 1;
-          case TaskDescStatusEnums.Waiting:
-            return 2;
-          case TaskDescStatusEnums.Completed:
-            return 4;
-          default:
-            return 3;
+
+      group.finishedCount = group.taskDescs.filter(
+        (t) => t.status === TaskDescStatusEnums.Completed
+      ).length;
+
+      let knownTotalArr = group.taskDescs.filter((t) => t.total && t.total > 0);
+      let knownTotal = knownTotalArr.reduce((acc, t) => acc + t.total, 0);
+      let knownCurrent = knownTotalArr.reduce(
+        (acc, t) => acc + (t.current || 0),
+        0
+      );
+      let estimatedTotal;
+      if (knownTotalArr.length > 0) {
+        estimatedTotal =
+          knownTotal +
+          (group.taskDescs.length - knownTotalArr.length) *
+            (knownTotal / knownTotalArr.length); // Estimate unknown task's size based on known tasks' average size
+      } else {
+        estimatedTotal = knownTotal; // Fallback when no known tasks exist
+      }
+
+      group.progress = estimatedTotal
+        ? (knownCurrent * 100) / estimatedTotal
+        : 0;
+
+      group.estimatedTime = undefined;
+      group.taskDescs.forEach((t) => {
+        if (t.status === TaskDescStatusEnums.InProgress && t.estimatedTime) {
+          if (
+            !group.estimatedTime ||
+            group.estimatedTime.secs < t.estimatedTime.secs
+          ) {
+            group.estimatedTime = t.estimatedTime;
+          }
         }
-      };
-      return level(a) - level(b);
-    });
-  }, []);
+        t.progress = t.total ? (t.current * 100) / t.total : 0;
+      });
+
+      if (!reorder) return;
+
+      group.taskDescs.sort((a, b) => {
+        let level = (desc: TaskDesc) => {
+          switch (desc.status) {
+            case TaskDescStatusEnums.Failed:
+              return 0;
+            case TaskDescStatusEnums.InProgress:
+              return 1;
+            case TaskDescStatusEnums.Waiting:
+              return 2;
+            case TaskDescStatusEnums.Completed:
+              return 4;
+            default:
+              return 3;
+          }
+        };
+        return level(a) - level(b);
+      });
+    },
+    []
+  );
 
   const handleRetrieveProgressTasks = useCallback(() => {
     TaskService.retrieveProgressiveTaskList().then((response) => {
@@ -245,168 +260,243 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, []);
 
+  // Progress events arrive once per second per running task; a big modpack runs
+  // dozens of downloads in parallel, so every consumer of this context used to
+  // re-render dozens of times per second. Coalesce them and flush a few times
+  // per second instead — visually identical, a fraction of the work.
+  const pendingProgressRef = useRef<Map<number, PTaskEventPayload>>(new Map());
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Status events (created / started / completed / cancelled / …). Drained in a
+  // single tick so N events cost one render.
+  const pendingStatusRef = useRef<PTaskEventPayload[]>([]);
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flushProgress = useCallback(() => {
+    if (flushTimerRef.current !== null) {
+      clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
+    const pending = pendingProgressRef.current;
+    if (pending.size === 0) return;
+    const items = Array.from(pending.values());
+    pending.clear();
+
+    setTasks((prevTasks) => {
+      const byGroup = new Map<
+        string,
+        Map<number, InProgressPTaskEventStatus>
+      >();
+      for (const item of items) {
+        let updates = byGroup.get(item.taskGroup);
+        if (!updates) {
+          updates = new Map();
+          byGroup.set(item.taskGroup, updates);
+        }
+        updates.set(item.id, item.event as InProgressPTaskEventStatus);
+      }
+
+      let changed = false;
+      const nextTasks = prevTasks.map((group) => {
+        const updates = byGroup.get(group.taskGroup);
+        if (!updates) return group;
+
+        let groupChanged = false;
+        const taskDescs = group.taskDescs.map((desc) => {
+          const update = updates.get(desc.taskId);
+          if (!update) return desc;
+          groupChanged = true;
+          return {
+            ...desc,
+            current: update.current,
+            status: TaskDescStatusEnums.InProgress,
+            estimatedTime: update.estimatedTime,
+            speed: update.speed,
+          };
+        });
+        if (!groupChanged) return group;
+
+        changed = true;
+        const nextGroup: TaskGroupDesc = { ...group, taskDescs };
+        updateGroupInfo(nextGroup, false);
+        return nextGroup;
+      });
+
+      return changed ? nextTasks : prevTasks;
+    });
+  }, [updateGroupInfo]);
+
+  const scheduleProgressFlush = useCallback(() => {
+    if (flushTimerRef.current !== null) return;
+    flushTimerRef.current = setTimeout(() => {
+      flushTimerRef.current = null;
+      flushProgress();
+    }, PROGRESS_FLUSH_MS);
+  }, [flushProgress]);
+
   useEffect(() => {
-    const unlisten = TaskService.onProgressiveTaskUpdate(
-      (payload: PTaskEventPayload) => {
-        // info(
-        //   `Received task update: ${payload.id}, status: ${payload.event.status}`
-        // );
-        setTasks((prevTasks) => {
-          const group = prevTasks?.find(
-            (t) => t.taskGroup === payload.taskGroup
-          );
+    // Applies a single status event. Kept as its own function so a burst of them
+    // (cancelling a group with hundreds of tasks) can be drained inside one
+    // timer tick, where React batches the updates into a single render.
+    const applyTaskEvent = (payload: PTaskEventPayload) => {
+      setTasks((prevTasks) => {
+        const group = prevTasks?.find((t) => t.taskGroup === payload.taskGroup);
 
-          switch (payload.event.status) {
-            case PTaskEventStatusEnums.Created: {
-              if (group) {
-                if (group.taskDescs.some((t) => t.taskId === payload.id)) {
-                  // info(
-                  //   `Task ${payload.id} already exists in group ${payload.taskGroup}`
-                  // );
-                } else if (
-                  group.taskDescs.some(
-                    (t) =>
-                      t.payload.dest ===
-                      (payload.event as CreatedPTaskEventStatus).desc.payload
-                        .dest
-                  )
-                ) {
-                  // It' a retrial task emitted from the backend
-                  group.taskDescs = group.taskDescs.map((t) => {
-                    if (
-                      t.payload.dest ===
-                      (payload.event as CreatedPTaskEventStatus).desc.payload
-                        .dest
-                    ) {
-                      t = (payload.event as CreatedPTaskEventStatus).desc;
-                    }
-                    return t;
-                  });
-                } else {
-                  group.taskDescs.unshift(payload.event.desc);
-                  // info(`Added task ${payload.id} to group ${payload.taskGroup}`);
-                  updateGroupInfo(group);
-                }
+        switch (payload.event.status) {
+          case PTaskEventStatusEnums.Created: {
+            if (group) {
+              if (group.taskDescs.some((t) => t.taskId === payload.id)) {
+                // info(
+                //   `Task ${payload.id} already exists in group ${payload.taskGroup}`
+                // );
+              } else if (
+                group.taskDescs.some(
+                  (t) =>
+                    t.payload.dest ===
+                    (payload.event as CreatedPTaskEventStatus).desc.payload.dest
+                )
+              ) {
+                // It' a retrial task emitted from the backend
+                group.taskDescs = group.taskDescs.map((t) => {
+                  if (
+                    t.payload.dest ===
+                    (payload.event as CreatedPTaskEventStatus).desc.payload.dest
+                  ) {
+                    t = (payload.event as CreatedPTaskEventStatus).desc;
+                  }
+                  return t;
+                });
               } else {
-                // info(`Creating new task group ${payload.taskGroup}`);
-                // Create a new task group if it doesn't exist
-                let newGroup: TaskGroupDesc = {
-                  status: GTaskEventStatusEnums.Started,
-                  taskGroup: payload.taskGroup,
-                  taskDescs: [payload.event.desc],
-                };
-                updateGroupInfo(newGroup);
-                return [newGroup, ...(prevTasks || [])];
+                group.taskDescs.unshift(payload.event.desc);
+                // info(`Added task ${payload.id} to group ${payload.taskGroup}`);
+                updateGroupInfo(group);
               }
-              break;
+            } else {
+              // info(`Creating new task group ${payload.taskGroup}`);
+              // Create a new task group if it doesn't exist
+              let newGroup: TaskGroupDesc = {
+                status: GTaskEventStatusEnums.Started,
+                taskGroup: payload.taskGroup,
+                taskDescs: [payload.event.desc],
+              };
+              updateGroupInfo(newGroup);
+              return [newGroup, ...(prevTasks || [])];
             }
-
-            case PTaskEventStatusEnums.Started: {
-              if (!group) return prevTasks;
-              group.taskDescs = group.taskDescs.map((t) => {
-                if (t.taskId === payload.id) {
-                  t.status = TaskDescStatusEnums.InProgress;
-                  t.total = (payload.event as StartedPTaskEventStatus).total;
-                }
-                return t;
-              });
-              updateGroupInfo(group);
-              break;
-            }
-
-            case PTaskEventStatusEnums.Completed: {
-              if (!group) return prevTasks;
-              group.taskDescs = group.taskDescs.map((t) => {
-                if (t.taskId === payload.id) {
-                  t.status = TaskDescStatusEnums.Completed;
-                  t.current = t.total;
-                }
-                return t;
-              });
-              // info(`Task ${payload.id} completed in group ${payload.taskGroup}`);
-              updateGroupInfo(group);
-              break;
-            }
-
-            case PTaskEventStatusEnums.Stopped: {
-              if (!group) return prevTasks;
-              group.taskDescs = group.taskDescs.map((t) => {
-                if (t.taskId === payload.id) {
-                  t.status = TaskDescStatusEnums.Stopped;
-                }
-                return t;
-              });
-              updateGroupInfo(group);
-              break;
-            }
-
-            case PTaskEventStatusEnums.Cancelled: {
-              if (!group) return prevTasks;
-              group.taskDescs = group.taskDescs.map((t) => {
-                if (t.taskId === payload.id) {
-                  t.status = TaskDescStatusEnums.Cancelled;
-                }
-                return t;
-              });
-              updateGroupInfo(group);
-              // info(`Task ${payload.id} cancelled in group ${payload.taskGroup}`);
-              break;
-            }
-
-            case PTaskEventStatusEnums.InProgress: {
-              if (!group) return prevTasks;
-              group.taskDescs = group.taskDescs.map((t) => {
-                if (t.taskId === payload.id) {
-                  t.current = (
-                    payload.event as InProgressPTaskEventStatus
-                  ).current;
-                  t.status = TaskDescStatusEnums.InProgress;
-                  t.estimatedTime = (
-                    payload.event as InProgressPTaskEventStatus
-                  ).estimatedTime;
-                  t.speed = (payload.event as InProgressPTaskEventStatus).speed;
-                }
-                return t;
-              });
-              updateGroupInfo(group);
-              // info(
-              //   `Task ${payload.id} in progress in group ${payload.taskGroup}`
-              // );
-              break;
-            }
-
-            case PTaskEventStatusEnums.Failed: {
-              logger.error(
-                `Task ${payload.id} failed in group ${payload.taskGroup}: ${
-                  (payload.event as FailedPTaskEventStatus).reason
-                }`
-              );
-              if (!group) return prevTasks;
-              group.taskDescs = group.taskDescs.map((t) => {
-                if (t.taskId === payload.id) {
-                  t.status = TaskDescStatusEnums.Failed;
-                  t.reason = (payload.event as FailedPTaskEventStatus).reason;
-                }
-                return t;
-              });
-              updateGroupInfo(group);
-              // info(`Task ${payload.id} failed in group ${payload.taskGroup}`);
-              break;
-            }
-
-            default:
-              break;
+            break;
           }
 
-          return [...prevTasks];
-        });
+          case PTaskEventStatusEnums.Started: {
+            if (!group) return prevTasks;
+            group.taskDescs = group.taskDescs.map((t) => {
+              if (t.taskId === payload.id) {
+                t.status = TaskDescStatusEnums.InProgress;
+                t.total = (payload.event as StartedPTaskEventStatus).total;
+              }
+              return t;
+            });
+            updateGroupInfo(group);
+            break;
+          }
+
+          case PTaskEventStatusEnums.Completed: {
+            if (!group) return prevTasks;
+            group.taskDescs = group.taskDescs.map((t) => {
+              if (t.taskId === payload.id) {
+                t.status = TaskDescStatusEnums.Completed;
+                t.current = t.total;
+              }
+              return t;
+            });
+            // info(`Task ${payload.id} completed in group ${payload.taskGroup}`);
+            updateGroupInfo(group);
+            break;
+          }
+
+          case PTaskEventStatusEnums.Stopped: {
+            if (!group) return prevTasks;
+            group.taskDescs = group.taskDescs.map((t) => {
+              if (t.taskId === payload.id) {
+                t.status = TaskDescStatusEnums.Stopped;
+              }
+              return t;
+            });
+            updateGroupInfo(group);
+            break;
+          }
+
+          case PTaskEventStatusEnums.Cancelled: {
+            if (!group) return prevTasks;
+            group.taskDescs = group.taskDescs.map((t) => {
+              if (t.taskId === payload.id) {
+                t.status = TaskDescStatusEnums.Cancelled;
+              }
+              return t;
+            });
+            updateGroupInfo(group);
+            // info(`Task ${payload.id} cancelled in group ${payload.taskGroup}`);
+            break;
+          }
+
+          case PTaskEventStatusEnums.Failed: {
+            logger.error(
+              `Task ${payload.id} failed in group ${payload.taskGroup}: ${
+                (payload.event as FailedPTaskEventStatus).reason
+              }`
+            );
+            if (!group) return prevTasks;
+            group.taskDescs = group.taskDescs.map((t) => {
+              if (t.taskId === payload.id) {
+                t.status = TaskDescStatusEnums.Failed;
+                t.reason = (payload.event as FailedPTaskEventStatus).reason;
+              }
+              return t;
+            });
+            updateGroupInfo(group);
+            // info(`Task ${payload.id} failed in group ${payload.taskGroup}`);
+            break;
+          }
+
+          default:
+            break;
+        }
+
+        return [...prevTasks];
+      });
+    };
+
+    const unlisten = TaskService.onProgressiveTaskUpdate(
+      (payload: PTaskEventPayload) => {
+        // Progress ticks are coalesced and flushed on their own cadence;
+        // status changes are drained on the next tick so a burst of them
+        // results in one batched render instead of one render per event.
+        if (payload.event.status === PTaskEventStatusEnums.InProgress) {
+          pendingProgressRef.current.set(payload.id, payload);
+          scheduleProgressFlush();
+          return;
+        }
+        flushProgress();
+        pendingStatusRef.current.push(payload);
+        if (statusTimerRef.current === null) {
+          statusTimerRef.current = setTimeout(() => {
+            statusTimerRef.current = null;
+            const batch = pendingStatusRef.current.splice(0);
+            for (const item of batch) applyTaskEvent(item);
+          }, 0);
+        }
       }
     );
 
     return () => {
       unlisten();
+      if (flushTimerRef.current !== null) {
+        clearTimeout(flushTimerRef.current);
+        flushTimerRef.current = null;
+      }
+      if (statusTimerRef.current !== null) {
+        clearTimeout(statusTimerRef.current);
+        statusTimerRef.current = null;
+      }
     };
-  }, [t, toast, updateGroupInfo]);
+  }, [t, toast, updateGroupInfo, flushProgress, scheduleProgressFlush]);
 
   useEffect(() => {
     const unlisten = TaskService.onTaskGroupUpdate(
@@ -680,39 +770,44 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     config.basicInfo.isPortable,
   ]);
 
-  useEffect(() => {
-    if (!tasks || !tasks.length) setGeneralPercent(undefined);
-    else {
-      let filteredTasks = tasks.filter(
-        (t) => t.status === GTaskEventStatusEnums.Started
-      );
-
-      if (filteredTasks.length === 0) setGeneralPercent(undefined);
-      else {
-        setGeneralPercent(
-          filteredTasks.reduce(
-            (acc, group) => acc + (group.progress ?? 0) / filteredTasks.length,
-            0
-          )
-        );
-      }
-    }
+  // Derived, not stored: computing it in an effect meant every task update
+  // triggered a second render pass over the whole tree.
+  const generalPercent = useMemo(() => {
+    const running = tasks.filter(
+      (t) => t.status === GTaskEventStatusEnums.Started
+    );
+    if (running.length === 0) return undefined;
+    return running.reduce(
+      (acc, group) => acc + (group.progress ?? 0) / running.length,
+      0
+    );
   }, [tasks]);
 
+  // Keep the provider value stable so context consumers only re-render when the
+  // task list actually changes, not on every parent render.
+  const contextValue = useMemo(
+    () => ({
+      tasks,
+      generalPercent,
+      handleScheduleProgressiveTaskGroup,
+      handleCancelProgressiveTaskGroup,
+      handleStopProgressiveTaskGroup,
+      handleResumeProgressiveTaskGroup,
+      handleClearHistoryTaskGroups,
+    }),
+    [
+      tasks,
+      generalPercent,
+      handleScheduleProgressiveTaskGroup,
+      handleCancelProgressiveTaskGroup,
+      handleStopProgressiveTaskGroup,
+      handleResumeProgressiveTaskGroup,
+      handleClearHistoryTaskGroups,
+    ]
+  );
+
   return (
-    <TaskContext.Provider
-      value={{
-        tasks,
-        generalPercent,
-        handleScheduleProgressiveTaskGroup,
-        handleCancelProgressiveTaskGroup,
-        handleStopProgressiveTaskGroup,
-        handleResumeProgressiveTaskGroup,
-        handleClearHistoryTaskGroups,
-      }}
-    >
-      {children}
-    </TaskContext.Provider>
+    <TaskContext.Provider value={contextValue}>{children}</TaskContext.Provider>
   );
 };
 

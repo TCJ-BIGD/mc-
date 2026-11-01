@@ -70,7 +70,7 @@ where
     p.stream.poll_next(cx).map(|opt| {
       let mut h = p.handle.write().unwrap();
       if let Some(item) = &opt {
-        h.report_progress(cx, item.unit_size());
+        h.report_progress(item.unit_size());
       } else {
         h.mark_completed();
       }

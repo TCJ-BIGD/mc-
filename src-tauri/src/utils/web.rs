@@ -35,8 +35,14 @@ use crate::launcher_config::models::{LauncherConfig, ProxyType};
 /// let client = build_sdcl_client(&app, true);
 /// ```
 pub fn build_sdcl_client(app: &AppHandle, use_proxy: bool) -> Client {
+  // Do NOT set an overall `timeout` here: reqwest applies it from connect until
+  // the response body is fully read, so every download slower than the limit was
+  // killed mid-transfer and restarted (which is what "downloads are slow / keep
+  // stalling" looked like). Use a connect timeout plus an idle read timeout
+  // instead, which only fires when the peer stops sending data.
   let mut builder = ClientBuilder::new()
-    .timeout(Duration::from_secs(10))
+    .connect_timeout(Duration::from_secs(10))
+    .read_timeout(Duration::from_secs(60))
     .tcp_keepalive(Duration::from_secs(10));
 
   if let Ok(config) = app.state::<Mutex<LauncherConfig>>().lock() {

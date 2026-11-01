@@ -14,7 +14,7 @@ import {
 } from "@chakra-ui/react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconType } from "react-icons";
 import {
@@ -103,31 +103,39 @@ const DownloadTasksView = () => {
     handleClearHistoryTaskGroups,
   } = useTaskContext();
 
-  const [taskGroupList, setTaskGroupList] = useState<
-    [TaskGroupDesc, boolean][]
-  >([]); // boolean is used to record accordion state.
+  // Accordion state lives on the collapsed set instead of a mirrored copy of
+  // `tasks`: the old version re-created the array in an effect on every task
+  // tick, which forced a second full render of the panel each time.
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+    new Set()
+  );
 
   // drawer state: the whole task panel lives at the bottom of the page
   const [drawerOpen, setDrawerOpen] = useState(false);
   const didAutoOpen = useRef(false);
 
-  useEffect(() => {
-    setTaskGroupList((prev) => {
-      return tasks.map((task) => {
-        return [
-          task,
-          prev.find((t) => t[0].taskGroup === task.taskGroup)?.[1] ?? true,
-        ] as [TaskGroupDesc, boolean];
-      });
-    });
-  }, [tasks, setTaskGroupList]);
+  const taskGroupList = useMemo<[TaskGroupDesc, boolean][]>(
+    () =>
+      tasks.map(
+        (task) =>
+          [task, !collapsedGroups.has(task.taskGroup)] as [
+            TaskGroupDesc,
+            boolean,
+          ]
+      ),
+    [tasks, collapsedGroups]
+  );
 
   const toggleTaskExpansion = (taskGroup: string) => {
-    setTaskGroupList((prevGroups) =>
-      prevGroups.map((group) =>
-        group[0].taskGroup === taskGroup ? [group[0], !group[1]] : group
-      )
-    );
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(taskGroup)) {
+        next.delete(taskGroup);
+      } else {
+        next.add(taskGroup);
+      }
+      return next;
+    });
   };
 
   const showTaskProgressInfo = (task: TaskDesc) => {

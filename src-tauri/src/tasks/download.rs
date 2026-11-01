@@ -11,7 +11,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager, Url};
 use tauri_plugin_http::reqwest;
 use tauri_plugin_http::reqwest::header::RANGE;
-use tokio::io::AsyncSeekExt;
+use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 use tokio_util::bytes;
 use tokio_util::compat::FuturesAsyncReadCompatExt;
 
@@ -33,6 +33,34 @@ pub struct DownloadParam {
   pub dest: PathBuf,
   pub filename: Option<String>,
   pub sha1: Option<String>,
+}
+
+/// Bytes buffered before hitting the file. `tokio::io::copy` uses an 8 KiB
+/// internal buffer, which turns a 20 MB/s transfer into thousands of tiny
+/// `write` syscalls; batching up to 256 KiB keeps the disk side cheap.
+const COPY_BUF_SIZE: usize = 256 * 1024;
+
+/// Drain the response stream into `file`, batching writes. Progress accounting
+/// (and stop/cancel gating) stays in `ProgressStream`, so this only moves bytes.
+async fn write_stream<S, W>(stream: S, file: &mut W) -> SJMCLResult<()>
+where
+  S: Stream<Item = Result<bytes::Bytes, std::io::Error>>,
+  W: tokio::io::AsyncWrite + Unpin,
+{
+  tokio::pin!(stream);
+  let mut buf: Vec<u8> = Vec::with_capacity(COPY_BUF_SIZE);
+  while let Some(chunk) = stream.next().await {
+    buf.extend_from_slice(&chunk?);
+    if buf.len() >= COPY_BUF_SIZE {
+      file.write_all(&buf).await?;
+      buf.clear();
+    }
+  }
+  if !buf.is_empty() {
+    file.write_all(&buf).await?;
+  }
+  file.flush().await?;
+  Ok(())
 }
 
 pub struct DownloadTask {
@@ -201,7 +229,13 @@ impl DownloadTask {
         let mut file = if current == 0 {
           tokio::fs::File::create(&self.dest_path).await?
         } else {
-          let mut f = tokio::fs::OpenOptions::new().open(&self.dest_path).await?;
+          // Resuming: the file already exists, so it must be opened for writing
+          // — `OpenOptions::new().open()` yields a read-only handle and every
+          // resumed download failed on the first write.
+          let mut f = tokio::fs::OpenOptions::new()
+            .write(true)
+            .open(&self.dest_path)
+            .await?;
           f.seek(std::io::SeekFrom::Start(current as u64)).await?;
           f
         };
@@ -211,9 +245,11 @@ impl DownloadTask {
           task_handle.mark_started();
         }
         if let Some(lim) = limiter {
+          // The limiter hands out an AsyncRead, not a Stream, so it keeps the
+          // plain copy. Throughput is capped here anyway.
           tokio::io::copy(&mut lim.limit(stream.into_async_read()).compat(), &mut file).await?;
         } else {
-          tokio::io::copy(&mut stream.into_async_read().compat(), &mut file).await?;
+          write_stream(stream, &mut file).await?;
         }
         drop(file);
         if task_handle.read().unwrap().status().is_cancelled() {
@@ -221,7 +257,9 @@ impl DownloadTask {
           Ok(())
         } else {
           match param.sha1 {
-            Some(truth) => validate_sha1(param.dest, truth),
+            // Validate the file that was actually written (an absolute path),
+            // not the relative path carried in the task payload.
+            Some(truth) => validate_sha1(self.dest_path.clone(), truth),
             None => Ok(()),
           }
         }
