@@ -36,21 +36,26 @@
 .barsGroup {
   transform-box: view-box;
   transform-origin: 240px 240px;
-  animation: barsRot 3.6s both;
+  animation: barsSpin 3.6s both;
 }
 
 .barLeft {
-  --dx: -132px;
+  --dx: -110px;
   animation: barLeft 3.6s both;
 }
 
 .barRight {
-  --dx: 132px;
+  --dx: 110px;
   animation: barRight 3.6s both;
 }
 
-.barThird {
-  animation: barThird 3.6s both;
+/* third bar: generated beside SDCL during the 0→90° orbit, stands vertical,
+   then rotates together with the two bars */
+.thirdLine {
+  fill: #0f172a;
+  transform-box: view-box;
+  transform-origin: 240px 240px;
+  animation: thirdLine 3.6s both;
 }
 
 @keyframes barLeft {
@@ -85,39 +90,51 @@
   }
 }
 
-@keyframes barThird {
-  0%,
-  58% {
-    transform: scaleY(0);
-  }
-  72% {
-    transform: scaleY(1);
-  }
-  100% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes barsRot {
+/* two bars orbit the centre (SDCL): 0→90° during the orbit phase, then keep
+   turning to 135° together with the third bar before the icon takes over */
+@keyframes barsSpin {
   0%,
   58% {
     transform: rotate(0deg);
     opacity: 1;
   }
-  78% {
+  86% {
     transform: rotate(90deg);
     opacity: 1;
   }
-  90% {
-    transform: rotate(90deg);
-    opacity: 1;
-  }
-  97% {
-    transform: rotate(90deg);
+  96% {
+    transform: rotate(135deg);
     opacity: 0;
   }
   100% {
-    transform: rotate(90deg);
+    transform: rotate(135deg);
+    opacity: 0;
+  }
+}
+
+/* third bar: hidden until mid-orbit, then appears vertical beside SDCL
+   (no rotation during the orbit phase), then rotates 0→45° with the bars in
+   the final phase so all three turn together */
+@keyframes thirdLine {
+  0%,
+  66% {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
+  76% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  86% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  96% {
+    transform: rotate(45deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(45deg);
     opacity: 0;
   }
 }
@@ -128,6 +145,8 @@
   font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   opacity: 0;
   clip-path: inset(0 100% 0 0);
+  transform-box: fill-box;
+  transform-origin: center;
   animation: word 3.6s both;
 }
 
@@ -144,17 +163,21 @@
   56% {
     opacity: 1;
     clip-path: inset(0 0 0 0);
+    transform: scale(1);
   }
-  74% {
+  86% {
     opacity: 1;
     clip-path: inset(0 0 0 0);
+    transform: scale(1);
   }
-  82% {
+  96% {
     opacity: 0;
     clip-path: inset(0 0 0 0);
+    transform: scale(0.5);
   }
   100% {
     opacity: 0;
+    transform: scale(0.5);
   }
 }
 
@@ -183,7 +206,7 @@
 
 @keyframes draw {
   0%,
-  93% {
+  90% {
     stroke-dashoffset: 1;
   }
   100% {
@@ -193,9 +216,13 @@
 
 @keyframes logoIn {
   0%,
-  93% {
+  90% {
     opacity: 0;
     transform: scale(1);
+  }
+  96% {
+    opacity: 1;
+    transform: scale(0.7);
   }
   100% {
     opacity: 1;
@@ -206,7 +233,8 @@
 /* ---- accessibility: no motion → just show the finished icon -------------- */
 @media (prefers-reduced-motion: reduce) {
   .barsGroup,
-  .word {
+  .word,
+  .thirdLine {
     animation: none;
     opacity: 0;
   }

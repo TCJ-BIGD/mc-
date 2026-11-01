@@ -5,9 +5,13 @@ import styles from "@/styles/boot-logo.module.css";
 //   1. a single thick vertical black bar grows in the centre
 //   2. it splits into two bars that slide apart left/right, fast then slow
 //   3. "SDCL" is wiped in between the bars as they move
-//   4. the two bars stop, rotate 90° clockwise and a third bar appears → three lines
-//   5. the three lines cross-fade into the real hexagon logo (three black edges
-//      on a white card) which then shrinks down to the app icon
+//   4. the two bars + SDCL stop; the two bars then orbit the centre (SDCL)
+//      clockwise 0°→90°, and DURING that orbit a third bar is generated —
+//      standing alone, vertical, beside SDCL (so at 90° we have two horizontal
+//      lines top/bottom and one vertical line beside SDCL)
+//   5. the three bars keep rotating clockwise together while SDCL shrinks to
+//      "SD", then the whole thing cross-fades into the real hexagon logo
+//      (three black edges on a white card), which shrinks to the app icon
 // Pure SVG + CSS so it renders identically everywhere (no WebGL needed).
 const BootLogo = ({ onComplete }: { onComplete?: () => void }) => {
   // Keep the callback in a ref so the completion timer is armed exactly once on
@@ -28,7 +32,8 @@ const BootLogo = ({ onComplete }: { onComplete?: () => void }) => {
         role="img"
         aria-label="SDCL"
       >
-        {/* split bars + third line, rotating as a group */}
+        {/* the two signature bars: split apart, then orbit the centre (SDCL)
+            clockwise 0°→90°, then keep turning together with the third bar */}
         <g className={styles.barsGroup}>
           <rect
             className={`${styles.bar} ${styles.barLeft}`}
@@ -46,17 +51,10 @@ const BootLogo = ({ onComplete }: { onComplete?: () => void }) => {
             height={190}
             rx={7}
           />
-          <rect
-            className={`${styles.bar} ${styles.barThird}`}
-            x={233}
-            y={145}
-            width={14}
-            height={190}
-            rx={7}
-          />
         </g>
 
-        {/* brand wordmark revealed left→right as the bars part */}
+        {/* brand wordmark, revealed left→right as the bars part, then shrinks
+            to "SD" before handing off to the icon */}
         <text
           className={styles.word}
           x={240}
@@ -68,6 +66,17 @@ const BootLogo = ({ onComplete }: { onComplete?: () => void }) => {
         >
           SDCL
         </text>
+
+        {/* the third bar: generated beside SDCL mid-orbit, stands vertical, then
+            rotates together with the two bars */}
+        <rect
+          className={styles.thirdLine}
+          x={358}
+          y={145}
+          width={14}
+          height={190}
+          rx={7}
+        />
 
         {/* the real logo, scaled down at the end */}
         <g className={styles.logoWrap}>
