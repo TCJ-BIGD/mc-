@@ -1,0 +1,184 @@
+/* SDCL 点星弹窗。
+   上游原版是一段橙色星爆动画视频（public/videos/star-3-2.mp4，830KB），
+   配色与 SDCL 的白色页面体系不兼容。这里改为纯 CSS/SVG 的星野动效：
+   零素材、配色跟随用户选择的主题色、深色模式自动适配。
+   主题色由组件通过 inline style 注入 --star-accent（浅色主题取 x.500，
+   深色主题取 x.300），因此本文件不出现任何写死的强调色。 */
+
+.content {
+  background: var(--sdcl-surface);
+  border: 1px solid var(--sdcl-hairline);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--sdcl-shadow-lg);
+}
+
+/* ---- hero ------------------------------------------------------------ */
+.hero {
+  position: relative;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* 主题色由组件注入两个档位，hero 内部统一读 --star-accent；
+     取不到时退回全局强调色令牌，绝不写死色值。 */
+  --star-accent: var(--star-accent-light, var(--sdcl-accent));
+  /* 不支持 color-mix 时退回令牌里的浅色叠加 */
+  background: var(--sdcl-accent-soft);
+  background: radial-gradient(
+    118% 126% at 50% 4%,
+    color-mix(in srgb, var(--star-accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--star-accent) 9%, transparent) 44%,
+    transparent 78%
+  );
+  border-bottom: 1px solid var(--sdcl-hairline);
+}
+
+/* 中心下方的柔光，让徽标“浮”起来 */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--star-accent) 22%, transparent) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--s) * 1px);
+  height: calc(var(--s) * 1px);
+  border-radius: 50%;
+  background: var(--star-accent);
+  opacity: 0.4;
+  box-shadow: 0 0 6px 0 color-mix(in srgb, var(--star-accent) 45%, transparent);
+  animation: starTwinkle 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--d) * 1s);
+}
+
+.badge {
+  position: relative;
+  z-index: 1;
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+}
+
+.ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--star-accent) 48%, transparent);
+  stroke-width: 1.3;
+  stroke-dasharray: 2.5 7;
+  stroke-linecap: round;
+  transform-origin: 24px 24px;
+  animation: starRingSpin 26s linear infinite;
+}
+
+.ringInner {
+  fill: none;
+  stroke: color-mix(in srgb, var(--star-accent) 22%, transparent);
+  stroke-width: 1;
+}
+
+.spark {
+  fill: var(--star-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starBreathe 3.4s ease-in-out infinite;
+}
+
+/* 关闭按钮压在浅色 hero 上，需要一个半透明底才看得清。
+   Chakra 的 ModalCloseButton 自带 emotion 类（position/top/right），
+   单类选择器优先级相同，必须 !important 才能压住。 */
+.close {
+  top: 10px !important;
+  right: 10px !important;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sdcl-surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--sdcl-ink-600);
+  z-index: 3;
+}
+
+.close:hover {
+  background: var(--sdcl-surface);
+}
+
+/* 同上：ModalHeader 自带 fontSize=xl / fontWeight=semibold，需 !important */
+.title {
+  color: var(--sdcl-ink-900) !important;
+  font-size: var(--sdcl-fs-title) !important;
+  line-height: var(--sdcl-lh-title) !important;
+  font-weight: 600 !important;
+}
+
+.body {
+  color: var(--sdcl-ink-600);
+  font-size: var(--sdcl-fs-body);
+  line-height: var(--sdcl-lh-body);
+}
+
+/* ghost 变体的颜色来自 Chakra 的 mode()，在深浅色切换时不一定跟上；
+   直接钉在 ink 令牌上，两种模式都保证可读。 */
+.later {
+  color: var(--sdcl-ink-700) !important;
+}
+
+/* ---- keyframes ------------------------------------------------------- */
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+@keyframes starRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes starBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+/* 深色模式下主题色取浅一档，否则 500 系压在深底上会发闷 */
+:global(body.chakra-ui-dark) .hero,
+:global([data-theme="dark"]) .hero {
+  --star-accent: var(--star-accent-dark, var(--sdcl-accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .ring,
+  .spark {
+    animation: none;
+  }
+  .star {
+    opacity: 0.5;
+  }
+}
