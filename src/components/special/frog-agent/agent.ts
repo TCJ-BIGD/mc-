@@ -97,10 +97,22 @@ export const resolveFrogTarget = (id: string): HTMLElement | null => {
   );
 };
 
-/** Controls that can be operated without a hand-placed hook, and that are
- *  reversible (switches / checkboxes) — a stray click can never delete data. */
+/** Controls that can be operated without a hand-placed hook. Switches are
+ *  always reversible; plain buttons / tabs / menu items make every visible
+ *  on-screen control clickable — that is what turns the frog from "nav only"
+ *  into "can press anything the user can see". */
 const AUTO_SELECTOR =
-  '[role="switch"], input[type="checkbox"], [role="checkbox"]';
+  '[role="switch"], input[type="checkbox"], [role="checkbox"], button, [role="button"], [role="tab"], [role="menuitem"]';
+
+/** Never auto-click these: labels that hint at destructive / sign-out actions.
+ *  A hallucinating model can only ever press what a human could — but the frog
+ *  should not be one accidental mis-parse away from deleting an instance. */
+const DESTRUCTIVE_LABEL =
+  /删除|卸载|清除|清空|重置|格式化|注销|登出|退出登录|移除|delete|uninstall|remove|reset|format|wipe|logout|signout/i;
+
+/** The frog's own chat panel — it must never aim its tongue at itself. */
+const isOwnUi = (el: HTMLElement) =>
+  Boolean(el.closest("[data-frog-agent-ui]"));
 
 /** The row text around a bare switch, so the model knows what it turns on. */
 const labelOf = (el: HTMLElement): string => {
@@ -165,22 +177,36 @@ export const collectPageContext = (
 
   // `label` + `input` + `[role=switch]` can all describe the *same* switch, so
   // dedupe by the visible wrapper and cap the list to keep the prompt small.
+  // Buttons / tabs / menu items are collected as themselves.
   const autoHosts = new Set<HTMLElement>();
   let n = 0;
   document.querySelectorAll<HTMLElement>(AUTO_SELECTOR).forEach((el) => {
-    if (n >= 60) return;
+    if (n >= 80) return;
     // already reachable through a hook above — do not list it twice
     if (el.closest("[data-frog-target]")) return;
+    if (isOwnUi(el)) return;
+    if (
+      el.hasAttribute("disabled") ||
+      el.getAttribute("aria-disabled") === "true"
+    )
+      return;
     // Chakra hides the real <input> (1px, clipped) and styles a sibling track,
     // so aim at the visible wrapper: clicking a <label> toggles the input.
-    const host =
-      el.closest<HTMLElement>('label, [role="switch"], [role="checkbox"]') ??
-      el;
+    // Everything else is pressed directly.
+    const isSwitchLike =
+      el.getAttribute("role") === "switch" ||
+      el.getAttribute("role") === "checkbox" ||
+      el.tagName === "INPUT";
+    const host = isSwitchLike
+      ? (el.closest<HTMLElement>('label, [role="switch"], [role="checkbox"]') ??
+        el)
+      : el;
     if (autoHosts.has(host)) return;
     const probe = visible(host) ? host : visible(el) ? el : null;
     if (!probe) return;
     const label = labelOf(probe);
     if (!label) return;
+    if (DESTRUCTIVE_LABEL.test(label)) return;
     autoHosts.add(host);
     const id = `auto:${n++}`;
     autoRegistry.set(id, probe);
@@ -210,6 +236,12 @@ export interface AgentReply {
    * `run`. A reply should not set both `steps` and a single `targets`.
    */
   steps?: FrogStep[];
+  /**
+   * A clarifying question for an ambiguous request. The chat renders the
+   * options as tappable chips; the user's pick is sent back as the next turn,
+   * where the model finally emits the real steps.
+   */
+  ask?: { question: string; options: string[] };
   /** the phrase is not understood */
   miss?: boolean;
   /** skip the tongue animation (used by jokes that are not an "action") */
@@ -647,9 +679,16 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
     }
     return {
       say: pick(L, {
-        zh: `呱…想换哪个颜色？我认识${KEY_COLOR_NAMES.slice(0, 9).join("、")}。`,
-        en: `Which colour? I know red, orange, yellow, green, teal, blue, purple, pink, gray.`,
+        zh: `呱…想换哪个颜色？`,
+        en: `Which colour?`,
       }),
+      ask: {
+        question: pick(L, {
+          zh: "想换哪个颜色？",
+          en: "Which colour?",
+        }),
+        options: KEY_COLOR_NAMES.slice(0, 9),
+      },
     };
   }
 
@@ -693,6 +732,61 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
     };
   }
 
+  // --- download & install a game (the full guided chain) ------------------
+  // Downloads page → "install latest release" → confirm through the 3-step
+  // create-instance wizard. Each stable `data-frog-target` is awaited on
+  // screen, so the chain survives the wizard's step-by-step rendering.
+  if (
+    (hasAny(q, "下载", "安装", "装个", "下个", "install", "download") &&
+      hasAny(
+        q,
+        "mc",
+        "minecraft",
+        "我的世界",
+        "游戏",
+        "游戏",
+        "实例",
+        "版本"
+      )) ||
+    hasAny(q, "装游戏", "下游戏")
+  ) {
+    return {
+      say: pick(L, {
+        zh: "呱！这就带你装最新的 Minecraft，跟我走～",
+        hant: "呱！這就帶你裝最新的 Minecraft，跟我走～",
+        en: "Ribbit! Let me walk you through installing the latest Minecraft.",
+      }),
+      steps: [
+        {
+          act: "nav",
+          path: "/downloads",
+          say: pick(L, { zh: "先去「下载」页", en: "Opening Downloads" }),
+        },
+        {
+          act: "click",
+          target: "game-install-latest",
+          say: pick(L, { zh: "点「安装最新版」", en: "Install latest" }),
+        },
+        {
+          act: "click",
+          target: "create-instance-next",
+          say: pick(L, { zh: "确认游戏版本", en: "Confirm version" }),
+        },
+        {
+          act: "click",
+          target: "create-instance-next",
+          say: pick(L, { zh: "选好加载器", en: "Pick the loader" }),
+        },
+        {
+          act: "click",
+          target: "create-instance-finish",
+          say: pick(L, { zh: "开始安装！", en: "Install!" }),
+        },
+      ],
+      done: "/downloads",
+    };
+  }
+
   // --- plain navigation --------------------------------------------------
   for (const place of PLACES) {
     if (place.keys.some((k) => q.includes(k))) {
@@ -713,9 +807,19 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
   if (hasAny(q, "打开", "去", "跳转", "open", "go")) {
     return {
       say: pick(L, {
-        zh: "呱…要去哪儿？我认识：设置、实例、下载、发现、账户。",
-        en: "Where to? I know settings, instances, downloads, discover, accounts.",
+        zh: "呱…要去哪儿？",
+        en: "Where to?",
       }),
+      ask: {
+        question: pick(L, {
+          zh: "要去哪儿？",
+          en: "Where to?",
+        }),
+        options: pick(L, {
+          zh: "设置、实例、下载、发现、账户",
+          en: "Settings, Instances, Downloads, Discover, Accounts",
+        }).split("、"),
+      },
     };
   }
 
@@ -791,6 +895,7 @@ export const runQueryAsync = async (
         value?: string;
         say?: string;
       }[];
+      ask?: { question?: string; options?: string[] };
     }>("route_frog_query", {
       prompt: raw,
       lang: ctx.lang,
@@ -815,6 +920,23 @@ export const runQueryAsync = async (
         say: s.say,
       }))
       .filter((s) => s.act === "nav" || s.act === "set" || s.target);
+
+    // The model asked a clarifying question instead of acting: surface it (with
+    // its tappable options) before any local fallback, so ambiguity becomes a
+    // question rather than a wrong click.
+    const ask =
+      route.ask?.question && route.ask.question.trim()
+        ? {
+            question: route.ask.question.trim(),
+            options: (route.ask.options ?? [])
+              .map((o) => (o ?? "").trim())
+              .filter(Boolean)
+              .slice(0, 4),
+          }
+        : undefined;
+    if (steps.length === 0 && ask) {
+      return { say: route.say || ask.question, ask };
+    }
 
     if (steps.length > 0) {
       return {

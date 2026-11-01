@@ -122,6 +122,11 @@ export const CreateInstanceModal: React.FC<
     lastInitialVersion.current = initialGameVersion;
     setSelectedGameVersion(initialGameVersion);
     setActiveStep(0);
+    // default to the first local game directory so the final step's "finish"
+    // button is usable out of the box (users can still switch the radio)
+    if (!instanceDirectory && config.localGameDirectories.length > 0) {
+      setInstanceDirectory(config.localGameDirectories[0]);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalProps.isOpen, initialGameVersion]);
 
@@ -189,6 +194,7 @@ export const CreateInstanceModal: React.FC<
           <Button
             disabled={!selectedGameVersion}
             colorScheme={primaryColor}
+            data-frog-target="create-instance-next"
             onClick={() => {
               setActiveStep(1);
             }}
@@ -259,6 +265,7 @@ export const CreateInstanceModal: React.FC<
               </Button>
               <Button
                 colorScheme={primaryColor}
+                data-frog-target="create-instance-next"
                 onClick={() => {
                   if (!selectedModLoader.version) {
                     // if the user selected the loader but did not choose a version from the list
@@ -332,6 +339,7 @@ export const CreateInstanceModal: React.FC<
           <Button
             disabled={!instanceDirectory || instanceName === ""}
             colorScheme={primaryColor}
+            data-frog-target="create-instance-finish"
             onClick={() => handleCreateInstance()}
             isLoading={isLoading}
           >

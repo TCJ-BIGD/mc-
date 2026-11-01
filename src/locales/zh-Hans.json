@@ -3251,6 +3251,7 @@
   },
   "DownloadsPage": {
     "versionBrowser": {
+      "installLatest": "安装最新版",
       "all": "我的世界游戏",
       "release": "正式版",
       "snapshot": "快照版本",

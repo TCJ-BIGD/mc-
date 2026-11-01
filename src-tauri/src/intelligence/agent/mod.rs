@@ -59,6 +59,19 @@ pub struct FrogStep {
   pub say: String,
 }
 
+/// One clarifying question the model asks back when the request is ambiguous.
+/// The frontend renders the options as tappable chips; the user's pick is sent
+/// back as the next chat turn, where the model (seeing it in the history)
+/// finally emits the real action steps.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct FrogAsk {
+  #[serde(default)]
+  pub question: String,
+  #[serde(default)]
+  pub options: Vec<String>,
+}
+
 /// What the model answers with: the frog's opening line plus the ordered list of
 /// controls it wants the tongue to click. The launcher performs exactly those
 /// clicks — the model never writes a config value, so it can only do what a human
@@ -72,6 +85,9 @@ pub struct FrogAgentRoute {
   /// ordered `data-frog-target` ids to click, in turn
   #[serde(default)]
   pub steps: Vec<FrogStep>,
+  /// a clarifying question with tappable options (no steps this round)
+  #[serde(default)]
+  pub ask: Option<FrogAsk>,
 }
 
 /// One turn of the recent conversation, replayed to the model so the frog can
@@ -179,6 +195,9 @@ const CLICK_TARGETS: &[(&str, &str)] = &[
   ("downloads-game", "下载 → 游戏"),
   ("downloads-mod", "下载 → Mod"),
   ("downloads-modpack", "下载 → 模组包"),
+  ("game-install-latest", "下载 → 安装最新版 Minecraft"),
+  ("create-instance-next", "创建实例向导 → 下一步"),
+  ("create-instance-finish", "创建实例向导 → 完成并开始安装"),
   // --- discover page ---
   ("discover-search", "发现 → 搜索"),
   ("discover-home", "发现 → 首页推荐"),
@@ -354,7 +373,9 @@ Rules:
 - Compose steps in the order they must happen.
 - "say" is the frog's opening line (<= 30 Chinese chars / 80 English chars). Each step "say" is a tiny progress note (<= 20 chars).
 - Only use ids / paths / keys from the lists above (plus ids visible on the current screen); unknown actions are ignored. Never invent targets.
+- Downloading / installing Minecraft is a standard guided chain — when the user asks for it without naming a specific version, emit exactly: nav "/downloads" → click "game-install-latest" → click "create-instance-next" → click "create-instance-next" → click "create-instance-finish". If the user names a specific version, open "/downloads" and click that version's card instead (it is listed under visible controls).
 - If the request cannot be done, return empty steps: {{"say": "<polite line>", "steps": []}}.
+- If the request is AMBIGUOUS — several plausible targets, unclear which item / skin / value / instance the user means, or an irreversible action — do NOT guess. Ask back with a short question and 2-4 concise tappable options, and no steps: {{"say": "<short question, frog voice>", "ask": {{"question": "<the same question>", "options": ["<option 1>", "<option 2>", ...]}}, "steps": []}}. When the user answers (the answer appears as the next user turn in the replayed history), carry out the action then.
 - No markdown, no code fences, no explanation."#,
     click_cat = click_cat,
     nav_cat = nav_cat,
@@ -472,6 +493,38 @@ pub async fn route_frog_query(
     .trim()
     .to_string();
 
+  // A clarifying question ("which skin do you mean?") with tappable options.
+  // Options are trimmed, non-empty and capped at 4 short entries — they are
+  // rendered as chips, so anything longer would break the bubble layout.
+  let ask = parsed.get("ask").and_then(|v| v.as_object()).and_then(|a| {
+    let question = a
+      .get("question")
+      .and_then(|v| v.as_str())
+      .unwrap_or("")
+      .trim()
+      .chars()
+      .take(120)
+      .collect::<String>();
+    let mut options: Vec<String> = a
+      .get("options")
+      .and_then(|v| v.as_array())
+      .map(|arr| {
+        arr
+          .iter()
+          .filter_map(|o| o.as_str())
+          .map(|o| o.trim().chars().take(24).collect::<String>())
+          .filter(|o| !o.is_empty())
+          .collect()
+      })
+      .unwrap_or_default();
+    options.truncate(4);
+    if question.is_empty() {
+      None
+    } else {
+      Some(FrogAsk { question, options })
+    }
+  });
+
   // Validate every step against the allow-lists. Each action type is checked
   // against its own catalogue, so a hallucinating model can never drive the app
   // outside the curated action space. The frontend performs the remaining steps
@@ -571,5 +624,5 @@ pub async fn route_frog_query(
     })
     .unwrap_or_default();
 
-  Ok(FrogAgentRoute { say, steps })
+  Ok(FrogAgentRoute { say, steps, ask })
 }

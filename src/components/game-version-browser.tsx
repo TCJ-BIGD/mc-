@@ -197,6 +197,21 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
           isLoading={isLoading}
         />
 
+        <Button
+          size="sm"
+          variant="ghost"
+          className={styles.ghostBtn}
+          leftIcon={<Icon as={LuDownload} boxSize={4} />}
+          data-frog-target="game-install-latest"
+          isDisabled={!latestReleaseId}
+          onClick={() => {
+            const v = sortedVersions.find((x) => x.id === latestReleaseId);
+            if (v) onSelectVersion(v);
+          }}
+        >
+          {t("DownloadsPage.versionBrowser.installLatest")}
+        </Button>
+
         {onDownloadServer && (
           <Button
             size="sm"

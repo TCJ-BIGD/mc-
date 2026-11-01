@@ -3251,6 +3251,7 @@
   },
   "DownloadsPage": {
     "versionBrowser": {
+      "installLatest": "Installer la dernière version",
       "all": "Minecraft",
       "release": "Versions stables",
       "snapshot": "Snapshots",

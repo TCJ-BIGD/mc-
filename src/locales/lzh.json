@@ -3251,6 +3251,7 @@
   },
   "DownloadsPage": {
     "versionBrowser": {
+      "installLatest": "安裝當版",
       "all": "礦藝",
       "release": "當版",
       "snapshot": "預版",

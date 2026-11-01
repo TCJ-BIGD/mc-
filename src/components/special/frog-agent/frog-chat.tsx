@@ -24,6 +24,8 @@ interface Message {
   who: "me" | "frog";
   text: string;
   done?: string;
+  /** tappable clarifying options for an ambiguous request (ask flow) */
+  options?: string[];
 }
 
 interface FrogChatProps {
@@ -165,7 +167,13 @@ const FrogChat = ({
         seq.current += 1;
         setMessages((m) => [
           ...m,
-          { id: frogId, who: "frog", text: reply.say, done: reply.done },
+          {
+            id: frogId,
+            who: "frog",
+            text: reply.say,
+            done: reply.done,
+            options: reply.ask?.options,
+          },
         ]);
         setBusy(false);
         onBusy?.(false);
@@ -190,7 +198,7 @@ const FrogChat = ({
   const suggestions: string[] = uiText(lang, "suggestions");
 
   return (
-    <Box className={styles.panel}>
+    <Box className={styles.panel} data-frog-agent-ui>
       <Box className={styles.tail} bg={panelBg} />
       <Box
         bg={panelBg}
@@ -238,6 +246,38 @@ const FrogChat = ({
                 {m.text}
                 {m.done && <div className={styles.done}>{m.done}</div>}
               </div>
+              {/* clarifying options: tap one to answer the frog's question */}
+              {m.who === "frog" && m.options?.length ? (
+                <div className={styles.chips}>
+                  {m.options.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      className={styles.chip}
+                      style={{ background: chipBg }}
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.background = chipHoverBg)
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.background = chipBg)
+                      }
+                      onClick={() => {
+                        // one answer is enough — collapse the chips
+                        setMessages((all) =>
+                          all.map((msg) =>
+                            msg.id === m.id
+                              ? { ...msg, options: undefined }
+                              : msg
+                          )
+                        );
+                        submit(o);
+                      }}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
           ))}
 

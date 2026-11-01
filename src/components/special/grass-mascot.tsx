@@ -40,15 +40,24 @@ const isOnScreen = (el: Element): boolean => {
   );
 };
 
-/** wait until a `data-frog-target` node exists and is on screen (or time out).
- *  Re-checked every frame so the frog never aims at a control that has not
- *  finished rendering after a route change. */
-const waitForTarget = (id: string, timeoutMs = 2200): Promise<Element | null> =>
+/** wait until a `data-frog-target` node exists, is on screen AND is actually
+ *  pressable (not disabled — a version list still loading renders its button
+ *  in a disabled state, and clicking that would be a no-op). Re-checked every
+ *  frame so the frog never aims at a control that has not finished rendering
+ *  after a route change. */
+const waitForTarget = (id: string, timeoutMs = 4000): Promise<Element | null> =>
   new Promise((resolve) => {
     const start = performance.now();
     const tick = () => {
       const el = resolveFrogTarget(id);
-      if (el && isOnScreen(el)) return resolve(el);
+      const html = el as HTMLButtonElement | null;
+      const enabled =
+        !!html &&
+        !html.disabled &&
+        html.getAttribute("aria-disabled") !== "true" &&
+        html.getAttribute("disabled") !== "" &&
+        getComputedStyle(html).pointerEvents !== "none";
+      if (el && enabled && isOnScreen(el)) return resolve(el);
       if (performance.now() - start > timeoutMs) return resolve(null);
       requestAnimationFrame(tick);
     };

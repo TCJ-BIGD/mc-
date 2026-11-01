@@ -3251,6 +3251,7 @@
   },
   "DownloadsPage": {
     "versionBrowser": {
+      "installLatest": "最新版をインストール",
       "all": "Minecraft",
       "release": "正式版",
       "snapshot": "スナップショット",
