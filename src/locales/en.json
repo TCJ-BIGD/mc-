@@ -44,10 +44,6 @@
           "title": "mcmod-info-mirror",
           "description": "Provides Simplified Chinese translations for mod information"
         },
-        "scl": {
-          "title": "Swift Craft Launcher",
-          "description": "Thanks to the SCL developers for the ongoing communication and mutual inspiration with us"
-        },
         "sinter": {
           "title": "Sinter",
           "description": "Used as the interface font on Windows and Linux platforms, under the SIL License"

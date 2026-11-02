@@ -44,10 +44,6 @@
           "title": "mcmod-info-mirror",
           "description": "供模組資訊之簡化字譯"
         },
-        "scl": {
-          "title": "Swift Craft Launcher",
-          "description": "謝 SCL 諸君與我輩長相切磋。"
-        },
         "sinter": {
           "title": "Sinter",
           "description": "於 Windows、Linux 爲啟者介面之書體，依 SIL 之約而用。"
