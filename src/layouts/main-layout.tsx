@@ -48,7 +48,7 @@ const isSettingsRoute = (pathname: string) => pathname.startsWith("/settings");
 const MainLayout = ({ children }: MainLayoutProps) => {
   const router = useRouter();
   const isStandAlone = router.pathname.startsWith("/standalone");
-  const { config, update, bgImageSrc, isBgDarken } = useLauncherConfig();
+  const { config, update, bgImageSrc } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const { openGenericConfirmDialog } = useSharedModals();
 
@@ -287,8 +287,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       bgSize="cover"
       bgPosition="center"
       bgRepeat="no-repeat"
-      bgColor={isBgDarken ? "rgba(11, 18, 32, 0.55)" : "transparent"}
-      bgBlendMode={isBgDarken ? "darken" : "normal"}
       {...(config.basicInfo.osType === "linux" && linuxBorderStyle)}
       overflow="hidden"
     >

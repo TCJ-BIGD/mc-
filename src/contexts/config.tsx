@@ -31,7 +31,6 @@ interface LauncherConfigContextType {
   update: (path: string, value: any) => void;
   isZh: boolean; // value shortcut, true if language is zh-Hans / zh-Hant / lzh
   bgImageSrc: string;
-  isBgDarken: boolean;
   newerVersion: VersionMetaInfo;
   // other shared data associated with the launcher config.
   getJavaInfos: (sync?: boolean) => JavaInfo[] | undefined;
@@ -55,7 +54,6 @@ export const LauncherConfigContextProvider: React.FC<{
   const userSelectedColorMode = config.appearance.theme.colorMode;
 
   const bgImageSrc = BG_IMAGE_SRC;
-  const isBgDarken = colorMode === "dark";
 
   const [javaInfos, setJavaInfos] = useState<JavaInfo[]>();
   const [newerVersion, setNewerVersion] = useState<VersionMetaInfo>(
@@ -201,7 +199,6 @@ export const LauncherConfigContextProvider: React.FC<{
         update: handleUpdateLauncherConfig,
         isZh,
         bgImageSrc,
-        isBgDarken,
         newerVersion,
         getJavaInfos,
         handleCheckLauncherUpdate,
