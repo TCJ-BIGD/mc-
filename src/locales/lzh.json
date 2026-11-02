@@ -399,9 +399,6 @@
       "content": "誠欲清引快取乎？此舉不可復。"
     }
   },
-  "ComingSoonSign": {
-    "text": "此頁暫未啟，姑俟其後。"
-  },
   "CopyOrMoveModal": {
     "modal": {
       "header": "鈔或徙資項"
@@ -3145,25 +3142,6 @@
       "later": "稍後",
       "starUs": "點亮星標"
     }
-  },
-  "SyncConfigExportModal": {
-    "header": {
-      "title": "同調置設 - 錄出"
-    },
-    "label": {
-      "token": "令牌"
-    },
-    "helper": "將上述令牌輸入至待同調的裝置以畢同調",
-    "countdown": "{{seconds}} 秒後重整"
-  },
-  "SyncConfigImportModal": {
-    "header": {
-      "title": "同調置設 - 匯入"
-    },
-    "label": {
-      "token": "令牌"
-    },
-    "helper": "請書入需同調裝置生成的令牌"
   },
   "Tauri": {
     "windowTitle": {

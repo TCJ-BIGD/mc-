@@ -399,9 +399,6 @@
       "content": "¿Está seguro de que desea limpiar la caché de descarga? Esta acción no se puede deshacer."
     }
   },
-  "ComingSoonSign": {
-    "text": "Esta página no está disponible aún, ¡próximamente!"
-  },
   "CopyOrMoveModal": {
     "modal": {
       "header": "Copiar o Mover Recurso"
@@ -3145,25 +3142,6 @@
       "later": "Más tarde",
       "starUs": "Danos una estrella"
     }
-  },
-  "SyncConfigExportModal": {
-    "header": {
-      "title": "Sincronizar Configuración - Exportar"
-    },
-    "label": {
-      "token": "Token"
-    },
-    "helper": "Ingresa el token de arriba en el dispositivo al que deseas exportar",
-    "countdown": "{{seconds}} segundos hasta la actualización"
-  },
-  "SyncConfigImportModal": {
-    "header": {
-      "title": "Sincronizar Configuración - Importar"
-    },
-    "label": {
-      "token": "Token"
-    },
-    "helper": "Ingresa el token generado por el dispositivo del que deseas importar"
   },
   "Tauri": {
     "windowTitle": {

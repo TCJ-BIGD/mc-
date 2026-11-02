@@ -399,9 +399,6 @@
       "content": "Voulez-vous vraiment effacer le cache de téléchargement ? Cette action est irréversible."
     }
   },
-  "ComingSoonSign": {
-    "text": "Cette page n'est pas encore disponible, restez à l'écoute."
-  },
   "CopyOrMoveModal": {
     "modal": {
       "header": "Copier ou déplacer la ressource"
@@ -3145,25 +3142,6 @@
       "later": "Plus tard",
       "starUs": "Étoiler"
     }
-  },
-  "SyncConfigExportModal": {
-    "header": {
-      "title": "Synchronisation des paramètres - Exporter"
-    },
-    "label": {
-      "token": "Jeton"
-    },
-    "helper": "Saisissez ce jeton sur l'appareil à synchroniser pour terminer la synchronisation",
-    "countdown": "Actualisation dans {{seconds}} secondes"
-  },
-  "SyncConfigImportModal": {
-    "header": {
-      "title": "Synchronisation des paramètres - Importer"
-    },
-    "label": {
-      "token": "Jeton"
-    },
-    "helper": "Veuillez saisir le jeton généré par l'appareil à synchroniser"
   },
   "Tauri": {
     "windowTitle": {

@@ -399,9 +399,6 @@
       "content": "确定要清除下载缓存吗？此操作无法撤销。"
     }
   },
-  "ComingSoonSign": {
-    "text": "该页面暂未开放，敬请期待"
-  },
   "CopyOrMoveModal": {
     "modal": {
       "header": "复制或移动资源"
@@ -3145,25 +3142,6 @@
       "later": "稍后",
       "starUs": "点亮星标"
     }
-  },
-  "SyncConfigExportModal": {
-    "header": {
-      "title": "同步设置 - 导出"
-    },
-    "label": {
-      "token": "令牌"
-    },
-    "helper": "将上述令牌输入至待同步的设备以完成同步",
-    "countdown": "{{seconds}} 秒后刷新"
-  },
-  "SyncConfigImportModal": {
-    "header": {
-      "title": "同步设置 - 导入"
-    },
-    "label": {
-      "token": "令牌"
-    },
-    "helper": "请输入需同步设备生成的令牌"
   },
   "Tauri": {
     "windowTitle": {

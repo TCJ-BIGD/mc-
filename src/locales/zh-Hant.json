@@ -399,9 +399,6 @@
       "content": "確定要清除下載快取嗎？此操作無法復原。"
     }
   },
-  "ComingSoonSign": {
-    "text": "該頁面暫未開放，敬請期待"
-  },
   "CopyOrMoveModal": {
     "modal": {
       "header": "複製或移動資源"
@@ -3145,25 +3142,6 @@
       "later": "稍後",
       "starUs": "點亮星標"
     }
-  },
-  "SyncConfigExportModal": {
-    "header": {
-      "title": "同步設定 - 匯出"
-    },
-    "label": {
-      "token": "令牌"
-    },
-    "helper": "將上述令牌輸入至待同步的裝置以完成同步",
-    "countdown": "{{seconds}} 秒後重新整理"
-  },
-  "SyncConfigImportModal": {
-    "header": {
-      "title": "同步設定 - 匯入"
-    },
-    "label": {
-      "token": "令牌"
-    },
-    "helper": "請輸入需同步裝置生成的令牌"
   },
   "Tauri": {
     "windowTitle": {
