@@ -33,7 +33,7 @@ import { formatByteSize } from "@/utils/string";
 // window, remembers where it was left, and unfolds into a capsule that shows
 // what is downloading right now.
 const STORAGE_KEY = "sdcl.download-bubble.position";
-const COLLAPSED_SIZE = 46;
+const COLLAPSED_SIZE = 36;
 const CAPSULE_WIDTH = 288;
 const CAPSULE_HEIGHT = 52;
 const EDGE_MARGIN = 10;
@@ -323,21 +323,21 @@ export const DownloadIndicator: React.FC = () => {
   const accentColor = `var(--chakra-colors-${primaryColor}-500)`;
 
   const statusIcon = (
-    <Box position="relative" boxSize="30px">
+    <Box position="relative" boxSize="26px">
       <Center w="100%" h="100%">
         <Icon as={LuArrowDownToLine} boxSize={3.5} />
       </Center>
       {isAllCompleted && (
         <Box
           position="absolute"
-          bottom="1px"
-          right="3px"
+          bottom="0"
+          right="2px"
           opacity={showCheckIcon ? 1 : 0}
           transition="opacity 0.5s ease-in-out"
         >
           <Icon
             as={LuCheck}
-            boxSize={2.5}
+            boxSize={2}
             bgColor={accentColor}
             color="white"
             borderRadius="full"
@@ -348,12 +348,12 @@ export const DownloadIndicator: React.FC = () => {
       {hasError && (
         <Icon
           as={LuCircleAlert}
-          boxSize={2.5}
+          boxSize={2}
           bgColor="yellow.500"
           color="white"
           position="absolute"
-          bottom="5px"
-          right="3px"
+          bottom="4px"
+          right="2px"
           borderRadius="full"
         />
       )}
@@ -482,12 +482,12 @@ export const DownloadIndicator: React.FC = () => {
         ) : !isAllCompleted && !hasError ? (
           <CircularProgress
             color={`${primaryColor}.500`}
-            size="30px"
+            size="24px"
             value={percent}
           >
             <CircularProgressLabel>
               <Center w="100%">
-                <Icon as={LuArrowDownToLine} boxSize={3.5} />
+                <Icon as={LuArrowDownToLine} boxSize={3} />
               </Center>
             </CircularProgressLabel>
           </CircularProgress>
