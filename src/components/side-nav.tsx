@@ -24,21 +24,18 @@ import {
 } from "react-icons/lu";
 import { DownloadIndicator } from "@/components/download-indicator";
 import { useLauncherConfig } from "@/contexts/config";
-import { useTaskContext } from "@/contexts/task";
 import styles from "@/styles/side-nav.module.css";
 
 const SideNav = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { config } = useLauncherConfig();
-  const { tasks } = useTaskContext();
 
   const headNavStyle = config.appearance.theme.headNavStyle;
   const isNarrowLayout = useBreakpointValue({ base: true, lg: false }) ?? false;
   const isSimplified =
     headNavStyle === "simplified" ||
     (headNavStyle === "adaptive" && isNarrowLayout);
-  const isDownloadIndicatorShown = tasks.length > 0;
 
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -236,18 +233,10 @@ const SideNav = () => {
           })}
         </VStack>
 
-        {isDownloadIndicatorShown && (
-          <Flex
-            mt="auto"
-            pt={3}
-            justify="center"
-            // the mascot stands at the bottom of this rail and publishes its
-            // own height, so the progress ring steps over it
-            pb="var(--sdcl-mascot-clear, 0px)"
-          >
-            <DownloadIndicator />
-          </Flex>
-        )}
+        {/* The download bubble is a free-floating overlay that portals itself
+            onto <body> — it is mounted here only so it shares the shell's
+            lifetime, not because it belongs to the rail. */}
+        <DownloadIndicator />
       </Flex>
     </Box>
   );
