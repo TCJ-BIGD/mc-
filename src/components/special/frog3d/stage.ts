@@ -183,7 +183,7 @@ export class MascotStage {
     tz: 0,
     yaw: 0,
     tYaw: 0,
-    wait: 1.5 + Math.random() * 3,
+    wait: 3 + Math.random() * 4,
     bob: 0,
   };
   /** the frog's own facing, kept when the wander adds its turn on top */
@@ -556,16 +556,17 @@ export class MascotStage {
     const mood = this.mood;
 
     // --- idle life: an unprompted ribbit and an unprompted hop ------------
+    // (infrequent on purpose: constant croaking/hopping reads as hyperactive)
     if (!this.reduce) {
       if (this.croak > 0) this.croak = Math.max(0, this.croak - dt * 1.9);
       else if ((this.nextCroak -= dt) <= 0) {
         this.croak = 1;
-        this.nextCroak = 8 + Math.random() * 8;
+        this.nextCroak = 16 + Math.random() * 12;
       }
       if (this.hopT > 0) this.hopT = Math.max(0, this.hopT - dt * 2.1);
       else if ((this.nextHop -= dt) <= 0) {
         this.hopT = 1;
-        this.nextHop = 10 + Math.random() * 10;
+        this.nextHop = 20 + Math.random() * 16;
       }
     }
     // a ribbit is open-close-open, not a single swell
@@ -586,7 +587,7 @@ export class MascotStage {
       b.pitch,
       (mood === "thinking" ? 0.05 : wide ? -0.09 : 0) + croak * 0.16
     );
-    b.lift = hop * 1.5;
+    b.lift = hop * 1.0;
     b.mouth = Math.max(croak, wide * 0.55, this.strikeOpen);
 
     // --- blink: a lid closing over the eye --------------------------------
@@ -606,6 +607,12 @@ export class MascotStage {
     for (const lid of this.frog.lids) {
       lid.up.scale.y = Math.max(0.0001, shut);
       lid.down.scale.y = Math.max(0.0001, b.lidDown);
+      // A fully-open lid is a 0.0001-thin shell lying 0.0024 voxel below the
+      // socket's top / bottom face — at that separation the two surfaces
+      // z-fight and the whole eye area shimmers. Hide the shells unless the
+      // lid is actually closing.
+      lid.up.visible = shut > 0.03;
+      lid.down.visible = b.lidDown > 0.03;
     }
 
     // --- eyes: widen on surprise, irises follow the pointer ---------------
@@ -613,10 +620,10 @@ export class MascotStage {
       e.scale.set(1 + b.widen * 0.12, 1 + b.widen * 0.15, 1)
     );
 
-    /* Where it wants to look: mostly the pointer, plus a slow drift so that a
-       mouse sitting still still leaves the frog glancing around. Eyes snap to
-       a new spot fast (saccade) and settle slow — that asymmetry is most of
-       what reads as "attentive". */
+    /* Where it wants to look: the pointer, with only a whisper of idle drift
+       so a mouse sitting still still reads as alive. Eyes snap to a new spot
+       fast (saccade) and settle slow — that asymmetry is most of what reads
+       as "attentive". */
     /* Mid-strike the frog is not watching the mouse — it is locked on the
        thing it is about to lick. Screen y grows downwards, so it is negated. */
     const locked = this.strike.active;
@@ -625,14 +632,17 @@ export class MascotStage {
         ? this.strike.dirX
         : Math.max(
             -1,
-            Math.min(1, this.pointer.x * 0.85 + Math.sin(t * 0.53) * 0.22)
+            Math.min(1, this.pointer.x + Math.sin(t * 0.37) * 0.08)
           )) * PUPIL_TRAVEL.x;
     const wantY =
       (locked
         ? -this.strike.dirY
         : Math.max(
             -1,
-            Math.min(1, -this.pointer.y * 0.7 + Math.sin(t * 0.41 + 0.7) * 0.14)
+            Math.min(
+              1,
+              -this.pointer.y * 0.85 + Math.sin(t * 0.29 + 0.7) * 0.05
+            )
           )) * PUPIL_TRAVEL.y;
     const jump = Math.abs(wantX - this.look.x) > 0.22 ? 15 : 6;
     const k = Math.min(1, dt * jump);
@@ -671,13 +681,13 @@ export class MascotStage {
     const dist = Math.hypot(dx, dz);
 
     if (dist > 0.08) {
-      const k = Math.min(1, dt * 2.2);
+      const k = Math.min(1, dt * 1.5);
       w.x += dx * k;
       w.z += dz * k;
       w.tYaw = Math.max(-0.55, Math.min(0.55, Math.atan2(dx, dz) * 0.5));
-      // a frog doesn't glide, it bobs along
-      w.bob = Math.abs(Math.sin(this.clockT * 11)) * 0.26;
-      w.wait = 2.2 + Math.random() * 4;
+      // a frog doesn't glide, it bobs along — gently, not pogo-stick
+      w.bob = Math.abs(Math.sin(this.clockT * 7)) * 0.12;
+      w.wait = 3.5 + Math.random() * 5;
     } else {
       w.bob += (0 - w.bob) * Math.min(1, dt * 6);
       w.tYaw += (0 - w.tYaw) * Math.min(1, dt * 1.6);
@@ -738,7 +748,7 @@ export class MascotStage {
     frog.rotation.x = -ly * lunge * 0.18;
 
     // squash & stretch on landing, plus a slow idle breath
-    const breath = this.reduce ? 0 : Math.sin(t * 2.1) * 0.012;
+    const breath = this.reduce ? 0 : Math.sin(t * 2.1) * 0.008;
     const sq = this.squash;
     // ...and stretched along the leap, so the launch reads as a real push
     const stretch = Math.max(0, lunge) * 0.16;
@@ -755,14 +765,20 @@ export class MascotStage {
     this.animateFace(dt, t);
 
     if (!this.reduce) {
+      // gentle sway only — plus a real head-turn toward the pointer so the
+      // frog visibly watches the mouse instead of glancing around
       this.frog.head.rotation.x =
-        Math.sin(t * 1.3) * 0.028 - 0.01 + nodOffset + this.blend.pitch;
+        Math.sin(t * 0.9) * 0.014 -
+        0.005 +
+        nodOffset +
+        this.blend.pitch +
+        this.pointer.y * 0.14;
       this.frog.head.rotation.y =
-        Math.sin(t * 0.7) * 0.05 + this.pointer.x * 0.1 + lx * lunge * 0.3;
-      this.frog.head.position.y = FROG_HEAD_Y + Math.sin(t * 2.1 + 0.5) * 0.045;
+        Math.sin(t * 0.5) * 0.028 + this.pointer.x * 0.22 + lx * lunge * 0.3;
+      this.frog.head.position.y = FROG_HEAD_Y + Math.sin(t * 2.1 + 0.5) * 0.022;
       this.frog.head.rotation.z = this.blend.tilt;
       // the frog breathes with its whole body, not just its chest
-      this.frog.body.rotation.y = Math.sin(t * 0.6) * 0.022;
+      this.frog.body.rotation.y = Math.sin(t * 0.6) * 0.012;
     } else if (this.nod > 0) {
       this.frog.head.rotation.x = nodOffset;
     }

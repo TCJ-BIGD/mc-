@@ -340,7 +340,9 @@ const buildEye = (
     boxGeo([EYE_W * 0.54, EYE_H * 0.56, 0.5]),
     tileMaterial(p.iris)
   );
-  iris.position.set(0, 0, bulgeZ + 0.15);
+  // 0.2 clear of the sclera's front face (z 2.85): anything closer than ~0.1
+  // voxel z-fights at glancing angles and the eye area shimmers
+  iris.position.set(0, 0, bulgeZ + 0.25);
   pupil.add(iris);
 
   const dot = new THREE.Mesh(
