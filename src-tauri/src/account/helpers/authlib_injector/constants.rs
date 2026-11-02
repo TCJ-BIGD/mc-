@@ -1,9 +1,5 @@
 pub static AUTHLIB_INJECTOR_JAR_NAME: &str = "authlib-injector.jar";
-pub static PRESET_AUTH_SERVERS: [&str; 3] = [
-  "https://skin.mc.sjtu.cn/api/yggdrasil",
-  "https://skin.mualliance.ltd/api/yggdrasil",
-  "https://littleskin.cn/api/yggdrasil",
-];
+pub static PRESET_AUTH_SERVERS: [&str; 1] = ["https://skin.mc.sjtu.cn/api/yggdrasil"];
 pub static SCOPE: &str =
   "openid offline_access Yggdrasil.PlayerProfiles.Select Yggdrasil.Server.Join";
 
