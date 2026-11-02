@@ -4,7 +4,7 @@ import { useSharedModals } from "@/contexts/shared-modal";
 import useDeepLink from "@/hooks/deep-link";
 import useKeyboardShortcut from "@/hooks/keyboard-shortcut";
 
-// Handle global keyboard shortcuts, DnD events, etc.
+// Handle global keyboard shortcuts, deeplinks, etc.
 const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -27,30 +27,6 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
   }, [isStandAlone, openSharedModal]);
 
   useKeyboardShortcut(spotlightShortcuts, openSpotlightSearch);
-
-  // ------------------- Drag and Drops -------------------
-
-  // Disabled for now to avoid competing with the global file-drop flow.
-  // KNOWN ISSUE: https://github.com/tauri-apps/tauri/issues/14055
-
-  // const addAuthServerByDnD = useCallback(
-  //   (data: string) => {
-  //     const prefix = "authlib-injector:yggdrasil-server:";
-  //     if (data.startsWith(prefix)) {
-  //       const url = data.slice(prefix.length);
-  //       const decodeUrl = decodeURIComponent(url);
-  //       if (!isStandAlone && decodeUrl)
-  //         openSharedModal("add-auth-server", { presetUrl: decodeUrl });
-  //     }
-  //   },
-  //   [isStandAlone, openSharedModal]
-  // );
-  //
-  // useDragAndDrop({
-  //   onDrop: addAuthServerByDnD,
-  // });
-
-  // File drops are now handled by FileDnDOverlay.
 
   // ---------------------- Deeplinks ---------------------
 

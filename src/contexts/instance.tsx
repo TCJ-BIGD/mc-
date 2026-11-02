@@ -597,11 +597,6 @@ export const InstanceContextProvider: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instanceId]);
 
-  // const getInstanceGameConfig = useGetState(
-  //   instanceGameConfig,
-  //   handleRetrieveInstanceGameConfig
-  // );
-
   return (
     <InstanceContext.Provider
       value={{

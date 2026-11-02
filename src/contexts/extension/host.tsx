@@ -1858,30 +1858,6 @@ export const useExtensionHost = (): ExtensionHostContextType => {
   return context;
 };
 
-// export const useExtensionHostState = <T,>(
-//   scope: string,
-//   key: string,
-//   initialValue: T
-// ) => {
-//   const { stateStore } = useExtensionHost();
-//   const initialRef = useRef(initialValue);
-
-//   const value = useSyncExternalStore(
-//     (listener) => stateStore.subscribe(scope, key, listener),
-//     () => stateStore.getValue(scope, key, initialRef.current),
-//     () => initialRef.current
-//   );
-
-//   const setValue = useCallback(
-//     (nextValue: React.SetStateAction<T>) => {
-//       stateStore.setValue(scope, key, nextValue, initialRef.current);
-//     },
-//     [key, scope, stateStore]
-//   );
-
-//   return [value, setValue] as const;
-// };
-
 declare global {
   interface Window {
     registerExtension?: ExtensionRegistrationFunction;
