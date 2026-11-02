@@ -30,6 +30,7 @@ import {
   useFileDnD,
 } from "@/components/special/file-dnd-overlay";
 import GrassMascot from "@/components/special/grass-mascot";
+import LoadFailedPage from "@/components/special/load-failed";
 import WindowTitlebar from "@/components/window-titlebar";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
@@ -272,12 +273,22 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("splash");
 
-  if (
-    clientEnv === "ssr" ||
-    (clientEnv === "tauri" && config.mocked) ||
-    devSplashPreview
-  )
-    return <BootLogo />;
+  // `devFrogPreview` is a dev-only escape hatch (?frog=1) to inspect the
+  // load-failed fun page (playable pixel frog runner) in a browser. Like the
+  // splash gate it must only fire AFTER `clientEnv` resolves, otherwise the
+  // server (no `window`) and the first client render would diverge and React
+  // would throw a hydration error.
+  const devFrogPreview =
+    isDev &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("frog");
+
+  // First pass (server + hydration) always renders the splash so both sides
+  // agree. The real environment is resolved in an effect, after hydration.
+  if (clientEnv === "ssr") return <BootLogo />;
+  if (devFrogPreview) return <LoadFailedPage />;
+  if (clientEnv === "tauri" && config.mocked) return <BootLogo />;
+  if (devSplashPreview) return <BootLogo />;
 
   return (
     <Flex

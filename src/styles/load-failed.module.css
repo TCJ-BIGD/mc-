@@ -1,0 +1,40 @@
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 35%, #18233b 0%, #0b1220 70%);
+  user-select: none;
+  overflow: hidden;
+}
+
+.title {
+  color: #eaf2ff;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.sub {
+  color: #9fb3d1;
+  font-size: 14px;
+  text-align: center;
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.canvasWrap {
+  width: 100%;
+  max-width: 640px;
+  padding: 0 8px;
+}
+
+.retry {
+  margin-top: 4px;
+}
