@@ -344,17 +344,6 @@
           "description": "Fijado al fondo de la página de inicio; no se puede cambiar."
         }
       }
-    },
-    "accessibility": {
-      "title": "Accesibilidad de Pantalla",
-      "settings": {
-        "invertColors": {
-          "title": "Invertir Colores"
-        },
-        "enhanceContrast": {
-          "title": "Mejorar Contraste"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {

@@ -229,19 +229,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     }
   }, [config.appearance.font.fontSize]);
 
-  const getGlobalExtraStyle = (config: any) => {
-    const isInvertColors = config.appearance.accessibility.invertColors;
-    const enhanceContrast = config.appearance.accessibility.enhanceContrast;
-
-    const filters = [];
-    if (isInvertColors) filters.push("invert(1)");
-    if (enhanceContrast) filters.push("contrast(1.2)");
-
-    return {
-      filter: filters.length > 0 ? filters.join(" ") : "none",
-    };
-  };
-
   const standaloneBgColor = useColorModeValue(
     "white",
     "var(--chakra-colors-gray-900)"
@@ -261,7 +248,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         overflow="hidden"
         {...(config.basicInfo.osType === "linux" && linuxBorderStyle)}
         style={{
-          ...getGlobalExtraStyle(config),
           backgroundColor: standaloneBgColor,
         }}
       >
@@ -305,7 +291,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       bgBlendMode={isBgDarken ? "darken" : "normal"}
       {...(config.basicInfo.osType === "linux" && linuxBorderStyle)}
       overflow="hidden"
-      style={getGlobalExtraStyle(config)}
     >
       <WindowTitlebar />
       <Box position="relative" display="flex" flex="1" minH={0}>

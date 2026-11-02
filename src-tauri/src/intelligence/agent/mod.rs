@@ -167,8 +167,6 @@ const CLICK_TARGETS: &[(&str, &str)] = &[
   ("accent-purple", "外观 → 主题色：紫"),
   ("accent-pink", "外观 → 主题色：粉"),
   ("accent-gray", "外观 → 主题色：灰"),
-  ("invertColors", "外观 → 开关「反色」"),
-  ("enhanceContrast", "外观 → 开关「增强对比度」"),
   // --- mascot skins ---
   ("block-grass", "吉祥物 → 方块皮肤：草方块"),
   ("block-dirt", "吉祥物 → 方块皮肤：泥土"),

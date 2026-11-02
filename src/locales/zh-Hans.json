@@ -344,17 +344,6 @@
           "description": "固定使用启动页的背景图，不可更换"
         }
       }
-    },
-    "accessibility": {
-      "title": "辅助显示",
-      "settings": {
-        "invertColors": {
-          "title": "反转颜色"
-        },
-        "enhanceContrast": {
-          "title": "增强对比度"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {

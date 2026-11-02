@@ -6,7 +6,6 @@ import {
   SliderFilledTrack,
   SliderThumb,
   SliderTrack,
-  Switch,
   Text,
   VStack,
 } from "@chakra-ui/react";
@@ -246,47 +245,6 @@ const AppearanceSettingsPage = () => {
             "AppearanceSettingsPage.background.settings.fixed.description"
           ),
           children: <FixedBackground />,
-        },
-      ],
-    },
-    {
-      title: t("AppearanceSettingsPage.accessibility.title"),
-      items: [
-        {
-          title: t(
-            "AppearanceSettingsPage.accessibility.settings.invertColors.title"
-          ),
-          children: (
-            <Switch
-              colorScheme={primaryColor}
-              data-frog-target="invertColors"
-              isChecked={appearanceConfigs.accessibility.invertColors}
-              onChange={(e) => {
-                update(
-                  "appearance.accessibility.invertColors",
-                  e.target.checked
-                );
-              }}
-            />
-          ),
-        },
-        {
-          title: t(
-            "AppearanceSettingsPage.accessibility.settings.enhanceContrast.title"
-          ),
-          children: (
-            <Switch
-              colorScheme={primaryColor}
-              data-frog-target="enhanceContrast"
-              isChecked={appearanceConfigs.accessibility.enhanceContrast}
-              onChange={(e) => {
-                update(
-                  "appearance.accessibility.enhanceContrast",
-                  e.target.checked
-                );
-              }}
-            />
-          ),
         },
       ],
     },

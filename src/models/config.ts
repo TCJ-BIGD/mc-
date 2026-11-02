@@ -110,10 +110,6 @@ export interface LauncherConfig {
       randomCustom: boolean;
       autoDarken: boolean;
     };
-    accessibility: {
-      invertColors: boolean;
-      enhanceContrast: boolean;
-    };
     mascot: {
       blockSkin: string;
       frogSkin: string;
@@ -314,10 +310,6 @@ export const defaultConfig: LauncherConfig = {
       choice: "%built-in:HeroBlue",
       randomCustom: false,
       autoDarken: false,
-    },
-    accessibility: {
-      invertColors: false,
-      enhanceContrast: false,
     },
     mascot: {
       blockSkin: "grass",

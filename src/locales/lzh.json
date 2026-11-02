@@ -344,17 +344,6 @@
           "description": "固定用首頁之圖，不可更易。"
         }
       }
-    },
-    "accessibility": {
-      "title": "輔示",
-      "settings": {
-        "invertColors": {
-          "title": "反色"
-        },
-        "enhanceContrast": {
-          "title": "益其對比"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {

@@ -344,17 +344,6 @@
           "description": "Fixé à l'illustration de la page de lancement ; non modifiable."
         }
       }
-    },
-    "accessibility": {
-      "title": "Accessibilité",
-      "settings": {
-        "invertColors": {
-          "title": "Inverser les couleurs"
-        },
-        "enhanceContrast": {
-          "title": "Augmenter le contraste"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {

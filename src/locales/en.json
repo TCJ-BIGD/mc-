@@ -344,17 +344,6 @@
           "description": "Fixed to the launch page artwork; it cannot be changed."
         }
       }
-    },
-    "accessibility": {
-      "title": "Display Accessibility",
-      "settings": {
-        "invertColors": {
-          "title": "Invert Colors"
-        },
-        "enhanceContrast": {
-          "title": "Enhance Contrast"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {

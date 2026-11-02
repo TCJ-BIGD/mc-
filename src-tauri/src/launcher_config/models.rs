@@ -298,10 +298,6 @@ structstruck::strike! {
         pub random_custom: bool,
         pub auto_darken: bool,
       },
-      pub accessibility: struct {
-        pub invert_colors: bool,
-        pub enhance_contrast: bool,
-      },
       pub mascot: struct MascotConfig {
         #[default = "grass"]
         pub block_skin: String,

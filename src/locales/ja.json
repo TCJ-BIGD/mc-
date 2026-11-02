@@ -344,17 +344,6 @@
           "description": "起動ページの背景に固定されます（変更できません）。"
         }
       }
-    },
-    "accessibility": {
-      "title": "アクセシビリティ表示",
-      "settings": {
-        "invertColors": {
-          "title": "色反転"
-        },
-        "enhanceContrast": {
-          "title": "コントラスト強化"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {

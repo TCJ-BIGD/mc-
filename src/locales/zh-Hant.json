@@ -344,17 +344,6 @@
           "description": "固定使用啟動頁的背景圖，不可更換"
         }
       }
-    },
-    "accessibility": {
-      "title": "無障礙顯示",
-      "settings": {
-        "invertColors": {
-          "title": "反轉顏色"
-        },
-        "enhanceContrast": {
-          "title": "增強對比度"
-        }
-      }
     }
   },
   "ChangeLoaderModal": {
