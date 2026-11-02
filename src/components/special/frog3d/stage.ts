@@ -772,9 +772,9 @@ export class MascotStage {
         0.005 +
         nodOffset +
         this.blend.pitch +
-        this.pointer.y * 0.14;
+        this.pointer.y * 0.3;
       this.frog.head.rotation.y =
-        Math.sin(t * 0.5) * 0.028 + this.pointer.x * 0.22 + lx * lunge * 0.3;
+        Math.sin(t * 0.5) * 0.028 + this.pointer.x * 0.48 + lx * lunge * 0.3;
       this.frog.head.position.y = FROG_HEAD_Y + Math.sin(t * 2.1 + 0.5) * 0.022;
       this.frog.head.rotation.z = this.blend.tilt;
       // the frog breathes with its whole body, not just its chest
@@ -796,8 +796,8 @@ export class MascotStage {
 
     // subtle parallax on the whole assembly — the "living object" feel
     if (!this.reduce) {
-      this.pivot.rotation.y = PIVOT_YAW + this.pointer.x * 0.05;
-      this.pivot.rotation.x = PIVOT_PITCH - this.pointer.y * 0.028;
+      this.pivot.rotation.y = PIVOT_YAW + this.pointer.x * 0.12;
+      this.pivot.rotation.x = PIVOT_PITCH - this.pointer.y * 0.07;
       this.layout();
     }
 
