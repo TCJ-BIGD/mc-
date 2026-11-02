@@ -1396,6 +1396,7 @@
     }
   },
   "HeadNavBar": {
+    "goBack": "復上級",
     "navList": {
       "launch": "啟",
       "instances": "例",

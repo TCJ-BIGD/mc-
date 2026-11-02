@@ -1396,6 +1396,7 @@
     }
   },
   "HeadNavBar": {
+    "goBack": "Go back",
     "navList": {
       "home": "Home",
       "downloads": "Downloads",

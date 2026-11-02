@@ -1396,6 +1396,7 @@
     }
   },
   "HeadNavBar": {
+    "goBack": "Volver",
     "navList": {
       "launch": "Iniciar",
       "instances": "Juegos",

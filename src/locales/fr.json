@@ -1396,6 +1396,7 @@
     }
   },
   "HeadNavBar": {
+    "goBack": "Retour",
     "navList": {
       "launch": "Lancer",
       "instances": "Instances",

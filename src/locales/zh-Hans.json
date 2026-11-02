@@ -1396,6 +1396,7 @@
     }
   },
   "HeadNavBar": {
+    "goBack": "返回上一级",
     "navList": {
       "launch": "启动",
       "instances": "实例",

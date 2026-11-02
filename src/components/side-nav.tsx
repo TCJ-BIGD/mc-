@@ -18,6 +18,7 @@ import {
   LuBookOpen,
   LuCircleUserRound,
   LuCompass,
+  LuHouse,
   LuSettings,
   LuWrench,
 } from "react-icons/lu";
@@ -52,18 +53,7 @@ const SideNav = () => {
     }>
   >(
     () => [
-      {
-        key: "downloads",
-        icon: LuArrowDownToLine,
-        label: "downloads",
-        path: "/downloads",
-      },
-      {
-        key: "settings",
-        icon: LuSettings,
-        label: "settings",
-        path: "/settings",
-      },
+      { key: "home", icon: LuHouse, label: "home", path: "/launch" },
       {
         key: "accounts",
         icon: LuCircleUserRound,
@@ -71,10 +61,10 @@ const SideNav = () => {
         path: "/accounts",
       },
       {
-        key: "discover",
-        icon: LuCompass,
-        label: "discover",
-        path: "/discover",
+        key: "downloads",
+        icon: LuArrowDownToLine,
+        label: "downloads",
+        path: "/downloads",
       },
       { key: "toolbox", icon: LuWrench, label: "toolbox", path: "/toolbox" },
       {
@@ -82,6 +72,18 @@ const SideNav = () => {
         icon: LuBookOpen,
         label: "tutorial",
         path: "/tutorial",
+      },
+      {
+        key: "discover",
+        icon: LuCompass,
+        label: "discover",
+        path: "/discover",
+      },
+      {
+        key: "settings",
+        icon: LuSettings,
+        label: "settings",
+        path: "/settings",
       },
     ],
     []
@@ -115,6 +117,16 @@ const SideNav = () => {
       } else {
         router.push(target.path);
       }
+    }
+  };
+
+  // The brand mark steps back one page. Home already has its own tab, so
+  // pointing the logo at the launch page as well just duplicated it.
+  const handleBrandClick = () => {
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/launch");
     }
   };
 
@@ -159,11 +171,11 @@ const SideNav = () => {
             spacing={2.5}
             as="button"
             type="button"
-            onClick={() => router.push("/launch")}
+            onClick={handleBrandClick}
             cursor="pointer"
             role="tab"
-            aria-label={t("HeadNavBar.navList.home")}
-            title={t("HeadNavBar.navList.home")}
+            aria-label={t("HeadNavBar.goBack")}
+            title={t("HeadNavBar.goBack")}
           >
             <Image
               src="/images/icons/Logo_sdcl.svg"
