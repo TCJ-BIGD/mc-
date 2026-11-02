@@ -34,8 +34,8 @@ import {
   LuShapes,
   LuSquareLibrary,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem } from "@/components/common/option-item";
 import { useLauncherConfig } from "@/contexts/config";
 import { useInstanceSharedData } from "@/contexts/instance";
@@ -213,7 +213,7 @@ export const InstanceScreenshotsWidget = () => {
     >
       {isLoading ? (
         <Center mt={4}>
-          <BeatLoader size={8} color="gray" />
+          <LoadingSpinner size={8} color="gray" />
         </Center>
       ) : hasScreenshots ? (
         <Image
@@ -286,7 +286,7 @@ export const InstanceModsWidget = () => {
       <VStack align="stretch" w="100%" spacing={3} zIndex={998}>
         {isLoading ? (
           <Center mt={4}>
-            <BeatLoader size={8} color="gray" />
+            <LoadingSpinner size={8} color="gray" />
           </Center>
         ) : localMods.length > 0 ? (
           <>
@@ -370,7 +370,7 @@ export const InstanceLastPlayedWidget = () => {
     >
       {isLoading ? (
         <Center mt={4}>
-          <BeatLoader size={8} color="gray" />
+          <LoadingSpinner size={8} color="gray" />
         </Center>
       ) : lastPlayedWorld ? (
         <VStack spacing={3} alignItems="flex-start" w="full" zIndex={998}>

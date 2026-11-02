@@ -20,8 +20,8 @@ import {
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCircleX, LuTriangleAlert } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import SelectableCard from "@/components/common/selectable-card";
@@ -277,7 +277,7 @@ const ImportAccountInfoModal: React.FC<ImportAccountInfoModalProps> = ({
             <VStack overflow="auto" align="stretch" spacing={4} flex="1">
               {isRetrieving ? (
                 <Center h="100%">
-                  <BeatLoader size={16} color="gray" />
+                  <LoadingSpinner size={16} color="gray" />
                 </Center>
               ) : (
                 <>

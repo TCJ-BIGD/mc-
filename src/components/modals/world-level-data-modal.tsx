@@ -14,8 +14,8 @@ import {
 } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import TreeView, {
   StructTreeNodeData,
   buildStructTreeNodes,
@@ -123,7 +123,7 @@ const WorldLevelDataModal: React.FC<WorldLevelDataModalProps> = ({
           {!levelData && !isLoading && <Empty withIcon={false} size="sm" />}
           {isLoading && (
             <Center>
-              <BeatLoader size={16} color="gray" />
+              <LoadingSpinner size={16} color="gray" />
             </Center>
           )}
         </ModalBody>

@@ -34,8 +34,8 @@ import {
   LuUpload,
   LuUserRoundPen,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItemProps } from "@/components/common/option-item";
 import { VirtualOptionItemGroup } from "@/components/common/option-item-virtual";
 import DownloadSpecificResourceModal from "@/components/modals/download-specific-resource-modal";
@@ -693,7 +693,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
               ))
             ) : (
               <MenuItemOption isDisabled px={0}>
-                <BeatLoader size={8} />
+                <LoadingSpinner size={8} />
               </MenuItemOption>
             )
           }
@@ -761,7 +761,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       <Box flexGrow={1} w="100%" overflowX="hidden">
         {isLoadingResourceList ? (
           <VStack mt={8}>
-            <BeatLoader size={16} color="gray" />
+            <LoadingSpinner size={16} color="gray" />
           </VStack>
         ) : listError ? (
           <VStack mt={10} spacing={3} px={4} textAlign="center">

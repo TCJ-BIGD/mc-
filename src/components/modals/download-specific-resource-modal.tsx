@@ -39,9 +39,9 @@ import {
   LuRefreshCw,
   LuUpload,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { MenuSelector } from "@/components/common/menu-selector";
 import NavMenu from "@/components/common/nav-menu";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
@@ -805,7 +805,7 @@ const DownloadSpecificResourceModal: React.FC<
           </HStack>
           {isGameVersionListLoading || isVersionPacksLoading ? (
             <VStack mt={8}>
-              <BeatLoader size={16} color="gray" />
+              <LoadingSpinner size={16} color="gray" />
             </VStack>
           ) : (
             (() => {

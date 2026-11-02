@@ -2,9 +2,9 @@ import { Center, HStack, Text } from "@chakra-ui/react";
 import { Masonry } from "masonic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { Section } from "@/components/common/section";
 import PosterCard from "@/components/poster-card";
 import { NewsPostRequest, NewsPostSummary } from "@/models/news-post";
@@ -127,7 +127,7 @@ export const MinecraftNewsPage = () => {
     >
       {isLoading && visiblePosts.length === 0 ? (
         <Center mt={8}>
-          <BeatLoader size={16} color="gray" />
+          <LoadingSpinner size={16} color="gray" />
         </Center>
       ) : visiblePosts.length === 0 ? (
         <Empty withIcon={false} size="sm" />
@@ -144,7 +144,7 @@ export const MinecraftNewsPage = () => {
 
           <Center mt={8} ref={loadMoreRef} minH="32px">
             {isLoading && visiblePosts.length > 0 ? (
-              <BeatLoader size={16} color="gray" />
+              <LoadingSpinner size={16} color="gray" />
             ) : !hasMore ? (
               <Text fontSize="xs" className="secondary-text">
                 {t("DiscoverCommunityNewsPage.noMore")}

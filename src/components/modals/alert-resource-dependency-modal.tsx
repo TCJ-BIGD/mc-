@@ -17,7 +17,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuDownload, LuGlobe, LuUpload } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem } from "@/components/common/option-item";
 import { useLauncherConfig } from "@/contexts/config";
 import { useSharedModals } from "@/contexts/shared-modal";
@@ -226,7 +226,7 @@ const AlertResourceDependencyModal: React.FC<
         >
           {isLoading ? (
             <VStack mt={8}>
-              <BeatLoader size={16} color="gray" />
+              <LoadingSpinner size={16} color="gray" />
             </VStack>
           ) : (
             <VStack

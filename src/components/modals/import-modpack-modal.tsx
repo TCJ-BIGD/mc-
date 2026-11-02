@@ -14,7 +14,7 @@ import {
 import { t } from "i18next";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BeatLoader } from "react-spinners";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import {
   OptionItemGroup,
   OptionItemGroupProps,
@@ -207,7 +207,7 @@ const ImportModpackModal: React.FC<ImportModpackModalProps> = ({
         <ModalBody h="100%">
           {isPageLoading ? (
             <Center h="100%">
-              <BeatLoader size={16} color="gray" />
+              <LoadingSpinner size={16} color="gray" />
             </Center>
           ) : (
             <VStack w="100%" spacing={4}>

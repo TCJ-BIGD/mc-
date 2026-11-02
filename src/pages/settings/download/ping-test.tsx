@@ -2,8 +2,8 @@ import { HStack, Tag, TagLabel, VStack } from "@chakra-ui/react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuX } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import { UtilsService } from "@/services/utils";
@@ -127,7 +127,7 @@ const PingTestPage = () => {
                 title: t(`PingTestPage.PingServerList.${id}`),
                 description: url,
                 children: status.loading ? (
-                  <BeatLoader size={6} color="grey" />
+                  <LoadingSpinner size={6} color="grey" />
                 ) : (
                   <Tag
                     colorScheme={

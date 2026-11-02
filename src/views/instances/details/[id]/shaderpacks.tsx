@@ -14,10 +14,10 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuChevronRight, LuHaze } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import { WrapCardGroup } from "@/components/common/wrap-card";
@@ -253,7 +253,7 @@ const InstanceShaderPacksPage = () => {
       >
         {isLoading ? (
           <Center mt={4}>
-            <BeatLoader size={16} color="gray" />
+            <LoadingSpinner size={16} color="gray" />
           </Center>
         ) : shaderPacks.length > 0 ? (
           <OptionItemGroup

@@ -28,7 +28,7 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuX } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import SelectInstanceModal from "@/components/modals/select-instance-modal";
 import SelectPlayerModal from "@/components/modals/select-player-modal";
 import { useLauncherConfig } from "@/contexts/config";
@@ -408,7 +408,7 @@ const LaunchProcessModal: React.FC<LaunchProcessModalProps> = ({
                           {t(`LaunchProcessModal.step.${step.label}`)}
                         </Text>
                         {index === activeStep && !errorPaused && (
-                          <BeatLoader size={12} color="gray" />
+                          <LoadingSpinner size={12} color="gray" />
                         )}
                       </HStack>
                     </StepTitle>

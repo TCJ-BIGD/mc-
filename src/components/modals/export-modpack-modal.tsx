@@ -24,9 +24,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaInfinity } from "react-icons/fa6";
 import { SiModrinth } from "react-icons/si";
-import { BeatLoader } from "react-spinners";
 import Editable from "@/components/common/editable";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import {
   OptionItemGroup,
   OptionItemGroupProps,
@@ -422,7 +422,7 @@ const ExportModpackModal: React.FC<ExportModpackModalProps> = ({
         <Box key="included-files-tree" w="100%" maxH="xs" overflowY="auto">
           {isFileListLoading ? (
             <Center py={4}>
-              <BeatLoader size={10} color="gray" />
+              <LoadingSpinner size={10} color="gray" />
             </Center>
           ) : fileTree.length > 0 ? (
             <TreeView

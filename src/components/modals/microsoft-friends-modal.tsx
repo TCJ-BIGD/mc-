@@ -31,8 +31,8 @@ import {
   LuUserRoundPlus,
   LuX,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItemGroup } from "@/components/common/option-item";
 import PlayerAvatar from "@/components/player-avatar";
 import { useLauncherConfig } from "@/contexts/config";
@@ -444,7 +444,7 @@ const MicrosoftFriendsModal: React.FC<MicrosoftFriendsModalProps> = ({
 
             {isListLoading ? (
               <Center flex={1} minH={0}>
-                <BeatLoader size={16} color="gray" />
+                <LoadingSpinner size={16} color="gray" />
               </Center>
             ) : (
               <VStack

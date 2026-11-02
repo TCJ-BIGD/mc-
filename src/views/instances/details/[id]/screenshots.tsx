@@ -11,8 +11,8 @@ import router from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuEllipsis } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { Section } from "@/components/common/section";
 import { WrapCardGroup } from "@/components/common/wrap-card";
 import PreviewScreenshotModal from "@/components/modals/preview-screenshot-modal";
@@ -129,7 +129,7 @@ const InstanceScreenshotsPage: React.FC = () => {
     <Section>
       {isLoading ? (
         <Center mt={4}>
-          <BeatLoader size={16} color="gray" />
+          <LoadingSpinner size={16} color="gray" />
         </Center>
       ) : screenshots.length > 0 ? (
         <WrapCardGroup

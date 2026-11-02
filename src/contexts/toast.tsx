@@ -11,7 +11,7 @@ import React, {
   useCallback,
   useContext,
 } from "react";
-import { BeatLoader } from "react-spinners";
+import LoadingSpinner from "@/components/common/loading-spinner";
 
 interface ToastContextProviderProps {
   children: ReactNode;
@@ -37,7 +37,7 @@ export const ToastContextProvider: React.FC<ToastContextProviderProps> = ({
         icon:
           options.status === "loading" ? (
             <Center h="100%" mt={0.5}>
-              <BeatLoader size={4} />
+              <LoadingSpinner size={4} />
             </Center>
           ) : null,
         variant: toastVariant,

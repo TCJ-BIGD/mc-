@@ -12,10 +12,10 @@ import { openPath } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuEarth, LuX } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import AddGameServerModal from "@/components/modals/add-game-server-modal";
@@ -335,7 +335,7 @@ const InstanceWorldsPage = () => {
       >
         {isLoading ? (
           <Center mt={4}>
-            <BeatLoader size={16} color="gray" />
+            <LoadingSpinner size={16} color="gray" />
           </Center>
         ) : worlds.length > 0 ? (
           <OptionItemGroup
@@ -446,7 +446,9 @@ const InstanceWorldsPage = () => {
                 }
               >
                 <HStack>
-                  {!server.isQueried && <BeatLoader size={6} color="gray" />}
+                  {!server.isQueried && (
+                    <LoadingSpinner size={6} color="gray" />
+                  )}
                   {server.isQueried && server.online && (
                     <Text fontSize="xs-sm" color="gray.500">
                       {server.playersOnline === 0 && server.playersMax === 0

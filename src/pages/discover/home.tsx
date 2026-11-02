@@ -22,9 +22,9 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuDownload, LuGlobe, LuUpload } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import { useLauncherConfig } from "@/contexts/config";
@@ -486,7 +486,7 @@ const HotModpackGrid: React.FC<HotModpackGridProps> = ({
       <SimpleGrid columns={{ base: 1, lg: 2, xl: 3 }} gap={3} w="100%">
         {loading ? (
           <VStack gridColumn="1 / -1" my={6}>
-            <BeatLoader size={16} color="gray" />
+            <LoadingSpinner size={16} color="gray" />
           </VStack>
         ) : items.length === 0 ? (
           <Empty gridColumn="1 / -1" py={6} withIcon={false} size="sm" />

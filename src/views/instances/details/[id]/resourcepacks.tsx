@@ -4,11 +4,11 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuPackage } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
 import { FormattedMCText } from "@/components/common/formatted-mc-text";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import { useFileDnD } from "@/components/special/file-dnd-overlay";
@@ -236,7 +236,7 @@ const InstanceResourcePacksPage = () => {
           >
             {value.isLoading ? (
               <Center mt={4}>
-                <BeatLoader size={16} color="gray" />
+                <LoadingSpinner size={16} color="gray" />
               </Center>
             ) : value.data.length > 0 ? (
               <OptionItemGroup

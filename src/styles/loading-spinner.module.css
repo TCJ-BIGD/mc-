@@ -1,0 +1,20 @@
+.hex {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.spin {
+  animation: sdcl-spinner-dash 0.85s linear infinite;
+}
+
+@keyframes sdcl-spinner-dash {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 2.4s;
+  }
+}

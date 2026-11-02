@@ -1,12 +1,12 @@
 import { Box, Card, Center, Divider } from "@chakra-ui/react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { BeatLoader } from "react-spinners";
 import {
   AutoSizer,
   List,
   ListRowProps,
   ScrollEventData,
 } from "react-virtualized";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem, OptionItemProps } from "@/components/common/option-item";
 import { Section, SectionProps } from "@/components/common/section";
 import cardStyles from "@/styles/card.module.css";
@@ -125,7 +125,7 @@ export const VirtualOptionItemGroup: React.FC<VirtualOptionItemGroupProps> = ({
           )}
           {loadingMore && (
             <Center key="loading" mt="auto">
-              <BeatLoader size={12} color="gray" />
+              <LoadingSpinner size={12} color="gray" />
             </Center>
           )}
         </Card>

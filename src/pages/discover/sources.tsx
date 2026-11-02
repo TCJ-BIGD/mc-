@@ -14,8 +14,8 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuPlus, LuTrash } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import AddDiscoverSourceModal from "@/components/modals/add-post-source-modal";
@@ -156,7 +156,7 @@ export const DiscoverSourcesPage = () => {
                       </TagLabel>
                     </Tag>
                   )}
-                  {isLoading && <BeatLoader size={6} color="grey" />}
+                  {isLoading && <LoadingSpinner size={6} color="grey" />}
                   <Switch
                     isChecked={enabled}
                     onChange={() =>

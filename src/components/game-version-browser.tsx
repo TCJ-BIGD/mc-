@@ -21,8 +21,8 @@ import {
   LuSearch,
   LuServer,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import NavMenu from "@/components/common/nav-menu";
 import { useGlobalData } from "@/contexts/global-data";
 import { GetStateFlag } from "@/hooks/get-state";
@@ -231,7 +231,7 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
       <Box flex="1" minH={0} overflowY="auto" pr={2}>
         {isLoading ? (
           <Center py={16}>
-            <BeatLoader size={16} color="var(--sdcl-accent)" />
+            <LoadingSpinner size={16} color="var(--sdcl-accent)" />
           </Center>
         ) : filteredVersions.length === 0 ? (
           <Center py={16}>
