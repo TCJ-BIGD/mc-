@@ -599,33 +599,19 @@ export const DiscoverHomePage = () => {
   return (
     <Section px={{ base: 4, lg: 6 }}>
       <VStack align="stretch" spacing={6} pb={4}>
-        <VStack spacing={6} align="stretch">
-          <NewsCarousel
-            title={t("DiscoverHomePage.minecraft-news")}
-            posts={mcPosts}
-            loading={isLoadingMC}
-            onRefresh={fetchMinecraftNews}
-            onMore={() => router.push("/discover/minecraft-news")}
-            accentColor={accentColor}
-          />
-          <NewsCarousel
-            title={t("DiscoverHomePage.community-news")}
-            posts={communityPosts}
-            loading={isLoadingCommunity}
-            onRefresh={fetchCommunityNews}
-            onMore={() => router.push("/discover/community-news")}
-            accentColor={accentColor}
-          />
-        </VStack>
+        {/* MC official news first: always live. Community news (empty unless
+            the user configured sources) and CurseForge (often unreachable in
+            CN networks) are pushed to the bottom of the page. */}
+        <NewsCarousel
+          title={t("DiscoverHomePage.minecraft-news")}
+          posts={mcPosts}
+          loading={isLoadingMC}
+          onRefresh={fetchMinecraftNews}
+          onMore={() => router.push("/discover/minecraft-news")}
+          accentColor={accentColor}
+        />
 
         <VStack spacing={6} align="stretch">
-          <HotModpackGrid
-            title={t("DiscoverHomePage.hotModpacks", { source: "CurseForge" })}
-            items={cfModpacks}
-            loading={isLoadingCfModpacks}
-            onRefresh={() => fetchHotModpacks(OtherResourceSource.CurseForge)}
-            accentColor={primaryColor}
-          />
           <HotModpackGrid
             title={t("DiscoverHomePage.hotModpacks", { source: "Modrinth" })}
             items={mrModpacks}
@@ -633,7 +619,23 @@ export const DiscoverHomePage = () => {
             onRefresh={() => fetchHotModpacks(OtherResourceSource.Modrinth)}
             accentColor={primaryColor}
           />
+          <HotModpackGrid
+            title={t("DiscoverHomePage.hotModpacks", { source: "CurseForge" })}
+            items={cfModpacks}
+            loading={isLoadingCfModpacks}
+            onRefresh={() => fetchHotModpacks(OtherResourceSource.CurseForge)}
+            accentColor={primaryColor}
+          />
         </VStack>
+
+        <NewsCarousel
+          title={t("DiscoverHomePage.community-news")}
+          posts={communityPosts}
+          loading={isLoadingCommunity}
+          onRefresh={fetchCommunityNews}
+          onMore={() => router.push("/discover/community-news")}
+          accentColor={accentColor}
+        />
       </VStack>
     </Section>
   );
