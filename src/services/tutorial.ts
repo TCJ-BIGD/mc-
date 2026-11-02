@@ -98,6 +98,23 @@ export const loadLibrary = async (): Promise<{
 };
 
 /**
+ * 只读本地就能拿到的最快目录：上次缓存 → 内置。不发任何网络请求，
+ * 用于书架的即时首屏渲染（远端结果随后由 loadLibrary 静默覆盖）。
+ */
+export const loadLocalLibrary = async (): Promise<BookManifest> => {
+  try {
+    const cached = localStorage.getItem(MANIFEST_CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached) as BookManifest;
+      if (parsed?.books?.length) return parsed;
+    }
+  } catch {
+    /* 缓存损坏，当作没有 */
+  }
+  return fetchJson<BookManifest>("/books/manifest.json");
+};
+
+/**
  * 读取一本书的正文：远端优先（带版本号做缓存击穿），失败回退内置版本。
  */
 export const loadBookContent = async (book: BookMeta): Promise<BookContent> => {

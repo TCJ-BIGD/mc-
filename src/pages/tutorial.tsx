@@ -29,6 +29,7 @@ import {
   isBookUpdated,
   loadBookContent,
   loadLibrary,
+  loadLocalLibrary,
   loadSeenBooks,
   markBookSeen,
 } from "@/services/tutorial";
@@ -170,15 +171,23 @@ const TutorialPage = () => {
   /** 当前展开的是第几个「跨页」（一个跨页 = 左右两页） */
   const [spread, setSpread] = useState(0);
 
-  // 挂载时同步书籍目录：远端 → 缓存 → 内置，三级回退
+  // 书架两级加载：先用本地（缓存/内置）即时渲染，零等待；
+  // 远端 manifest 随后静默覆盖。远端失败时保持现状，绝不清空书架。
   useEffect(() => {
     let alive = true;
-    loadLibrary()
-      .then(({ manifest }) => {
-        if (alive) setBooks(manifest.books);
+    loadLocalLibrary()
+      .then((manifest) => {
+        if (alive && manifest.books?.length) setBooks(manifest.books);
       })
       .catch(() => {
-        if (alive) setBooks([]);
+        /* 本地都没有（几乎不可能）：保持空槽占位 */
+      });
+    loadLibrary()
+      .then(({ manifest }) => {
+        if (alive && manifest.books?.length) setBooks(manifest.books);
+      })
+      .catch(() => {
+        /* 远端失败：保留已渲染的本地书架 */
       });
     return () => {
       alive = false;
