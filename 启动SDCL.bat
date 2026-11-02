@@ -46,10 +46,13 @@ set "DEV_LOG=%~dp0sdcl-dev.log"
 echo [INFO] SDCL dev log will be saved to:
 echo        %DEV_LOG%
 echo.
-rem run with Tee so live output is still shown in this window AND a log file
-rem is written to the project dir (same place the assistant can read from).
+rem run through a pipe so the log file is written AND live output is shown.
+rem PowerShell 5.1 renders native stderr from "2>&1" as red ErrorRecords
+rem (cargo/next print almost everything on stderr), so convert each record to
+rem a plain string first. Tee keeps the FULL log; the final Where-Object only
+rem trims noisy cargo progress lines and blank lines from the *display*.
 rem exit code is propagated from pnpm so failure detection still works.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "pnpm tauri dev 2>&1 | Tee-Object -FilePath '%DEV_LOG%'; exit $LASTEXITCODE"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "pnpm tauri dev 2>&1 | ForEach-Object { $_.ToString() } | Tee-Object -FilePath '%DEV_LOG%' | Where-Object { $_ -notmatch '^\s*$' -and $_ -notmatch '^\s*(Compiling|Downloading|Downloaded|Locking|Updating|Adding|Removing)\b' }; exit $LASTEXITCODE"
 if errorlevel 1 (
   echo.
   echo [ERROR] SDCL failed to start. Full log saved to:
