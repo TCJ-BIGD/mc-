@@ -24,12 +24,12 @@ import DevToolbar from "@/components/dev/dev-toolbar";
 import LanguageMenu from "@/components/language-menu";
 import WelcomeAndTermsModal from "@/components/modals/welcome-and-terms-modal";
 import SideNav from "@/components/side-nav";
+import BootLogo from "@/components/special/boot-logo";
 import {
   FileDnDProvider,
   useFileDnD,
 } from "@/components/special/file-dnd-overlay";
 import GrassMascot from "@/components/special/grass-mascot";
-import StartupSequence from "@/components/special/startup-sequence";
 import WindowTitlebar from "@/components/window-titlebar";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
@@ -70,7 +70,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   // `isTauri()` can only answer on the client: on the server there is no
   // `window`, so it replies "false" while the desktop shell replies "true".
   // Branching the tree on it directly made the first client render disagree
-  // with the server HTML (StartupSplash vs. the whole layout), which made React
+  // with the server HTML (BootLogo vs. the whole layout), which made React
   // throw the server tree away ("Expected server HTML to contain a matching
   // <span> in <div>"). Both sides now start from the same neutral "ssr" state
   // and the real environment is resolved in an effect, after hydration.
@@ -277,7 +277,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     (clientEnv === "tauri" && config.mocked) ||
     devSplashPreview
   )
-    return <StartupSequence />;
+    return <BootLogo />;
 
   return (
     <Flex
