@@ -117,7 +117,8 @@
       "spinning": "検索中: {{query}}",
       "results": "「{{query}}」に一致するワールドが {{count}} 件",
       "empty": "「{{query}}」に一致するワールドが見つかりません",
-      "ariaLabel": "ワールド検索結果"
+      "ariaLabel": "ワールド検索結果",
+      "viewScreenshots": "スクリーンショットを見る"
     }
   },
   "AddAndImportInstancePage": {

@@ -117,7 +117,8 @@
       "spinning": "方搜：{{query}}",
       "results": "得 {{count}} 世界，合「{{query}}」",
       "empty": "未得合「{{query}}」之世界",
-      "ariaLabel": "世界搜尋之果"
+      "ariaLabel": "世界搜尋之果",
+      "viewScreenshots": "觀截圖"
     }
   },
   "AddAndImportInstancePage": {

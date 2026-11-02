@@ -117,7 +117,8 @@
       "spinning": "正在搜尋：{{query}}",
       "results": "找到 {{count}} 個與「{{query}}」相關的世界",
       "empty": "沒有找到與「{{query}}」相關的世界",
-      "ariaLabel": "世界搜尋結果"
+      "ariaLabel": "世界搜尋結果",
+      "viewScreenshots": "檢視截圖"
     }
   },
   "AddAndImportInstancePage": {

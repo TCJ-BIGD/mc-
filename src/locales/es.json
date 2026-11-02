@@ -117,7 +117,8 @@
       "spinning": "Buscando: {{query}}",
       "results": "Se encontraron {{count}} mundo(s) para « {{query}} »",
       "empty": "No se encontraron mundos para « {{query}} »",
-      "ariaLabel": "Resultados de búsqueda de mundos"
+      "ariaLabel": "Resultados de búsqueda de mundos",
+      "viewScreenshots": "Ver capturas"
     }
   },
   "AddAndImportInstancePage": {

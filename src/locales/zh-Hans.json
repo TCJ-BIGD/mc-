@@ -117,7 +117,8 @@
       "spinning": "正在搜索：{{query}}",
       "results": "找到 {{count}} 个与「{{query}}」相关的世界",
       "empty": "没有找到与「{{query}}」相关的世界",
-      "ariaLabel": "世界搜索结果"
+      "ariaLabel": "世界搜索结果",
+      "viewScreenshots": "查看截图"
     }
   },
   "AddAndImportInstancePage": {

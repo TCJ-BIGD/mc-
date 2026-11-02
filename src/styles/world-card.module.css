@@ -192,6 +192,40 @@
   object-fit: cover;
 }
 
+/* hover veil on the centred card: the photo stack is a way into the instance's
+   screenshot manager, so say so before the click */
+.shotHint {
+  position: absolute;
+  inset: 4px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sdcl-space-2);
+  border-radius: 2px;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.shotStack[data-actionable="true"]:hover .shotHint {
+  opacity: 1;
+}
+
+.shotHint svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shotHint {
+    transition: none;
+  }
+}
+
 /* ---- icon plate (no screenshots) --------------------------------------- */
 .iconPlate {
   flex: 1;

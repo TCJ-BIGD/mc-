@@ -1,8 +1,9 @@
 import { Box, IconButton, Image, Tag, Text } from "@chakra-ui/react";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuSettings2 } from "react-icons/lu";
+import { LuImages, LuSettings2 } from "react-icons/lu";
 import { CardState } from "@/components/card-rail";
 import WorldManageModal from "@/components/modals/world-manage-modal";
 import { AggregatedWorld } from "@/components/worlds-view";
@@ -11,6 +12,7 @@ import { ScreenshotInfo } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
 import styles from "@/styles/world-card.module.css";
 import { UNIXToISOString, formatRelativeTime } from "@/utils/datetime";
+import { getInstancesBasePath } from "@/utils/route";
 
 interface WorldCardProps {
   world: AggregatedWorld;
@@ -27,11 +29,15 @@ const WorldCard: React.FC<WorldCardProps> = ({
   onSelect,
 }) => {
   const { t } = useTranslation();
+  const router = useRouter();
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const [imgError, setImgError] = useState(false);
   const [screenshots, setScreenshots] = useState<ScreenshotInfo[]>([]);
   const [isManageOpen, setManageOpen] = useState(false);
+  // where the pointer went down, so a rail drag that ends on the photo is not
+  // mistaken for a click on it
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const showFallback = !world.iconSrc || imgError;
 
@@ -72,6 +78,27 @@ const WorldCard: React.FC<WorldCardProps> = ({
   }, [world.dirPath, world.instanceId]);
 
   const hasShots = screenshots.length > 0;
+  const isActive = state === "active";
+
+  // Clicking the photo stack of the centred card jumps to that instance's
+  // screenshot manager. On a side card the click only selects it, so the rail
+  // keeps working the way it looks.
+  const handleShotStackClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+      return;
+    }
+    if (!isActive) {
+      onSelect();
+      return;
+    }
+    router.push({
+      pathname: `${getInstancesBasePath()}/details/[id]/screenshots`,
+      query: { id: world.instanceId },
+    });
+  };
 
   return (
     <Box
@@ -96,7 +123,14 @@ const WorldCard: React.FC<WorldCardProps> = ({
 
         <Box className={styles.stageWrap}>
           {hasShots ? (
-            <Box className={styles.shotStack}>
+            <Box
+              className={styles.shotStack}
+              data-actionable={isActive}
+              onPointerDown={(e) => {
+                pointerStartRef.current = { x: e.clientX, y: e.clientY };
+              }}
+              onClick={handleShotStackClick}
+            >
               {screenshots.map((shot, i) => (
                 <Box
                   key={shot.filePath}
@@ -112,6 +146,12 @@ const WorldCard: React.FC<WorldCardProps> = ({
                   />
                 </Box>
               ))}
+              <Box className={styles.shotHint} aria-hidden>
+                <LuImages />
+                <Text fontSize="xs" fontWeight="600">
+                  {t("AccountsPage.worldSearch.viewScreenshots")}
+                </Text>
+              </Box>
             </Box>
           ) : (
             <Box className={styles.iconPlate}>
