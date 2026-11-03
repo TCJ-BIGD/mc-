@@ -1670,7 +1670,9 @@
       "launch": "Launch Game",
       "instanceSettings": "Instance Settings",
       "addInstance": "Add Game Instance",
-      "resetLayout": "Reset Layout"
+      "resetLayout": "Reset Layout",
+      "customizeLayout": "Customize Layout",
+      "doneEditing": "Done"
     },
     "SwitchButton": {
       "tooltip": {

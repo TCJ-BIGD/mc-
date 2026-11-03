@@ -1,6 +1,7 @@
 import {
   Box,
   Button,
+  Flex,
   HStack,
   Heading,
   Tag,
@@ -10,7 +11,7 @@ import {
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuPlus, LuRotateCcw } from "react-icons/lu";
+import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw } from "react-icons/lu";
 import AdvancedCard from "@/components/common/advanced-card";
 import HomeButtonGroup from "@/components/home-button-group";
 import NewsBulletin from "@/components/news-bulletin";
@@ -37,6 +38,8 @@ const LaunchHero = () => {
   const { selectedInstance } = useGlobalData();
   // bump this to force every DraggablePanel to re-read its saved position
   const [layoutEpoch, setLayoutEpoch] = useState(0);
+  // edit mode: only when true do panels show handles and become draggable
+  const [editing, setEditing] = useState(false);
 
   const resetLayout = () => {
     try {
@@ -58,97 +61,155 @@ const LaunchHero = () => {
     modLoader.status === ModLoaderStatus.Installed &&
     !!modLoader.loaderType;
 
+  // The heading block (title + version tags / no-instance CTA), shared by both
+  // the default flow layout and the editable grid layout.
+  const headingContent = (
+    <VStack align="flex-start" spacing={2} w="100%">
+      <Text className={styles.eyebrow}>SDCL</Text>
+      <Heading size="lg" noOfLines={2} className={styles.title}>
+        {selectedInstance
+          ? selectedInstance.name
+          : t("LaunchPage.Text.noSelectedGame")}
+      </Heading>
+
+      {selectedInstance ? (
+        <HStack spacing={2} flexWrap="wrap">
+          <Tag {...tagStyle}>{selectedInstance.version}</Tag>
+          {isLoaderInstalled && (
+            <Tag {...tagStyle}>
+              {`${modLoader.loaderType}${modLoader.version ? ` ${modLoader.version}` : ""}`}
+            </Tag>
+          )}
+        </HStack>
+      ) : (
+        <>
+          <Text className={styles.subtitle} maxW="44ch">
+            {t("LaunchPage.Text.noSelectedGameHint")}
+          </Text>
+          <Button
+            leftIcon={<LuPlus />}
+            size="sm"
+            className={styles.cta}
+            onClick={() => router.push(`${ACCOUNTS_INSTANCES_BASE}/add-import`)}
+          >
+            {t("LaunchPage.button.addInstance")}
+          </Button>
+        </>
+      )}
+    </VStack>
+  );
+
   return (
     <AdvancedCard level="back" className={styles.hero}>
       <Box className={styles.art} aria-hidden />
       <Box className={styles.artScrim} aria-hidden />
       <McToolsArt />
 
-      {/* Free-form layer: every block is a draggable panel that snaps to the
-          hero's 44px grid. Defaults reproduce the original pinned layout.
-          key={layoutEpoch} remounts all panels to drop saved offsets on reset. */}
-      <Box className={styles.dragLayer} key={layoutEpoch}>
-        <DraggablePanel
-          id="bulletin"
-          defaultPosition={{ x: 24, y: 24 }}
-          width={560}
-          height={40}
-        >
-          <NewsBulletin />
-        </DraggablePanel>
+      {editing ? (
+        /* ── EDIT MODE: free-form grid, handles + snap enabled ── */
+        <Box className={styles.dragLayer} key={layoutEpoch}>
+          <DraggablePanel
+            id="bulletin"
+            defaultPosition={{ x: 24, y: 24 }}
+            width={560}
+            height={40}
+          >
+            <NewsBulletin />
+          </DraggablePanel>
 
-        <DraggablePanel
-          id="heading"
-          defaultPosition={{ x: 24, y: 88 }}
-          width={360}
-          height={120}
-        >
-          <VStack align="flex-start" spacing={2} w="100%">
-            <Text className={styles.eyebrow}>SDCL</Text>
-            <Heading size="lg" noOfLines={2} className={styles.title}>
-              {selectedInstance
-                ? selectedInstance.name
-                : t("LaunchPage.Text.noSelectedGame")}
-            </Heading>
+          <DraggablePanel
+            id="heading"
+            defaultPosition={{ x: 24, y: 88 }}
+            width={360}
+            height={120}
+          >
+            {headingContent}
+          </DraggablePanel>
 
-            {selectedInstance ? (
-              <HStack spacing={2} flexWrap="wrap">
-                <Tag {...tagStyle}>{selectedInstance.version}</Tag>
-                {isLoaderInstalled && (
-                  <Tag {...tagStyle}>
-                    {`${modLoader.loaderType}${modLoader.version ? ` ${modLoader.version}` : ""}`}
-                  </Tag>
-                )}
-              </HStack>
-            ) : (
-              <>
-                <Text className={styles.subtitle} maxW="44ch">
-                  {t("LaunchPage.Text.noSelectedGameHint")}
-                </Text>
-                <Button
-                  leftIcon={<LuPlus />}
-                  size="sm"
-                  className={styles.cta}
-                  onClick={() =>
-                    router.push(`${ACCOUNTS_INSTANCES_BASE}/add-import`)
-                  }
-                >
-                  {t("LaunchPage.button.addInstance")}
-                </Button>
-              </>
-            )}
+          <DraggablePanel
+            id="skin"
+            defaultPosition={{ x: 24, y: 320 }}
+            width={236}
+            height={340}
+          >
+            <SkinShowcase />
+          </DraggablePanel>
+
+          <DraggablePanel
+            id="launch"
+            defaultPosition={{ x: 320, y: 420 }}
+            width={420}
+            height={76}
+          >
+            <HomeButtonGroup />
+          </DraggablePanel>
+        </Box>
+      ) : (
+        /* ── DEFAULT MODE: original pinned flow layout ── */
+        <Flex
+          direction="column"
+          justify="space-between"
+          h="100%"
+          p={6}
+          position="relative"
+          zIndex={2}
+          pointerEvents="none"
+        >
+          <VStack align="flex-start" spacing={3} w="100%">
+            <NewsBulletin />
+            {headingContent}
           </VStack>
-        </DraggablePanel>
 
-        <DraggablePanel
-          id="skin"
-          defaultPosition={{ x: 24, y: 320 }}
-          width={236}
-          height={340}
-        >
-          <SkinShowcase />
-        </DraggablePanel>
+          <Flex
+            justify="space-between"
+            align="flex-end"
+            w="100%"
+            gap={6}
+            pointerEvents="auto"
+          >
+            <Box flexShrink={0}>
+              <SkinShowcase />
+            </Box>
+            <HomeButtonGroup />
+          </Flex>
+        </Flex>
+      )}
 
-        <DraggablePanel
-          id="launch"
-          defaultPosition={{ x: 320, y: 420 }}
-          width={420}
-          height={76}
-        >
-          <HomeButtonGroup />
-        </DraggablePanel>
+      {/* layout-editing controls, top-right corner */}
+      <Box className={styles.layoutCtrls}>
+        {editing ? (
+          <>
+            <Button
+              size="xs"
+              variant="ghost"
+              className={styles.resetBtn}
+              leftIcon={<LuRotateCcw />}
+              onClick={resetLayout}
+            >
+              {t("LaunchPage.button.resetLayout")}
+            </Button>
+            <Button
+              size="xs"
+              colorScheme="blue"
+              className={styles.doneBtn}
+              leftIcon={<LuCheck />}
+              onClick={() => setEditing(false)}
+            >
+              {t("LaunchPage.button.doneEditing")}
+            </Button>
+          </>
+        ) : (
+          <Button
+            size="xs"
+            variant="ghost"
+            className={styles.customizeBtn}
+            leftIcon={<LuLayoutGrid />}
+            onClick={() => setEditing(true)}
+          >
+            {t("LaunchPage.button.customizeLayout")}
+          </Button>
+        )}
       </Box>
-
-      {/* reset-layout control, tucked into the top-right corner */}
-      <Button
-        size="xs"
-        variant="ghost"
-        className={styles.resetBtn}
-        leftIcon={<LuRotateCcw />}
-        onClick={resetLayout}
-      >
-        {t("LaunchPage.button.resetLayout")}
-      </Button>
     </AdvancedCard>
   );
 };

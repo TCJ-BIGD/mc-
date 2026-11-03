@@ -1670,7 +1670,9 @@
       "launch": "ゲーム起動",
       "instanceSettings": "インスタンス設定",
       "addInstance": "Add Game Instance",
-      "resetLayout": "レイアウトをリセット"
+      "resetLayout": "レイアウトをリセット",
+      "customizeLayout": "レイアウトをカスタマイズ",
+      "doneEditing": "完了"
     },
     "SwitchButton": {
       "tooltip": {

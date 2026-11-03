@@ -1670,7 +1670,9 @@
       "launch": "Iniciar juego",
       "instanceSettings": "Configuración de instancia",
       "addInstance": "Add Game Instance",
-      "resetLayout": "Restablecer diseño"
+      "resetLayout": "Restablecer diseño",
+      "customizeLayout": "Personalizar diseño",
+      "doneEditing": "Listo"
     },
     "SwitchButton": {
       "tooltip": {

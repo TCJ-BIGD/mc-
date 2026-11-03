@@ -1670,7 +1670,9 @@
       "launch": "啟戲",
       "instanceSettings": "例置設",
       "addInstance": "Add Game Instance",
-      "resetLayout": "復位佈局"
+      "resetLayout": "復位佈局",
+      "customizeLayout": "自訂佈局",
+      "doneEditing": "完成"
     },
     "SwitchButton": {
       "tooltip": {
