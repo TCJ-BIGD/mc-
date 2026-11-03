@@ -91,7 +91,10 @@ const McToolsArt = () => {
         const off = offsets[key] ?? { x: 0, y: 0 };
         const isDrag = dragging === key;
         return (
-          <Box key={key} className={`${styles.tool} ${styles[`tool_${key}`]}`}>
+          <Box
+            key={key}
+            className={`${styles.tool} ${styles[`tool_${key}`]}${isDrag ? ` ${styles.dragging}` : ""}`}
+          >
             <Box
               className={`${styles.toolGrab}${isDrag ? ` ${styles.dragging}` : ""}`}
               onPointerDown={(e) => onDown(e, key)}

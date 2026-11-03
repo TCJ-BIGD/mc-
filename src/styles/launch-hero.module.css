@@ -78,11 +78,13 @@
     linear-gradient(0deg, rgba(7, 13, 26, 0.86) 0%, rgba(7, 13, 26, 0) 56%);
 }
 
-/* pixel-art Minecraft tools drifting over the grid */
+/* pixel-art Minecraft tools drifting over the grid — sit ABOVE the content
+   layer so every tool is visible and grabbable; the container stays
+   pointer-events:none so empty gaps still let clicks reach the buttons below */
 .tools {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -109,6 +111,11 @@
 .toolGrab.dragging {
   cursor: grabbing;
   filter: drop-shadow(0 10px 28px rgba(96, 165, 250, 0.6));
+}
+
+/* pause the idle float while a tool is held so the drag tracks the pointer 1:1 */
+.tool.dragging {
+  animation: none;
 }
 
 .tool:hover {
@@ -220,13 +227,21 @@
   font-weight: 600;
   font-size: 0.8rem;
   color: #ffffff;
-  background: linear-gradient(160deg, var(--sdcl-accent-fill) 0%, var(--sdcl-accent-fill-hover) 55%, var(--sdcl-accent-fill-deep) 100%);
+  background: linear-gradient(
+    160deg,
+    var(--sdcl-accent-fill) 0%,
+    var(--sdcl-accent-fill-hover) 55%,
+    var(--sdcl-accent-fill-deep) 100%
+  );
   border: 1px solid rgba(191, 219, 254, 0.55);
   box-shadow:
     0 6px 18px rgba(37, 99, 235, 0.4),
     inset 0 0 18px rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.1s ease;
 }
 
 .cta:hover {
