@@ -732,10 +732,10 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
     };
   }
 
-  // --- download & install a game (the full guided chain) ------------------
-  // Downloads page → "install latest release" → confirm through the 3-step
-  // create-instance wizard. Each stable `data-frog-target` is awaited on
-  // screen, so the chain survives the wizard's step-by-step rendering.
+  // --- download & install a game (direct, no wizard) ----------------------
+  // The downloads page now installs immediately: clicking "install latest"
+  // on the version browser creates an instance with default settings, so the
+  // frog only needs to navigate there and hit that one button.
   if (
     (hasAny(q, "下载", "安装", "装个", "下个", "install", "download") &&
       hasAny(
@@ -752,9 +752,9 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
   ) {
     return {
       say: pick(L, {
-        zh: "呱！这就带你装最新的 Minecraft，跟我走～",
-        hant: "呱！這就帶你裝最新的 Minecraft，跟我走～",
-        en: "Ribbit! Let me walk you through installing the latest Minecraft.",
+        zh: "呱！这就帮你装最新的 Minecraft～",
+        hant: "呱！這就幫你裝最新的 Minecraft～",
+        en: "Ribbit! Let me install the latest Minecraft for you.",
       }),
       steps: [
         {
@@ -765,22 +765,10 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
         {
           act: "click",
           target: "game-install-latest",
-          say: pick(L, { zh: "点「安装最新版」", en: "Install latest" }),
-        },
-        {
-          act: "click",
-          target: "create-instance-next",
-          say: pick(L, { zh: "确认游戏版本", en: "Confirm version" }),
-        },
-        {
-          act: "click",
-          target: "create-instance-next",
-          say: pick(L, { zh: "选好加载器", en: "Pick the loader" }),
-        },
-        {
-          act: "click",
-          target: "create-instance-finish",
-          say: pick(L, { zh: "开始安装！", en: "Install!" }),
+          say: pick(L, {
+            zh: "点「安装最新版」，直接开装！",
+            en: "Install latest",
+          }),
         },
       ],
       done: "/downloads",

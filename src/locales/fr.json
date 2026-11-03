@@ -3190,6 +3190,12 @@
     }
   },
   "DownloadsPage": {
+    "instant": {
+      "error": {
+        "noGameDir": "Aucun répertoire de jeu configuré, impossible de créer l'instance"
+      }
+    },
+
     "versionBrowser": {
       "installLatest": "Installer la dernière version",
       "all": "Minecraft",

@@ -3190,6 +3190,12 @@
     }
   },
   "DownloadsPage": {
+    "instant": {
+      "error": {
+        "noGameDir": "未配置遊戲目錄，無法建立實例"
+      }
+    },
+
     "versionBrowser": {
       "installLatest": "安裝當版",
       "all": "礦藝",

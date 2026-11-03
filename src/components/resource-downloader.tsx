@@ -17,6 +17,7 @@ import {
   VStack,
   useDisclosure,
 } from "@chakra-ui/react";
+import { downloadDir, join } from "@tauri-apps/api/path";
 import { useRouter } from "next/router";
 import React, {
   useCallback,
@@ -42,7 +43,7 @@ import DownloadSpecificResourceModal from "@/components/modals/download-specific
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { useToast } from "@/contexts/toast";
-import { ModLoaderType } from "@/enums/instance";
+import { InstanceSubdirType, ModLoaderType } from "@/enums/instance";
 import {
   OtherResourceSource,
   OtherResourceType,
@@ -57,10 +58,13 @@ import {
 import { GetStateFlag } from "@/hooks/get-state";
 import { InstanceSummary } from "@/models/instance/misc";
 import { GameClientResourceInfo, OtherResourceInfo } from "@/models/resource";
+import { TaskTypeEnums } from "@/models/task";
+import { InstanceService } from "@/services/instance";
 import { ResourceService } from "@/services/resource";
+import { TaskService } from "@/services/task";
 import { ISOToDate } from "@/utils/datetime";
-import { translateTag } from "@/utils/resource";
-import { formatDisplayCount } from "@/utils/string";
+import { getResourceCompatibleModLoader, translateTag } from "@/utils/resource";
+import { formatDisplayCount, sanitizeFileName } from "@/utils/string";
 
 interface ResourceDownloaderProps {
   resourceType: OtherResourceType;
@@ -68,6 +72,9 @@ interface ResourceDownloaderProps {
   initialDownloadSource?: OtherResourceSource;
   curInstance?: InstanceSummary;
   displayInModal?: boolean;
+  /** When true, clicking a resource starts the download immediately instead of
+   *  opening the detail modal. Used by the downloads page (no-popup flow). */
+  instantDownload?: boolean;
 }
 
 interface ResourceDownloaderMenuProps {
@@ -85,6 +92,10 @@ interface ResourceDownloaderListProps {
   curInstance?: InstanceSummary;
   hasMore: boolean;
   loadMore: () => void;
+  instantDownload?: boolean;
+  /** Current page filters, used to pick a sensible default file. */
+  gameVersion?: string;
+  modLoader?: string;
 }
 
 const tagLists: Record<string, any> = {
@@ -179,17 +190,132 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
   curInstance,
   hasMore,
   loadMore,
+  instantDownload = false,
+  gameVersion = "All",
+  modLoader = "All",
 }) => {
   const { config } = useLauncherConfig();
+  const { t } = useTranslation();
   const primaryColor = config.appearance.theme.primaryColor;
   const showZhTrans =
     config.general.general.language === "zh-Hans" &&
     config.general.functionality.resourceTranslation;
+  const toast = useToast();
 
   const [selectedItem, setSelectedItem] = useState<OtherResourceInfo | null>(
     null
   );
   const { isOpen, onOpen, onClose } = useDisclosure();
+
+  // When `instantDownload` is set, skip the detail modal and start the download
+  // right away: fetch the version packs, pick the latest stable file, and drop
+  // it into the system download dir (or the current instance's subdir).
+  const handleInstantDownload = useCallback(
+    async (item: OtherResourceInfo) => {
+      const isModpack = item.type === OtherResourceType.ModPack;
+      if (!item.id || !item.source) {
+        toast({ title: t("General.error"), status: "error" });
+        return;
+      }
+      const resourceTypeToDirType: Record<string, InstanceSubdirType> = {
+        mod: InstanceSubdirType.Mods,
+        world: InstanceSubdirType.Saves,
+        resourcepack: InstanceSubdirType.ResourcePacks,
+        shader: InstanceSubdirType.ShaderPacks,
+        datapack: InstanceSubdirType.Saves,
+      };
+      const dirType =
+        resourceTypeToDirType[item.type] ?? InstanceSubdirType.Root;
+
+      const packsRes = await ResourceService.fetchResourceVersionPacks(
+        item.id,
+        modLoader === "All" ? "All" : (modLoader as ModLoaderType),
+        [gameVersion],
+        item.source as OtherResourceSource,
+        item.type
+      );
+      if (packsRes.status !== "success") {
+        toast({
+          title: packsRes.message,
+          description: packsRes.details,
+          status: "error",
+        });
+        return;
+      }
+      if (packsRes.data.length === 0) {
+        toast({ title: t("General.error"), status: "error" });
+        return;
+      }
+
+      const isMod =
+        item.type === OtherResourceType.Mod && !item.tags.includes("datapack");
+      const curLoaderType = curInstance?.modLoader?.loaderType;
+      const compatibleLoader = curLoaderType
+        ? getResourceCompatibleModLoader(curLoaderType)
+        : undefined;
+      const allFiles = packsRes.data.flatMap((p) => p.items);
+      const hasStable = allFiles.some(
+        (f) => f.releaseType === "release" || f.releaseType === "beta"
+      );
+      let candidates = hasStable
+        ? allFiles.filter(
+            (f) => f.releaseType === "release" || f.releaseType === "beta"
+          )
+        : allFiles;
+      if (isMod && compatibleLoader) {
+        const filtered = candidates.filter(
+          (f) =>
+            f.loader &&
+            f.loader.toLowerCase() === compatibleLoader.toLowerCase()
+        );
+        if (filtered.length) candidates = filtered;
+      }
+      candidates = [...candidates].sort(
+        (a, b) =>
+          new Date(b.fileDate).getTime() - new Date(a.fileDate).getTime()
+      );
+      const chosen = candidates[0];
+      if (!chosen) {
+        toast({ title: t("General.error"), status: "error" });
+        return;
+      }
+
+      const addPrefix =
+        config.general.general.language === "zh-Hans" &&
+        config.general.functionality.translatedFilenamePrefix;
+      const fileName = sanitizeFileName(
+        addPrefix && item.translatedName
+          ? `[${item.translatedName}] ${chosen.fileName}`
+          : chosen.fileName
+      );
+
+      let dest: string;
+      if (curInstance) {
+        const r = await InstanceService.retrieveInstanceSubdirPath(
+          curInstance.id,
+          dirType
+        );
+        if (r.status !== "success") {
+          toast({ title: r.message, description: r.details, status: "error" });
+          return;
+        }
+        dest = await join(r.data, fileName);
+      } else {
+        dest = await join(await downloadDir(), fileName);
+      }
+
+      const taskGroup = isModpack ? "modpack-wo-install" : item.type;
+      TaskService.scheduleProgressiveTaskGroup(taskGroup, [
+        {
+          src: chosen.downloadUrl,
+          dest,
+          sha1: chosen.sha1,
+          taskType: TaskTypeEnums.Download,
+        },
+      ]);
+    },
+    [curInstance, gameVersion, modLoader, config, toast, t]
+  );
 
   const buildOptionItems = (item: OtherResourceInfo): OptionItemProps => ({
     title: (
@@ -281,10 +407,12 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
     ),
     children: <></>,
     isFullClickZone: true,
-    onClick: () => {
-      setSelectedItem(item);
-      onOpen();
-    },
+    onClick: instantDownload
+      ? () => handleInstantDownload(item)
+      : () => {
+          setSelectedItem(item);
+          onOpen();
+        },
     fontWeight: 400,
   });
 
@@ -301,7 +429,7 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
       ) : (
         <Empty withIcon={false} size="sm" />
       )}
-      {selectedItem && (
+      {!instantDownload && selectedItem && (
         <DownloadSpecificResourceModal
           key={selectedItem.id}
           isOpen={isOpen}
@@ -327,6 +455,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
   initialDownloadSource = OtherResourceSource.CurseForge,
   curInstance,
   displayInModal = true,
+  instantDownload = false,
 }) => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -806,6 +935,9 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
             curInstance={curInstance}
             hasMore={hasMore}
             loadMore={loadMore}
+            instantDownload={instantDownload}
+            gameVersion={gameVersion}
+            modLoader={modLoader}
           />
         )}
       </Box>

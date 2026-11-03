@@ -3190,6 +3190,12 @@
     }
   },
   "DownloadsPage": {
+    "instant": {
+      "error": {
+        "noGameDir": "未配置游戏目录，无法创建实例"
+      }
+    },
+
     "versionBrowser": {
       "installLatest": "安装最新版",
       "all": "我的世界游戏",

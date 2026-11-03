@@ -3190,6 +3190,12 @@
     }
   },
   "DownloadsPage": {
+    "instant": {
+      "error": {
+        "noGameDir": "No hay un directorio de juego configurado, no se puede crear la instancia"
+      }
+    },
+
     "versionBrowser": {
       "installLatest": "Instalar la última versión",
       "all": "Minecraft",

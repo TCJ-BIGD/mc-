@@ -1709,6 +1709,12 @@
     }
   },
   "DownloadsPage": {
+    "instant": {
+      "error": {
+        "noGameDir": "No game directory configured, cannot create an instance"
+      }
+    },
+
     "versionBrowser": {
       "installLatest": "Install Latest",
       "all": "Minecraft",

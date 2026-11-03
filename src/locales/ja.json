@@ -3190,6 +3190,12 @@
     }
   },
   "DownloadsPage": {
+    "instant": {
+      "error": {
+        "noGameDir": "ゲームディレクトリが設定されていないため、インスタンスを作成できません"
+      }
+    },
+
     "versionBrowser": {
       "installLatest": "最新版をインストール",
       "all": "Minecraft",

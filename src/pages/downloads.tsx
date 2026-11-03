@@ -10,8 +10,8 @@ import {
   Text,
   Tooltip,
   VStack,
-  useDisclosure,
 } from "@chakra-ui/react";
+import { downloadDir, join } from "@tauri-apps/api/path";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
 import { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -39,21 +39,26 @@ import Empty from "@/components/common/empty";
 import NavMenu from "@/components/common/nav-menu";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import GameVersionBrowser from "@/components/game-version-browser";
-import { CreateInstanceModal } from "@/components/modals/create-instance-modal";
-import { DownloadGameServerModal } from "@/components/modals/download-game-server-modal";
+import { gameTypesToIcon } from "@/components/modals/create-instance-modal";
 import ResourceDownloader from "@/components/resource-downloader";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { parseTaskGroup, useTaskContext } from "@/contexts/task";
+import { useToast } from "@/contexts/toast";
 import { OtherResourceType } from "@/enums/resource";
 import { InstanceSummary } from "@/models/instance/misc";
-import { GameClientResourceInfo } from "@/models/resource";
+import {
+  GameClientResourceInfo,
+  defaultModLoaderResourceInfo,
+} from "@/models/resource";
 import {
   GTaskEventStatusEnums,
   TaskDesc,
   TaskDescStatusEnums,
   TaskGroupDesc,
 } from "@/models/task";
+import { InstanceService } from "@/services/instance";
+import { ResourceService } from "@/services/resource";
 import cardStyles from "@/styles/card.module.css";
 import { formatTimeInterval } from "@/utils/datetime";
 import { formatByteSize } from "@/utils/string";
@@ -632,24 +637,62 @@ const DownloadsPage = () => {
     );
   };
 
-  const {
-    isOpen: isCreateInstanceModalOpen,
-    onOpen: onOpenCreateInstanceModal,
-    onClose: onCloseCreateInstanceModal,
-  } = useDisclosure();
-  const {
-    isOpen: isDownloadGameServerModalOpen,
-    onOpen: onOpenDownloadGameServerModal,
-    onClose: onCloseDownloadGameServerModal,
-  } = useDisclosure();
+  const { config } = useLauncherConfig();
+  const toast = useToast();
 
-  // version picked from the browser → install flow opens pre-filled
-  const [presetGameVersion, setPresetGameVersion] =
-    useState<GameClientResourceInfo>();
-
+  // 直接安装：不再弹创建实例向导，用默认参数立即创建
+  const [isCreating, setIsCreating] = useState(false);
   const handleSelectGameVersion = (version: GameClientResourceInfo) => {
-    setPresetGameVersion(version);
-    onOpenCreateInstanceModal();
+    if (isCreating) return;
+    const dir = config.localGameDirectories[0];
+    if (!dir) {
+      toast({
+        title: t("DownloadsPage.instant.error.noGameDir"),
+        status: "error",
+      });
+      return;
+    }
+    setIsCreating(true);
+    InstanceService.createInstance(
+      dir,
+      version.id,
+      "",
+      gameTypesToIcon[version.gameType] || "",
+      version,
+      defaultModLoaderResourceInfo,
+      undefined,
+      undefined,
+      false,
+      false
+    )
+      .then((res) => {
+        if (res.status !== "success") {
+          toast({
+            title: res.message,
+            description: res.details,
+            status: "error",
+          });
+        }
+      })
+      .finally(() => setIsCreating(false));
+  };
+
+  // 直接下载服务端：不再弹选版本弹窗，把最新服务端 jar 下到下载目录
+  const handleDownloadServerDirect = async (
+    version: GameClientResourceInfo
+  ) => {
+    const savepath = await join(
+      await downloadDir(),
+      `${version.id}-server.jar`
+    );
+    const res = await ResourceService.downloadGameServer(version, savepath);
+    if (res.status !== "success") {
+      toast({
+        title: res.message,
+        description: res.details,
+        status: "error",
+      });
+    }
   };
 
   return (
@@ -690,7 +733,7 @@ const DownloadsPage = () => {
         {tab === "game" ? (
           <GameVersionBrowser
             onSelectVersion={handleSelectGameVersion}
-            onDownloadServer={() => onOpenDownloadGameServerModal()}
+            onDownloadServer={handleDownloadServerDirect}
           />
         ) : (
           <Box flex="1" minH={0}>
@@ -699,23 +742,13 @@ const DownloadsPage = () => {
               resourceType={RESOURCE_TAB_TYPES[tab]}
               curInstance={curInstance}
               displayInModal={false}
+              instantDownload
             />
           </Box>
         )}
       </Box>
 
       <DownloadTasksView />
-
-      <CreateInstanceModal
-        isOpen={isCreateInstanceModalOpen}
-        onClose={onCloseCreateInstanceModal}
-        initialGameVersion={presetGameVersion}
-      />
-
-      <DownloadGameServerModal
-        isOpen={isDownloadGameServerModalOpen}
-        onClose={onCloseDownloadGameServerModal}
-      />
     </Flex>
   );
 };
