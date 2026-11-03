@@ -108,12 +108,10 @@ const DownloadTasksView = () => {
     handleClearHistoryTaskGroups,
   } = useTaskContext();
 
-  // Accordion state lives on the collapsed set instead of a mirrored copy of
-  // `tasks`: the old version re-created the array in an effect on every task
-  // tick, which forced a second full render of the panel each time.
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
-    new Set()
-  );
+  // Accordion state: which groups the user has explicitly expanded. Defaults
+  // to collapsed, so the panel shows only the group title (e.g. "游戏客户端
+  // 1.21.4") without listing every individual asset filename.
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
   // drawer state: the whole task panel lives at the bottom of the page
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -123,16 +121,13 @@ const DownloadTasksView = () => {
     () =>
       tasks.map(
         (task) =>
-          [task, !collapsedGroups.has(task.taskGroup)] as [
-            TaskGroupDesc,
-            boolean,
-          ]
+          [task, expandedGroups.has(task.taskGroup)] as [TaskGroupDesc, boolean]
       ),
-    [tasks, collapsedGroups]
+    [tasks, expandedGroups]
   );
 
   const toggleTaskExpansion = (taskGroup: string) => {
-    setCollapsedGroups((prev) => {
+    setExpandedGroups((prev) => {
       const next = new Set(prev);
       if (next.has(taskGroup)) {
         next.delete(taskGroup);
