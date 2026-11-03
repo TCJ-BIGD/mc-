@@ -29,6 +29,12 @@ interface DraggablePanelProps {
   /** explicit panel width (px); gives children a `100%` sizing reference */
   width?: number;
   height?: number;
+  /**
+   * When false the panel still renders at its saved position but shows no
+   * handle and cannot be moved. This is the state the finished layout is shown
+   * in, so what the user arranged is exactly what they see afterwards.
+   */
+  editable?: boolean;
 }
 
 /**
@@ -45,6 +51,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   className,
   width,
   height,
+  editable = true,
 }) => {
   const storageKey = `sdcl.launch.layout.${id}`;
   const [offset, setOffset] = useState<PanelPosition>(defaultPosition);
@@ -122,21 +129,17 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     const s = start.current;
     const dx = e.clientX - s.px;
     const dy = e.clientY - s.py;
-    const next = clamp({ x: s.ox + dx, y: s.oy + dy });
+    /* Snap live instead of only on release: the panel has to sit where it is
+       going to be saved, otherwise the finished layout never lines up with
+       what the user was looking at while dragging. */
+    const next = clamp({ x: snap(s.ox + dx), y: snap(s.oy + dy) });
     offsetRef.current = next;
     setOffset(next);
   };
 
   const onUp = () => {
     if (start.current) {
-      // final snap to the grid, then persist
-      const snapped = {
-        x: snap(offsetRef.current.x),
-        y: snap(offsetRef.current.y),
-      };
-      offsetRef.current = snapped;
-      setOffset(snapped);
-      persist(snapped);
+      persist(offsetRef.current); // already grid-snapped by onMove
     }
     start.current = null;
     setDragging(false);
@@ -152,30 +155,32 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
       }}
     >
       {children}
-      <Box
-        className={styles.handle}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        aria-label="拖动摆放"
-        role="button"
-        tabIndex={-1}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="100%"
-          height="100%"
-          shapeRendering="crispEdges"
-          aria-hidden
+      {editable && (
+        <Box
+          className={styles.handle}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          aria-label="拖动摆放"
+          role="button"
+          tabIndex={-1}
         >
-          <path
-            d="M12 2 L20.66 7 L20.66 17 L12 22 L3.34 17 L3.34 7 Z"
-            fill="currentColor"
-            opacity="0.5"
-          />
-        </svg>
-      </Box>
+          <svg
+            viewBox="0 0 24 24"
+            width="100%"
+            height="100%"
+            shapeRendering="crispEdges"
+            aria-hidden
+          >
+            <path
+              d="M12 2 L20.66 7 L20.66 17 L12 22 L3.34 17 L3.34 7 Z"
+              fill="currentColor"
+              opacity="0.5"
+            />
+          </svg>
+        </Box>
+      )}
     </Box>
   );
 };

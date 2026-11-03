@@ -9,7 +9,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw } from "react-icons/lu";
 import AdvancedCard from "@/components/common/advanced-card";
@@ -41,18 +41,41 @@ const LaunchHero = () => {
   const [layoutEpoch, setLayoutEpoch] = useState(0);
   // edit mode: only when true do panels show handles and become draggable
   const [editing, setEditing] = useState(false);
+  // true once at least one panel has been moved, i.e. the user has a layout of
+  // their own to show — see the effect below
+  const [customized, setCustomized] = useState(false);
 
-  const resetLayout = () => {
+  const layoutKeys = () => {
     try {
       const keys: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("sdcl.launch.layout.")) keys.push(k);
       }
-      keys.forEach((k) => localStorage.removeItem(k));
+      return keys;
     } catch {
       /* ignore */
     }
+    return [];
+  };
+
+  /* Re-read on mount and whenever the layout could have changed (a reset, or
+     leaving edit mode). Until a panel is moved we keep the original responsive
+     flow layout; from the first drag on, the arranged layout is the one on
+     screen — editing and finished view are the same thing. */
+  useEffect(() => {
+    setCustomized(layoutKeys().length > 0);
+  }, [layoutEpoch, editing]);
+
+  const resetLayout = () => {
+    layoutKeys().forEach((k) => {
+      try {
+        localStorage.removeItem(k);
+      } catch {
+        /* ignore */
+      }
+    });
+    setCustomized(false);
     setLayoutEpoch((e) => e + 1);
   };
 
@@ -113,14 +136,18 @@ const LaunchHero = () => {
       {isTauri() && <Box className={styles.dragStrip} data-tauri-drag-region />}
       <McToolsArt />
 
-      {editing ? (
-        /* ── EDIT MODE: free-form grid, handles + snap enabled ── */
+      {editing || customized ? (
+        /* ── ARRANGED LAYOUT: one absolute panel per block ──
+           Editable (handles + snap) while editing; frozen but otherwise
+           identical once done, so the finished page is the page that was
+           arranged. */
         <Box className={styles.dragLayer} key={layoutEpoch}>
           <DraggablePanel
             id="bulletin"
             defaultPosition={{ x: 24, y: 24 }}
             width={560}
             height={40}
+            editable={editing}
           >
             <NewsBulletin />
           </DraggablePanel>
@@ -130,6 +157,7 @@ const LaunchHero = () => {
             defaultPosition={{ x: 24, y: 88 }}
             width={360}
             height={120}
+            editable={editing}
           >
             {headingContent}
           </DraggablePanel>
@@ -139,6 +167,7 @@ const LaunchHero = () => {
             defaultPosition={{ x: 24, y: 320 }}
             width={236}
             height={340}
+            editable={editing}
           >
             <SkinShowcase />
           </DraggablePanel>
@@ -148,6 +177,7 @@ const LaunchHero = () => {
             defaultPosition={{ x: 320, y: 420 }}
             width={420}
             height={76}
+            editable={editing}
           >
             <HomeButtonGroup />
           </DraggablePanel>
@@ -207,15 +237,28 @@ const LaunchHero = () => {
             </Button>
           </>
         ) : (
-          <Button
-            size="xs"
-            variant="ghost"
-            className={styles.customizeBtn}
-            leftIcon={<LuLayoutGrid />}
-            onClick={() => setEditing(true)}
-          >
-            {t("LaunchPage.button.customizeLayout")}
-          </Button>
+          <>
+            {customized && (
+              <Button
+                size="xs"
+                variant="ghost"
+                className={styles.resetBtn}
+                leftIcon={<LuRotateCcw />}
+                onClick={resetLayout}
+              >
+                {t("LaunchPage.button.resetLayout")}
+              </Button>
+            )}
+            <Button
+              size="xs"
+              variant="ghost"
+              className={styles.customizeBtn}
+              leftIcon={<LuLayoutGrid />}
+              onClick={() => setEditing(true)}
+            >
+              {t("LaunchPage.button.customizeLayout")}
+            </Button>
+          </>
         )}
       </Box>
     </AdvancedCard>
