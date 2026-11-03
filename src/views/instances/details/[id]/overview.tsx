@@ -20,6 +20,7 @@ const InstanceOverviewPage = () => {
   return (
     <Section>
       <WrapCardGroup
+        columns={3}
         items={widgetList.map((widget) => ({
           cardContent: widget.content,
           colSpan: widget.colSpan,

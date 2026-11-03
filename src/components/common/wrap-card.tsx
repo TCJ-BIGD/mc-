@@ -38,6 +38,7 @@ export interface WrapCardGroupProps extends SectionProps {
   variant?: "normal" | "radio";
   widthMode?: "fixed" | "dynamic";
   cardAspectRatio?: number; // if not 0, calc height from width and aspect ratio
+  columns?: number; // if set, force exactly this many cards per row (stretch to fill)
 }
 
 export const WrapCard: React.FC<WrapCardProps> = ({
@@ -132,6 +133,7 @@ export const WrapCardGroup: React.FC<WrapCardGroupProps> = ({
   variant = "normal",
   widthMode = "dynamic",
   cardAspectRatio = 0,
+  columns,
   ...props
 }) => {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -148,7 +150,12 @@ export const WrapCardGroup: React.FC<WrapCardGroupProps> = ({
         (boxWidth + spacing * numberToPx) /
           (cardMinWidth * numberToPx + spacing * numberToPx)
       );
-      if (items.length > cardPerRow) {
+      if (columns && columns > 0) {
+        // force exactly `columns` cards per row, stretching to fill the width
+        const calculatedWidth =
+          (boxWidth - spacing * numberToPx * (columns - 1) - 1) / columns;
+        setCardWidth(calculatedWidth);
+      } else if (items.length > cardPerRow) {
         const calculatedWidth =
           (boxWidth - spacing * numberToPx * (cardPerRow - 1) - 1) / cardPerRow;
         setCardWidth(calculatedWidth);
@@ -156,7 +163,15 @@ export const WrapCardGroup: React.FC<WrapCardGroupProps> = ({
         setCardWidth(cardMinWidth * numberToPx);
       }
     }
-  }, [boxRef, numberToPx, cardMinWidth, spacing, widthMode, items.length]);
+  }, [
+    boxRef,
+    numberToPx,
+    cardMinWidth,
+    spacing,
+    widthMode,
+    items.length,
+    columns,
+  ]);
 
   useLayoutEffect(() => {
     if (!boxRef.current) return;
