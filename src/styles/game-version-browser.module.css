@@ -97,7 +97,7 @@
   position: relative;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 10px 8px 14px;
+  padding: 15px 15px 12px 21px;
   border-radius: var(--sdcl-radius, 8px);
   background: #ffffff;
   border: 1px solid rgba(37, 99, 235, 0.13);

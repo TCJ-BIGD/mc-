@@ -74,7 +74,7 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
 
   const [versions, setVersions] = useState<GameClientResourceInfo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [gameType, setGameType] = useState<GameTypeFilter>("all");
+  const [gameType, setGameType] = useState<GameTypeFilter>("release");
   const [searchText, setSearchText] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [mounted, setMounted] = useState(false);
@@ -139,15 +139,6 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
 
   const navItems = useMemo(
     () => [
-      {
-        label: (
-          <NavLabel
-            text={t("DownloadsPage.versionBrowser.all")}
-            count={versions.length}
-          />
-        ),
-        value: "all",
-      },
       ...GAME_TYPES.map((type) => ({
         label: (
           <NavLabel
@@ -158,7 +149,7 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
         value: type,
       })),
     ],
-    [counts, t, versions.length]
+    [counts, t]
   );
 
   return (
