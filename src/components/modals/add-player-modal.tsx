@@ -37,7 +37,6 @@ import {
   LuGrid2X2,
   LuKeyRound,
   LuLink2Off,
-  LuPlus,
   LuServer,
   LuSquareUserRound,
 } from "react-icons/lu";
@@ -47,7 +46,6 @@ import SelectPlayerModal from "@/components/modals/select-player-modal";
 import OAuthLoginPanel from "@/components/oauth-login-panel";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
-import { useSharedModals } from "@/contexts/shared-modal";
 import { useToast } from "@/contexts/toast";
 import { PlayerType } from "@/enums/account";
 import { AuthServer, DeviceAuthResponseInfo, Player } from "@/models/account";
@@ -73,7 +71,6 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
   const toast = useToast();
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
-  const { openSharedModal } = useSharedModals();
 
   const { getAuthServerList, getPlayerList } = useGlobalData();
   const [authServerList, setAuthServerList] = useState<AuthServer[]>([]);
@@ -429,23 +426,9 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
             {playerType === PlayerType.ThirdParty && (
               <>
                 {authServerList.length === 0 ? (
-                  <HStack>
-                    <Text>
-                      {t("AddPlayerModal.3rdparty.authServer.noSource")}
-                    </Text>
-                    <Button
-                      variant="ghost"
-                      colorScheme={primaryColor}
-                      onClick={() => {
-                        openSharedModal("add-auth-server", {});
-                      }}
-                    >
-                      <LuPlus />
-                      <Text ml={1}>
-                        {t("AddPlayerModal.3rdparty.authServer.addSource")}
-                      </Text>
-                    </Button>
-                  </HStack>
+                  <Text>
+                    {t("AddPlayerModal.3rdparty.authServer.noSource")}
+                  </Text>
                 ) : (
                   <>
                     <FormControl>

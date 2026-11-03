@@ -146,22 +146,6 @@
       }
     }
   },
-  "AddAuthServerModal": {
-    "header": {
-      "title": "Agregar Servidor de Autenticación"
-    },
-    "placeholder": {
-      "inputServerUrl": "URL del Servidor"
-    },
-    "page1": {
-      "serverUrl": "URL del Servidor",
-      "serverUrlRequired": "La URL del servidor es obligatoria"
-    },
-    "page2": {
-      "name": "Nombre",
-      "serverUrl": "URL del Servidor"
-    }
-  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "Agregar Fuente de Datos"
@@ -213,8 +197,7 @@
       "authServer": {
         "label": "Fuente de Autenticación",
         "selectSource": "Seleccionar Fuente de Autenticación",
-        "noSource": "No se ha agregado ninguna fuente de autenticación.",
-        "addSource": "Agregar una"
+        "noSource": "No se ha agregado ninguna fuente de autenticación."
       },
       "email": {
         "label": "Correo Electrónico",

@@ -146,22 +146,6 @@
       }
     }
   },
-  "AddAuthServerModal": {
-    "header": {
-      "title": "Ajouter un serveur d'authentification"
-    },
-    "placeholder": {
-      "inputServerUrl": "Veuillez saisir l'adresse du serveur"
-    },
-    "page1": {
-      "serverUrl": "Adresse du serveur",
-      "serverUrlRequired": "Champ obligatoire"
-    },
-    "page2": {
-      "name": "Nom",
-      "serverUrl": "Adresse du serveur"
-    }
-  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "Ajouter une source de données"
@@ -213,8 +197,7 @@
       "authServer": {
         "label": "Source d'authentification",
         "selectSource": "Veuillez sélectionner une source d'authentification",
-        "noSource": "Aucun serveur d'authentification disponible ajouté",
-        "addSource": "Ajouter une source d'authentification"
+        "noSource": "Aucun serveur d'authentification disponible ajouté"
       },
       "email": {
         "label": "E-mail",

@@ -34,25 +34,11 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
   //       but they are actually syntactic sugar for JavaScript,
   //       being parsed into RegExp objects,
   //       which can affect the `Object.is()` comparison.
-  const addAuthServerTrigger = useMemo(
-    () => /^add-auth-server\/?(?:\?.*)?$/,
-    []
-  );
   const launchTrigger = useMemo(() => /^launch\/?(?:\?.*)?$/, []);
 
   const importModpackTrigger = useMemo(
     () => /^import-modpack\/?(?:\?.*)?$/,
     []
-  );
-
-  const addAuthServerByDeeplink = useCallback(
-    (path: string | URL) => {
-      const url = new URL(path).searchParams.get("url") || "";
-      if (!isStandAlone && url) {
-        openSharedModal("add-auth-server", { presetUrl: url });
-      }
-    },
-    [isStandAlone, openSharedModal]
   );
 
   const quickLaunchGame = useCallback(
@@ -93,11 +79,6 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
     },
     [isStandAlone, openSharedModal]
   );
-
-  useDeepLink({
-    trigger: addAuthServerTrigger,
-    onCall: addAuthServerByDeeplink,
-  });
 
   useDeepLink({
     trigger: launchTrigger,

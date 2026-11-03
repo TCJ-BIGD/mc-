@@ -146,22 +146,6 @@
       }
     }
   },
-  "AddAuthServerModal": {
-    "header": {
-      "title": "增鑒權伺服器"
-    },
-    "placeholder": {
-      "inputServerUrl": "請書入伺服器址"
-    },
-    "page1": {
-      "serverUrl": "伺服器之址",
-      "serverUrlRequired": "此欄必填"
-    },
-    "page2": {
-      "name": "名",
-      "serverUrl": "伺服器之址"
-    }
-  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "增數源"
@@ -213,8 +197,7 @@
       "authServer": {
         "label": "鑒權之源",
         "selectSource": "請擇鑒權之源",
-        "noSource": "未增可用之鑒權源",
-        "addSource": "增鑒權之源"
+        "noSource": "未增可用之鑒權源"
       },
       "email": {
         "label": "電郵",
