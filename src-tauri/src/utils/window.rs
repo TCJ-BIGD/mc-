@@ -152,6 +152,36 @@ pub async fn create_webview_window_with_config(
   Ok(window)
 }
 
+/// Windows 11 rounds every window by default. For a full-bleed dark launcher
+/// that rounding reads as four "cut" corners with the desktop wallpaper / the
+/// translucent taskbar showing through them. Ask DWM to keep the window square
+/// instead. The attribute is ignored on pre-Windows-11 builds, so this is a
+/// no-op there.
+#[cfg(target_os = "windows")]
+pub fn disable_rounded_corners(window: &WebviewWindow) {
+  use winapi::shared::minwindef::DWORD;
+  use winapi::shared::windef::HWND;
+  use winapi::um::dwmapi::DwmSetWindowAttribute;
+
+  // DWMWA_WINDOW_CORNER_PREFERENCE = 33 (Windows 11 build 22000+)
+  // DWMWCP_DONOTROUND = 1
+  const DWMWA_WINDOW_CORNER_PREFERENCE: DWORD = 33;
+  const DWMWCP_DONOTROUND: DWORD = 1;
+
+  if let Ok(hwnd) = window.hwnd() {
+    let hwnd = hwnd.0 as HWND;
+    let preference: DWORD = DWMWCP_DONOTROUND;
+    unsafe {
+      DwmSetWindowAttribute(
+        hwnd,
+        DWMWA_WINDOW_CORNER_PREFERENCE,
+        &preference as *const DWORD as *const winapi::ctypes::c_void,
+        std::mem::size_of::<DWORD>() as DWORD,
+      );
+    }
+  }
+}
+
 // pub async fn create_webview_window(
 //   app: &AppHandle,
 //   label: &str,

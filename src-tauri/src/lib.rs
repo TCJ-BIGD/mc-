@@ -334,10 +334,14 @@ pub async fn run() {
         // on Windows, setup overlay native caption buttons
         #[cfg(target_os = "windows")]
         {
-          if let Some(main_window) = app.get_webview_window("main")
-            && let Err(e) = main_window.create_overlay_titlebar()
-          {
-            log::warn!("Failed to setup native windows caption buttons: {e}");
+          if let Some(main_window) = app.get_webview_window("main") {
+            if let Err(e) = main_window.create_overlay_titlebar() {
+              log::warn!("Failed to setup native windows caption buttons: {e}");
+            }
+            // The launcher is full-bleed: keep the window square so Windows 11
+            // does not cut rounded corners that expose the desktop/taskbar
+            // behind the dark home page.
+            crate::utils::window::disable_rounded_corners(&main_window);
           }
         }
 
