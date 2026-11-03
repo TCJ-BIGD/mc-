@@ -1,0 +1,36 @@
+.panel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.panel.dragging {
+  z-index: 10;
+}
+
+/* semi-transparent hexagon drag handle, bottom-left corner; appears on hover */
+.handle {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  width: 26px;
+  height: 26px;
+  color: rgba(147, 197, 253, 0.9);
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.15s ease;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.panel:hover .handle,
+.panel.dragging .handle {
+  opacity: 0.85;
+}
+
+.handle:active {
+  cursor: grabbing;
+  opacity: 1;
+}
