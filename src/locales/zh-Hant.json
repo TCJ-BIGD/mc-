@@ -21,7 +21,7 @@
           "title": "在 GitHub 檢視原始碼"
         },
         "aboutSJMC": {
-          "title": "關於上海交通大學 Minecraft 社（SJMC）"
+          "title": "關於 SDCL"
         }
       }
     },
@@ -1827,7 +1827,7 @@
       "neoforge": "NeoForge",
       "authlibInjector": "Authlib Injector",
       "github": "GitHub",
-      "sjmclapi": "SJMC Launcher API"
+      "sjmclapi": "SDCL API"
     }
   },
   "PlayerMenu": {
@@ -3196,7 +3196,6 @@
         "noGameDir": "未配置遊戲目錄，無法建立實例"
       }
     },
-
     "versionBrowser": {
       "installLatest": "安裝最新版",
       "all": "我的世界遊戲",

@@ -21,7 +21,7 @@
           "title": "View Source Code on GitHub"
         },
         "aboutSJMC": {
-          "title": "About SJTU Minecraft Club (SJMC)"
+          "title": "About SDCL"
         }
       }
     },
@@ -1715,7 +1715,6 @@
         "noGameDir": "No game directory configured, cannot create an instance"
       }
     },
-
     "versionBrowser": {
       "installLatest": "Install Latest",
       "all": "Minecraft",

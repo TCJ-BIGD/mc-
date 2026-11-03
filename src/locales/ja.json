@@ -21,7 +21,7 @@
           "title": "GitHub でソースコードを見る"
         },
         "aboutSJMC": {
-          "title": "上海交通大学 Minecraft クラブ (SJMC) について"
+          "title": "SDCL について"
         }
       }
     },
@@ -1827,7 +1827,7 @@
       "neoforge": "NeoForge",
       "authlibInjector": "Authlib Injector",
       "github": "GitHub",
-      "sjmclapi": "SJMC Launcher API"
+      "sjmclapi": "SDCL API"
     }
   },
   "PlayerMenu": {
@@ -3196,7 +3196,6 @@
         "noGameDir": "ゲームディレクトリが設定されていないため、インスタンスを作成できません"
       }
     },
-
     "versionBrowser": {
       "installLatest": "最新版をインストール",
       "all": "Minecraft",

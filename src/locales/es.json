@@ -21,7 +21,7 @@
           "title": "Ver Código Fuente en GitHub"
         },
         "aboutSJMC": {
-          "title": "Acerca de SJTU Minecraft Club (SJMC)"
+          "title": "Acerca de SDCL"
         }
       }
     },
@@ -1827,7 +1827,7 @@
       "neoforge": "NeoForge",
       "authlibInjector": "Authlib Injector",
       "github": "GitHub",
-      "sjmclapi": "SJMC Launcher API"
+      "sjmclapi": "API de SDCL"
     }
   },
   "PlayerMenu": {
@@ -3196,7 +3196,6 @@
         "noGameDir": "No hay un directorio de juego configurado, no se puede crear la instancia"
       }
     },
-
     "versionBrowser": {
       "installLatest": "Instalar la última versión",
       "all": "Minecraft",

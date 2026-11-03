@@ -21,7 +21,7 @@
           "title": "覽源碼於群碼之匯"
         },
         "aboutSJMC": {
-          "title": "有涉上海交通大學礦藝社（SJMC）"
+          "title": "關於 SDCL"
         }
       }
     },
@@ -1827,7 +1827,7 @@
       "neoforge": "新鍛",
       "authlibInjector": "Authlib Injector",
       "github": "群碼之匯",
-      "sjmclapi": "SJMC Launcher API"
+      "sjmclapi": "SDCL API"
     }
   },
   "PlayerMenu": {
@@ -3196,7 +3196,6 @@
         "noGameDir": "未配置遊戲目錄，無法建立實例"
       }
     },
-
     "versionBrowser": {
       "installLatest": "安裝當版",
       "all": "礦藝",
