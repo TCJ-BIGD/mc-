@@ -86,6 +86,7 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "キャラクター追加",
+      "add3rdPartyServer": "認証サーバー追加",
       "sourceHomepage": "ホームページへ",
       "deleteServer": "サーバー削除"
     },
@@ -146,6 +147,22 @@
       }
     }
   },
+  "AddAuthServerModal": {
+    "header": {
+      "title": "認証サーバー追加"
+    },
+    "placeholder": {
+      "inputServerUrl": "サーバーアドレスを入力してください。"
+    },
+    "page1": {
+      "serverUrl": "サーバーアドレス",
+      "serverUrlRequired": "アドレスが必須項目"
+    },
+    "page2": {
+      "name": "サーバー名称",
+      "serverUrl": "サーバーアドレス"
+    }
+  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "データソース追加"
@@ -197,7 +214,8 @@
       "authServer": {
         "label": "認証ソース",
         "selectSource": "認証ソースを選択してください",
-        "noSource": "有効な認証ソースサーバーが設定されていない"
+        "noSource": "有効な認証ソースサーバーが設定されていない",
+        "addSource": "認証ソース追加"
       },
       "email": {
         "label": "メールアドレス",

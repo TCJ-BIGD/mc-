@@ -86,6 +86,7 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "新增角色",
+      "add3rdPartyServer": "新增認證伺服器",
       "sourceHomepage": "訪問首頁",
       "deleteServer": "刪除此伺服器"
     },
@@ -146,6 +147,22 @@
       }
     }
   },
+  "AddAuthServerModal": {
+    "header": {
+      "title": "新增認證伺服器"
+    },
+    "placeholder": {
+      "inputServerUrl": "請輸入伺服器地址"
+    },
+    "page1": {
+      "serverUrl": "伺服器地址",
+      "serverUrlRequired": "必填欄位"
+    },
+    "page2": {
+      "name": "名稱",
+      "serverUrl": "伺服器地址"
+    }
+  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "新增資料來源"
@@ -197,7 +214,8 @@
       "authServer": {
         "label": "認證源",
         "selectSource": "請選擇認證源",
-        "noSource": "未新增可用認證源伺服器"
+        "noSource": "未新增可用認證源伺服器",
+        "addSource": "新增認證源"
       },
       "email": {
         "label": "信箱",

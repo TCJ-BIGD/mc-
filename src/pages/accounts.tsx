@@ -14,6 +14,7 @@ import router from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  LuCirclePlus,
   LuGamepad2,
   LuGrid2X2,
   LuHouse,
@@ -48,7 +49,8 @@ const AccountsPage = () => {
   const toast = useToast();
   const primaryColor = config.appearance.theme.primaryColor;
   const selectedViewType = config.states.accountsPage.viewType;
-  const { closeSharedModal, openGenericConfirmDialog } = useSharedModals();
+  const { openSharedModal, closeSharedModal, openGenericConfirmDialog } =
+    useSharedModals();
 
   const { getPlayerList, getAuthServerList, selectedPlayer, getInstanceList } =
     useGlobalData();
@@ -307,6 +309,19 @@ const AccountsPage = () => {
             else setSelectedWorldInstance(value);
           }}
         />
+
+        <HStack spacing={2} flexShrink={0}>
+          <Button
+            size="xs"
+            variant="ghost"
+            className="sdcl-toolbar-action"
+            leftIcon={<LuCirclePlus />}
+            data-frog-target="accounts-add-server"
+            onClick={() => openSharedModal("add-auth-server", {})}
+          >
+            {t("AccountsPage.button.add3rdPartyServer")}
+          </Button>
+        </HStack>
       </Flex>
 
       <Box

@@ -86,6 +86,7 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "Agregar Jugador",
+      "add3rdPartyServer": "Agregar servidor de autenticación",
       "sourceHomepage": "Ver Página Principal",
       "deleteServer": "Eliminar Servidor de Autenticación"
     },
@@ -146,6 +147,22 @@
       }
     }
   },
+  "AddAuthServerModal": {
+    "header": {
+      "title": "Agregar Servidor de Autenticación"
+    },
+    "placeholder": {
+      "inputServerUrl": "URL del Servidor"
+    },
+    "page1": {
+      "serverUrl": "URL del Servidor",
+      "serverUrlRequired": "La URL del servidor es obligatoria"
+    },
+    "page2": {
+      "name": "Nombre",
+      "serverUrl": "URL del Servidor"
+    }
+  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "Agregar Fuente de Datos"
@@ -197,7 +214,8 @@
       "authServer": {
         "label": "Fuente de Autenticación",
         "selectSource": "Seleccionar Fuente de Autenticación",
-        "noSource": "No se ha agregado ninguna fuente de autenticación."
+        "noSource": "No se ha agregado ninguna fuente de autenticación.",
+        "addSource": "Agregar una"
       },
       "email": {
         "label": "Correo Electrónico",

@@ -86,6 +86,7 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "Ajouter un joueur",
+      "add3rdPartyServer": "Ajouter un serveur d'authentification",
       "sourceHomepage": "Visiter la page d'accueil",
       "deleteServer": "Supprimer ce serveur"
     },
@@ -146,6 +147,22 @@
       }
     }
   },
+  "AddAuthServerModal": {
+    "header": {
+      "title": "Ajouter un serveur d'authentification"
+    },
+    "placeholder": {
+      "inputServerUrl": "Veuillez saisir l'adresse du serveur"
+    },
+    "page1": {
+      "serverUrl": "Adresse du serveur",
+      "serverUrlRequired": "Champ obligatoire"
+    },
+    "page2": {
+      "name": "Nom",
+      "serverUrl": "Adresse du serveur"
+    }
+  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "Ajouter une source de données"
@@ -197,7 +214,8 @@
       "authServer": {
         "label": "Source d'authentification",
         "selectSource": "Veuillez sélectionner une source d'authentification",
-        "noSource": "Aucun serveur d'authentification disponible ajouté"
+        "noSource": "Aucun serveur d'authentification disponible ajouté",
+        "addSource": "Ajouter une source d'authentification"
       },
       "email": {
         "label": "E-mail",

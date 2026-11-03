@@ -86,6 +86,7 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "Add Player",
+      "add3rdPartyServer": "Add auth server",
       "sourceHomepage": "View Homepage",
       "deleteServer": "Delete Auth Server"
     },
@@ -146,6 +147,22 @@
       }
     }
   },
+  "AddAuthServerModal": {
+    "header": {
+      "title": "Add Authentication Server"
+    },
+    "placeholder": {
+      "inputServerUrl": "Server URL"
+    },
+    "page1": {
+      "serverUrl": "Server URL",
+      "serverUrlRequired": "Server URL is required"
+    },
+    "page2": {
+      "name": "Name",
+      "serverUrl": "Server URL"
+    }
+  },
   "AddDiscoverSourceModal": {
     "modal": {
       "header": "Add Data Source"
@@ -197,7 +214,8 @@
       "authServer": {
         "label": "Auth Source",
         "selectSource": "Select Auth Source",
-        "noSource": "No auth source added."
+        "noSource": "No auth source added.",
+        "addSource": "Add one"
       },
       "email": {
         "label": "Email",
