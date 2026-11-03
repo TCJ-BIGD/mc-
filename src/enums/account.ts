@@ -19,13 +19,6 @@ export enum TextureType {
   Cape = "CAPE",
 }
 
-export enum ImportLauncherType {
-  HMCL = "HMCL",
-  LegacyHMCL = "LegacyHMCL",
-  MultiMC = "MultiMC",
-  SCL = "SCL",
-}
-
 export enum MicrosoftFriendPresenceStatus {
   Online = "ONLINE",
   PlayingOffline = "PLAYING_OFFLINE",

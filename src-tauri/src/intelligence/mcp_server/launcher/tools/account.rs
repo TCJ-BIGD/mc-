@@ -1,7 +1,6 @@
 use rmcp::handler::server::tool::ToolRoute;
 
 use crate::account::commands::*;
-use crate::account::helpers::import::misc::ACCESS_TOKEN_EXPIRED;
 use crate::account::models::{AccountError, Player, PresetRole};
 use crate::intelligence::mcp_server::launcher::McpContext;
 use crate::intelligence::mcp_server::model::MCPError;
@@ -146,53 +145,6 @@ pub fn tool_routes() -> Vec<ToolRoute<McpContext>> {
         }
 
         delete_auth_server(app, params.url)
-      }
-    ),
-    mcp_tool!(
-      "import_other_launcher_account_info",
-      "Retrieve account information from another launcher and import it directly into SJMCL. Supported launcher_type values: `HMCL`, `MultiMC`.",
-      |app, params|
-      #[serde(deny_unknown_fields)]
-      {
-        #[schemars(description = "Source launcher type. Accepted values: `HMCL`, `MultiMC`.")]
-        launcher_type: String,
-      } => async move {
-        let launcher_type = match params.launcher_type.trim().to_ascii_lowercase().as_str() {
-          "hmcl" => crate::account::helpers::import::ImportLauncherType::HMCL,
-          "multimc" => crate::account::helpers::import::ImportLauncherType::MultiMC,
-          _ => return Err(AccountError::Invalid.into()),
-        };
-
-        let (players, auth_servers) =
-          retrieve_other_launcher_account_info(app.clone(), launcher_type).await?;
-
-        let mut imported_players = Vec::new();
-        let mut expired_player_names = Vec::new();
-        for player in players {
-          if player.access_token.as_deref() == Some(ACCESS_TOKEN_EXPIRED) {
-            expired_player_names.push(player.name);
-          } else {
-            imported_players.push(player);
-          }
-        }
-
-        let imported_player_count = imported_players.len();
-        let imported_auth_server_count = auth_servers.len();
-        let imported_player_names = imported_players
-          .iter()
-          .map(|player| player.name.clone())
-          .collect::<Vec<_>>();
-        let expired_player_count = expired_player_names.len();
-
-        import_external_account_info(app.clone(), imported_players, auth_servers).await?;
-
-        Ok(serde_json::json!({
-          "importedPlayers": imported_player_count,
-          "importedPlayerNames": imported_player_names,
-          "importedAuthServers": imported_auth_server_count,
-          "expiredPlayers": expired_player_count,
-          "expiredPlayerNames": expired_player_names,
-        }))
       }
     ),
   ]

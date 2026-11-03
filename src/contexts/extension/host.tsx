@@ -460,8 +460,6 @@ const ActiveExtensionHostContextProvider: React.FC<{
         "delete_player",
         "refresh_player",
         "update_microsoft_friend",
-        "retrieve_other_launcher_account_info",
-        "import_external_account_info",
         "add_auth_server",
         "delete_auth_server",
         "fetch_auth_server",
