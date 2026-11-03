@@ -108,12 +108,12 @@ const tagLists: Record<string, any> = {
 };
 
 const downloadSourceLists: Record<string, OtherResourceSource[]> = {
-  mod: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
+  mod: [OtherResourceSource.Modrinth, OtherResourceSource.CurseForge],
   world: [OtherResourceSource.CurseForge],
-  resourcepack: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
-  shader: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
-  modpack: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
-  datapack: [OtherResourceSource.CurseForge, OtherResourceSource.Modrinth],
+  resourcepack: [OtherResourceSource.Modrinth, OtherResourceSource.CurseForge],
+  shader: [OtherResourceSource.Modrinth, OtherResourceSource.CurseForge],
+  modpack: [OtherResourceSource.Modrinth, OtherResourceSource.CurseForge],
+  datapack: [OtherResourceSource.Modrinth, OtherResourceSource.CurseForge],
 };
 
 // 只有模组 / 整合包按加载器筛选才有意义
@@ -452,7 +452,7 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
 const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
   resourceType,
   initialSearchQuery = "",
-  initialDownloadSource = OtherResourceSource.CurseForge,
+  initialDownloadSource = OtherResourceSource.Modrinth,
   curInstance,
   displayInModal = true,
   instantDownload = false,
@@ -700,7 +700,9 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       resourceType &&
       !(downloadSourceLists[resourceType] || []).includes(downloadSource)
     ) {
-      onDownloadSourceChange(OtherResourceSource.CurseForge);
+      onDownloadSourceChange(
+        (downloadSourceLists[resourceType] || [OtherResourceSource.Modrinth])[0]
+      );
     }
     setSelectedTag("All");
     if (!MOD_LOADER_FILTER_TYPES.includes(resourceType)) setModLoader("All");
@@ -834,7 +836,7 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
           displayText={downloadSource}
           onChange={onDownloadSourceChange}
           value={downloadSource}
-          defaultValue={OtherResourceSource.CurseForge}
+          defaultValue={OtherResourceSource.Modrinth}
           options={downloadSourceLists[resourceType].map((item, index) => (
             <MenuItemOption key={index} value={item} fontSize="xs">
               {item}
