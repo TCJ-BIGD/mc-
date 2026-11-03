@@ -148,6 +148,7 @@ const InstanceResourcePacksPage = () => {
         {
           icon: "refresh",
           onClick: () => getResourcePackListWrapper(true),
+          isLoading: isResourcePackListLoading,
         },
       ],
     },
@@ -159,6 +160,7 @@ const InstanceResourcePacksPage = () => {
         {
           icon: "refresh",
           onClick: () => getServerResourcePackListWrapper(true),
+          isLoading: isServerResourcePackListLoading,
         },
       ],
     },
@@ -226,6 +228,7 @@ const InstanceResourcePacksPage = () => {
                     key={index}
                     icon={btn.icon}
                     onClick={btn.onClick}
+                    isLoading={btn.isLoading}
                     size="xs"
                     fontSize="sm"
                     h={21}

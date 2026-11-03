@@ -133,6 +133,7 @@ const InstanceShaderPacksPage = () => {
     {
       icon: "refresh",
       onClick: () => getShaderPackListWrapper(true),
+      isLoading: isLoading,
     },
   ];
 
@@ -242,6 +243,7 @@ const InstanceShaderPacksPage = () => {
                 key={index}
                 icon={btn.icon}
                 onClick={btn.onClick}
+                isLoading={btn.isLoading}
                 size="xs"
                 fontSize="sm"
                 h={21}

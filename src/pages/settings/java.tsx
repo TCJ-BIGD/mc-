@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { LuX } from "react-icons/lu";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import Empty from "@/components/common/empty";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import ManualAddJavaPathModal from "@/components/modals/manual-add-java-path-modal";
@@ -18,7 +19,8 @@ import { ConfigService } from "@/services/config";
 const JavaSettingsPage = () => {
   const { t } = useTranslation();
   const toast = useToast();
-  const { config, update, getJavaInfos } = useLauncherConfig();
+  const { config, update, getJavaInfos, isJavaListLoading } =
+    useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const { closeSharedModal, openGenericConfirmDialog } = useSharedModals();
 
@@ -147,6 +149,7 @@ const JavaSettingsPage = () => {
     {
       icon: "refresh",
       onClick: () => getJavaInfos(true),
+      isLoading: isJavaListLoading,
     },
   ];
 
@@ -178,6 +181,7 @@ const JavaSettingsPage = () => {
                 icon={btn.icon}
                 label={btn.label}
                 onClick={btn.onClick}
+                isLoading={btn.isLoading}
                 size="xs"
                 fontSize="sm"
                 h={21}
@@ -186,7 +190,11 @@ const JavaSettingsPage = () => {
           </HStack>
         }
       >
-        {javaInfos.length > 0 ? (
+        {isJavaListLoading && javaInfos.length === 0 ? (
+          <Flex justify="center" py={8}>
+            <LoadingSpinner size={16} color="gray" />
+          </Flex>
+        ) : javaInfos.length > 0 ? (
           <OptionItemGroup
             items={javaInfos.map((java) => (
               <OptionItem

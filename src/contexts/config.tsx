@@ -34,6 +34,7 @@ interface LauncherConfigContextType {
   newerVersion: VersionMetaInfo;
   // other shared data associated with the launcher config.
   getJavaInfos: (sync?: boolean) => JavaInfo[] | undefined;
+  isJavaListLoading: boolean;
   // shared service handlers
   handleCheckLauncherUpdate: () => Promise<VersionMetaInfo>;
 }
@@ -56,6 +57,7 @@ export const LauncherConfigContextProvider: React.FC<{
   const bgImageSrc = BG_IMAGE_SRC;
 
   const [javaInfos, setJavaInfos] = useState<JavaInfo[]>();
+  const [isJavaListLoading, setIsJavaListLoading] = useState(false);
   const [newerVersion, setNewerVersion] = useState<VersionMetaInfo>(
     defaultVersionMetaInfo
   );
@@ -155,8 +157,10 @@ export const LauncherConfigContextProvider: React.FC<{
   }, [userSelectedColorMode, colorMode, toggleColorMode]);
 
   // java list cache and retriever
-  const handleRetrieveJavaList = useCallback(() => {
-    ConfigService.retrieveJavaList().then((response) => {
+  const handleRetrieveJavaList = useCallback(async () => {
+    setIsJavaListLoading(true);
+    try {
+      const response = await ConfigService.retrieveJavaList();
       if (response.status === "success") {
         setJavaInfos(response.data);
       } else {
@@ -167,7 +171,9 @@ export const LauncherConfigContextProvider: React.FC<{
         });
         setJavaInfos([]);
       }
-    });
+    } finally {
+      setIsJavaListLoading(false);
+    }
   }, [toast]);
 
   const getJavaInfos = useGetState(javaInfos, handleRetrieveJavaList);
@@ -201,6 +207,7 @@ export const LauncherConfigContextProvider: React.FC<{
         bgImageSrc,
         newerVersion,
         getJavaInfos,
+        isJavaListLoading,
         handleCheckLauncherUpdate,
       }}
     >

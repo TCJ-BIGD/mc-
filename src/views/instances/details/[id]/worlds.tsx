@@ -196,6 +196,7 @@ const InstanceWorldsPage = () => {
         getWorldListWrapper(true);
         setSelectedWorldName("");
       },
+      isLoading: isLoading,
     },
   ];
 
@@ -324,6 +325,7 @@ const InstanceWorldsPage = () => {
                 key={index}
                 icon={btn.icon}
                 onClick={btn.onClick}
+                isLoading={btn.isLoading}
                 size="xs"
                 fontSize="sm"
                 h={21}

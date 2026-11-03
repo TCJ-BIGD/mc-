@@ -355,6 +355,7 @@ const InstanceModsPage = () => {
       onClick: () => {
         getLocalModListWrapper(true);
       },
+      isLoading: isLoading,
     },
   ];
 
@@ -521,6 +522,7 @@ const InstanceModsPage = () => {
                 icon={btn.icon}
                 label={btn.label}
                 onClick={btn.onClick}
+                isLoading={btn.isLoading}
                 size="xs"
                 fontSize="sm"
                 h={21}
