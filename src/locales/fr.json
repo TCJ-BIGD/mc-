@@ -1673,6 +1673,9 @@
       "resetLayout": "Réinitialiser la disposition",
       "customizeLayout": "Personnaliser la disposition",
       "gridSnap": "Aligner sur la grille",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "zoomReset": "Réinitialiser le zoom",
       "doneEditing": "Terminer"
     },
     "SwitchButton": {

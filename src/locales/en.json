@@ -1673,6 +1673,9 @@
       "resetLayout": "Reset Layout",
       "customizeLayout": "Customize Layout",
       "gridSnap": "Snap to Grid",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "zoomReset": "Reset Zoom",
       "doneEditing": "Done"
     },
     "SwitchButton": {

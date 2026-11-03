@@ -12,7 +12,14 @@ import {
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw } from "react-icons/lu";
+import {
+  LuCheck,
+  LuLayoutGrid,
+  LuPlus,
+  LuRotateCcw,
+  LuZoomIn,
+  LuZoomOut,
+} from "react-icons/lu";
 import AdvancedCard from "@/components/common/advanced-card";
 import HomeButtonGroup from "@/components/home-button-group";
 import NewsBulletin from "@/components/news-bulletin";
@@ -31,6 +38,11 @@ const OFFSET_PREFIX = "sdcl.launch.offset.";
 const LEGACY_PREFIX = "sdcl.launch.layout.";
 /** whether the optional "snap to grid" placement aid is enabled */
 const GRID_SNAP_KEY = "sdcl.launch.gridSnap";
+/** global zoom factor for the hero components (a view control, not a layout) */
+const ZOOM_KEY = "sdcl.launch.zoom";
+const MIN_ZOOM = 0.6;
+const MAX_ZOOM = 1.8;
+const ZOOM_STEP = 0.1;
 
 const collectKeys = (prefix: string): string[] => {
   try {
@@ -82,6 +94,34 @@ const LaunchHero = () => {
       /* ignore storage failures */
     }
   };
+
+  // Global zoom for the hero components — a view preference kept separate from
+  // the per-panel drag offsets. Persisted so it survives reloads.
+  const [zoom, setZoom] = useState<number>(() => {
+    try {
+      const v = parseFloat(localStorage.getItem(ZOOM_KEY) || "");
+      if (!Number.isNaN(v)) return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v));
+    } catch {
+      /* ignore storage failures */
+    }
+    return 1;
+  });
+
+  const applyZoom = (next: number) => {
+    const clamped = Math.min(
+      MAX_ZOOM,
+      Math.max(MIN_ZOOM, Math.round(next * 100) / 100)
+    );
+    setZoom(clamped);
+    try {
+      localStorage.setItem(ZOOM_KEY, String(clamped));
+    } catch {
+      /* ignore storage failures */
+    }
+  };
+  const zoomIn = () => applyZoom(zoom + ZOOM_STEP);
+  const zoomOut = () => applyZoom(zoom - ZOOM_STEP);
+  const resetZoom = () => applyZoom(1);
 
   // Pre-refactor layouts stored absolute coordinates. They cannot be read as
   // offsets, so purge them once rather than leave stale data behind.
@@ -187,6 +227,7 @@ const LaunchHero = () => {
             className={styles.topBlock}
             editable={editing}
             gridSnap={gridSnap}
+            scale={zoom}
             resetKey={layoutEpoch}
           >
             <NewsBulletin />
@@ -197,6 +238,7 @@ const LaunchHero = () => {
             className={styles.topBlock}
             editable={editing}
             gridSnap={gridSnap}
+            scale={zoom}
             resetKey={layoutEpoch}
           >
             {headingContent}
@@ -215,6 +257,7 @@ const LaunchHero = () => {
               id="skin"
               editable={editing}
               gridSnap={gridSnap}
+              scale={zoom}
               resetKey={layoutEpoch}
             >
               <SkinShowcase />
@@ -225,6 +268,7 @@ const LaunchHero = () => {
             id="launch"
             editable={editing}
             gridSnap={gridSnap}
+            scale={zoom}
             resetKey={layoutEpoch}
           >
             <HomeButtonGroup />
@@ -234,6 +278,38 @@ const LaunchHero = () => {
 
       {/* layout-editing controls, top-right corner */}
       <Box className={styles.layoutCtrls}>
+        {/* zoom — always-available view control for the hero components */}
+        <HStack className={styles.zoomCtl} spacing={0} align="center">
+          <Button
+            size="xs"
+            variant="ghost"
+            className={styles.zoomBtn}
+            aria-label={t("LaunchPage.button.zoomOut")}
+            onClick={zoomOut}
+            isDisabled={zoom <= MIN_ZOOM + 1e-6}
+          >
+            <LuZoomOut />
+          </Button>
+          <Button
+            size="xs"
+            variant="ghost"
+            className={styles.zoomLabel}
+            aria-label={t("LaunchPage.button.zoomReset")}
+            onClick={resetZoom}
+          >
+            {`${Math.round(zoom * 100)}%`}
+          </Button>
+          <Button
+            size="xs"
+            variant="ghost"
+            className={styles.zoomBtn}
+            aria-label={t("LaunchPage.button.zoomIn")}
+            onClick={zoomIn}
+            isDisabled={zoom >= MAX_ZOOM - 1e-6}
+          >
+            <LuZoomIn />
+          </Button>
+        </HStack>
         {editing ? (
           <>
             <HStack

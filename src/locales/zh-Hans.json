@@ -1673,6 +1673,9 @@
       "resetLayout": "重置布局",
       "customizeLayout": "自定义布局",
       "gridSnap": "网格对齐",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "zoomReset": "重置缩放",
       "doneEditing": "完成"
     },
     "SwitchButton": {

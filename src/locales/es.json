@@ -1673,6 +1673,9 @@
       "resetLayout": "Restablecer diseño",
       "customizeLayout": "Personalizar diseño",
       "gridSnap": "Ajustar a la cuadrícula",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "zoomReset": "Restablecer zoom",
       "doneEditing": "Listo"
     },
     "SwitchButton": {

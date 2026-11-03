@@ -7,6 +7,9 @@
      and the panel's own controls stay interactive */
   pointer-events: auto;
   will-change: transform;
+  /* scale around the top-left so a zoom change grows the panel in place
+     instead of shifting its anchor (which would break grid alignment) */
+  transform-origin: 0 0;
 }
 
 .panel.dragging {

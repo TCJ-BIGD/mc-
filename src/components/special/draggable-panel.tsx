@@ -40,6 +40,8 @@ interface DraggablePanelProps {
   editable?: boolean;
   /** when true, dragging snaps the panel to a global grid for precise placement */
   gridSnap?: boolean;
+  /** global zoom factor applied to the panel (1 = natural size) */
+  scale?: number;
   /** bump to re-read the saved offset (used by "reset layout") */
   resetKey?: number;
 }
@@ -61,6 +63,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   className,
   editable = true,
   gridSnap = false,
+  scale = 1,
   resetKey = 0,
 }) => {
   // v2 stores a relative offset; legacy absolute positions live under the
@@ -101,12 +104,14 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     if (!el || !host) return null;
     const pw = host.clientWidth;
     const ph = host.clientHeight;
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const minX = HANDLE_OVERHANG + 2; // handle sticks out to the left
+    // visual size after zoom — clamp keeps the whole (scaled) panel, including
+    // its drag handle, inside the hero so it never gets clipped or unreachable.
+    const w = el.offsetWidth * scale;
+    const h = el.offsetHeight * scale;
+    const minX = HANDLE_OVERHANG * scale + 2; // handle sticks out to the left
     const minY = TOP_SAFE;
     const maxX = pw - w - EDGE_PAD;
-    const maxY = ph - h - HANDLE_OVERHANG - EDGE_PAD; // handle sticks out below
+    const maxY = ph - h - HANDLE_OVERHANG * scale - EDGE_PAD; // handle below
     // The natural (zero-offset) position is always legal: opening the page or
     // toggling edit mode must never shift a panel on its own. Clamp the drag
     // range around 0 accordingly.
@@ -116,7 +121,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
       minDy: Math.min(0, minY - el.offsetTop),
       maxDy: Math.max(0, maxY - el.offsetTop),
     };
-  }, []);
+  }, [scale]);
 
   const clamp = useCallback(
     (pos: PanelPosition, lim: PanelLimits | null = getLimits()) => {
@@ -198,6 +203,22 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     return () => window.removeEventListener("resize", recheck);
   }, [clamp, persist, storageKey]);
 
+  // Re-clamp when the global zoom changes: a larger scale grows the panel's
+  // visual footprint, so its legal drag range shrinks. Pull it back in (and
+  // heal storage) without ever inventing a stored value on its own.
+  useEffect(() => {
+    const cur = offsetRef.current;
+    const next = clamp(cur);
+    if (next.x === cur.x && next.y === cur.y) return;
+    offsetRef.current = next;
+    setOffset(next);
+    try {
+      if (localStorage.getItem(storageKey)) persist(next);
+    } catch {
+      /* ignore storage failures */
+    }
+  }, [scale, clamp, persist, storageKey]);
+
   const onDown = (e: ReactPointerEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -244,7 +265,9 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
       ref={panelRef}
       data-panel-id={id}
       className={`${styles.panel}${dragging ? ` ${styles.dragging}` : ""}${className ? ` ${className}` : ""}`}
-      style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+      style={{
+        transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+      }}
     >
       {children}
       {editable && (

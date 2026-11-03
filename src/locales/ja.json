@@ -1673,6 +1673,9 @@
       "resetLayout": "レイアウトをリセット",
       "customizeLayout": "レイアウトをカスタマイズ",
       "gridSnap": "グリッドに整列",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "zoomReset": "ズームをリセット",
       "doneEditing": "完了"
     },
     "SwitchButton": {
