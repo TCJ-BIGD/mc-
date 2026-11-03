@@ -4,7 +4,7 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
   flex-wrap: wrap;
   margin-bottom: 14px;
 }
@@ -159,6 +159,19 @@
   font-size: 11px;
   line-height: 1.5;
   color: var(--sdcl-ink-500);
+}
+
+.sizeText {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--sdcl-ink-500);
+  flex-shrink: 0;
+}
+
+.sizeText::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--sdcl-ink-300);
 }
 
 .latest {

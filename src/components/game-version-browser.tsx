@@ -29,6 +29,7 @@ import { GetStateFlag } from "@/hooks/get-state";
 import { GameClientResourceInfo } from "@/models/resource";
 import styles from "@/styles/game-version-browser.module.css";
 import { ISOToDate } from "@/utils/datetime";
+import { formatByteSize } from "@/utils/string";
 import { getGameVersionWikiLink } from "@/utils/wiki";
 
 const PAGE_SIZE = 60;
@@ -315,6 +316,11 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
                       <Text className={styles.releaseDate} noOfLines={1}>
                         {ISOToDate(version.releaseTime)}
                       </Text>
+                      {version.size != null && version.size > 0 && (
+                        <Text className={styles.sizeText} noOfLines={1}>
+                          {formatByteSize(version.size)}
+                        </Text>
+                      )}
                     </HStack>
 
                     <Tooltip

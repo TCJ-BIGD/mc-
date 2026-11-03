@@ -181,6 +181,8 @@ pub struct GameClientResourceInfo {
   pub game_type: String,
   pub release_time: String,
   pub url: String,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub size: Option<i64>,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]

@@ -10,6 +10,7 @@ export interface GameClientResourceInfo {
   gameType: string;
   releaseTime: string;
   url: string;
+  size?: number;
 }
 
 export interface OtherResourceInfo {
