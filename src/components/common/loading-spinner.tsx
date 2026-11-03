@@ -1,4 +1,4 @@
-import { Spinner } from "@chakra-ui/react";
+import styles from "@/styles/loading-spinner.module.css";
 
 interface LoadingSpinnerProps {
   /** 直径（px），默认 16 */
@@ -13,45 +13,53 @@ interface LoadingSpinnerProps {
   centered?: boolean;
 }
 
-/** 把历史调用点里 "grey" 归一成 Chakra 的 "gray" token */
-const normalizeColor = (color: string): string =>
-  color === "grey" ? "gray" : color;
+// 尖顶六边形，与 SDCL 标志同形（外径 10，viewBox 0 0 24 24）
+const HEX_PATH = "M12 2 L20.66 7 L20.66 17 L12 22 L3.34 17 L3.34 7 Z";
+const HEX_PERIMETER = 60;
 
-/**
- * 圆形加载指示器，与项目其它地方使用的 Chakra 原生 <Spinner> 一致。
- * 保留 size（像素直径）/ color / centered 接口，原调用点无需改动。
- */
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   size = 16,
   color = "var(--sdcl-accent)",
   className,
   centered = false,
 }) => {
-  const spinner = (
-    <Spinner
-      boxSize={`${size}px`}
-      thickness="3px"
-      color={normalizeColor(color)}
-      className={className}
-    />
-  );
-
-  if (!centered) return spinner;
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "100%",
-        height: "100%",
-        minHeight: "160px",
-      }}
+  const svg = (
+    <svg
+      className={`${styles.hex}${className ? ` ${className}` : ""}`}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      role="status"
+      aria-label="loading"
+      style={{ color }}
     >
-      {spinner}
-    </div>
+      {/* 静态淡色六边形，保留标志轮廓 */}
+      <path
+        d={HEX_PATH}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity={0.22}
+      />
+      {/* 旋转的亮色短弧，绕六边形行进表示加载 */}
+      <path
+        className={styles.spin}
+        d={HEX_PATH}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        strokeDasharray={`14 ${HEX_PERIMETER - 14}`}
+      />
+    </svg>
   );
+
+  if (!centered) return svg;
+
+  return <div className={styles.centered}>{svg}</div>;
 };
 
 export default LoadingSpinner;
