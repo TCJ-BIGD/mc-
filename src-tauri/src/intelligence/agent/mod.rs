@@ -187,8 +187,6 @@ const CLICK_TARGETS: &[(&str, &str)] = &[
   ("accounts-filter-offline", "账户 → 离线模式"),
   ("accounts-filter-microsoft", "账户 → 微软账户"),
   ("accounts-add-player", "账户 → 添加角色"),
-  ("accounts-import", "账户 → 从其他启动器导入"),
-  ("accounts-add-server", "账户 → 添加认证服务器"),
   // --- downloads page ---
   ("downloads-game", "下载 → 游戏"),
   ("downloads-mod", "下载 → Mod"),

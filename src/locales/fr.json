@@ -86,10 +86,8 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "Ajouter un joueur",
-      "add3rdPartyServer": "Ajouter un serveur d'authentification",
       "sourceHomepage": "Visiter la page d'accueil",
-      "deleteServer": "Supprimer ce serveur",
-      "importFromOtherLaunchers": "Importer depuis d'autres launchers"
+      "deleteServer": "Supprimer ce serveur"
     },
     "playerTypeList": {
       "all": "Les sources"
@@ -1439,33 +1437,6 @@
       "moveDown": "Déplacer cette carte vers le bas",
       "extensionInfo": "Infos sur l'extension",
       "settings": "Ouvrir les paramètres de l'extension"
-    }
-  },
-  "ImportAccountInfoModal": {
-    "header": {
-      "title": "Importer des comptes depuis d'autres launchers"
-    },
-    "launcherName": {
-      "HMCL": "HMCL (3.16+)",
-      "LegacyHMCL": "HMCL (< 3.16)",
-      "MultiMC": "MultiMC"
-    },
-    "launcherDesc": {
-      "HMCL": "Hello Minecraft! Launcher",
-      "LegacyHMCL": "Hello Minecraft! Launcher",
-      "MultiMC": "MultiMC"
-    },
-    "body": {
-      "authServers": "Serveurs d'authentification",
-      "players": "Joueurs"
-    },
-    "footer": {
-      "parentDirHint": "Les fichiers d'informations de compte seront recherchés dans les dossiers parents des répertoires de jeu ajoutés."
-    },
-    "tooltips": {
-      "existingServer": "Les données d'un serveur d'authentification avec la même adresse existent déjà et seront écrasées.",
-      "existingPlayer": "Les données d'un joueur avec le même UUID existent déjà et seront écrasées.",
-      "expired": "Le jeton de ce joueur a expiré et ne peut pas être importé."
     }
   },
   "ImportModpackModal": {

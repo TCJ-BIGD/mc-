@@ -86,10 +86,8 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "增戲者",
-      "add3rdPartyServer": "增鑒權伺服器",
       "sourceHomepage": "詣主葉",
-      "deleteServer": "刪此伺服器",
-      "importFromOtherLaunchers": "自他啟者導入"
+      "deleteServer": "刪此伺服器"
     },
     "playerTypeList": {
       "all": "諸源悉覽"
@@ -1439,33 +1437,6 @@
       "moveDown": "下移此卡片",
       "extensionInfo": "覽擴充套件資訊",
       "settings": "置此擴充套件"
-    }
-  },
-  "ImportAccountInfoModal": {
-    "header": {
-      "title": "自他啟者匯入戶簿資訊"
-    },
-    "launcherName": {
-      "HMCL": "HMCL (3.16+)",
-      "LegacyHMCL": "HMCL (< 3.16)",
-      "MultiMC": "MultiMC"
-    },
-    "launcherDesc": {
-      "HMCL": "Hello 礦藝! Launcher",
-      "LegacyHMCL": "Hello 礦藝! Launcher",
-      "MultiMC": "MultiMC"
-    },
-    "body": {
-      "authServers": "鑒權伺服器",
-      "players": "戲者"
-    },
-    "footer": {
-      "parentDirHint": "將在已增戲案夾的父夾尋找戶簿資訊案。"
-    },
-    "tooltips": {
-      "existingServer": "已存在相同址的鑒權伺服器，匯入將會覆蓋資料",
-      "existingPlayer": "已存在相同 UUID 的戲者，匯入將會覆蓋資料",
-      "expired": "登入令牌已過期，不能匯入此戲者"
     }
   },
   "ImportModpackModal": {

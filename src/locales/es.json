@@ -86,10 +86,8 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "Agregar Jugador",
-      "add3rdPartyServer": "Agregar servidor de autenticación",
       "sourceHomepage": "Ver Página Principal",
-      "deleteServer": "Eliminar Servidor de Autenticación",
-      "importFromOtherLaunchers": "Importar"
+      "deleteServer": "Eliminar Servidor de Autenticación"
     },
     "playerTypeList": {
       "all": "Todas las Fuentes"
@@ -1439,33 +1437,6 @@
       "moveDown": "Mover Este Widget Abajo",
       "extensionInfo": "Ver Información de la Extensión",
       "settings": "Abrir Configuración de la Extensión"
-    }
-  },
-  "ImportAccountInfoModal": {
-    "header": {
-      "title": "Importar Jugadores y Servidores de Autenticación"
-    },
-    "launcherName": {
-      "HMCL": "HMCL (3.16+)",
-      "LegacyHMCL": "HMCL (< 3.16)",
-      "MultiMC": "MultiMC"
-    },
-    "launcherDesc": {
-      "HMCL": "Hello Minecraft! Launcher",
-      "LegacyHMCL": "Hello Minecraft! Launcher",
-      "MultiMC": "MultiMC"
-    },
-    "body": {
-      "authServers": "Servidores de Autenticación",
-      "players": "Jugadores"
-    },
-    "footer": {
-      "parentDirHint": "Los archivos de cuentas se buscarán en la ruta padre de los directorios del juego agregados."
-    },
-    "tooltips": {
-      "existingServer": "Los datos del servidor de autenticación existente con la misma dirección serán sobrescritos.",
-      "existingPlayer": "Los datos del jugador existente con el mismo UUID serán sobrescritos.",
-      "expired": "El token de este jugador ha expirado y no se puede importar."
     }
   },
   "ImportModpackModal": {

@@ -14,11 +14,9 @@ import router from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  LuCirclePlus,
   LuGamepad2,
   LuGrid2X2,
   LuHouse,
-  LuImport,
   LuLayoutGrid,
   LuLayoutList,
   LuLink2Off,
@@ -32,7 +30,6 @@ import NavMenu from "@/components/common/nav-menu";
 import { Section } from "@/components/common/section";
 import SegmentedControl from "@/components/common/segmented";
 import AddPlayerModal from "@/components/modals/add-player-modal";
-import ImportAccountInfoModal from "@/components/modals/import-account-info-modal";
 import PlayersView from "@/components/players-view";
 import WorldSearchRail from "@/components/world-search-rail";
 import { AggregatedWorld } from "@/components/worlds-view";
@@ -51,8 +48,7 @@ const AccountsPage = () => {
   const toast = useToast();
   const primaryColor = config.appearance.theme.primaryColor;
   const selectedViewType = config.states.accountsPage.viewType;
-  const { openSharedModal, closeSharedModal, openGenericConfirmDialog } =
-    useSharedModals();
+  const { closeSharedModal, openGenericConfirmDialog } = useSharedModals();
 
   const { getPlayerList, getAuthServerList, selectedPlayer, getInstanceList } =
     useGlobalData();
@@ -72,12 +68,6 @@ const AccountsPage = () => {
     isOpen: isAddPlayerModalOpen,
     onOpen: onAddPlayerModalOpen,
     onClose: onAddPlayerModalClose,
-  } = useDisclosure();
-
-  const {
-    isOpen: isImportAccountInfoModalOpen,
-    onOpen: onImportAccountInfoModalOpen,
-    onClose: onImportAccountInfoModalClose,
   } = useDisclosure();
 
   useEffect(() => {
@@ -317,29 +307,6 @@ const AccountsPage = () => {
             else setSelectedWorldInstance(value);
           }}
         />
-
-        <HStack spacing={2} flexShrink={0}>
-          <Button
-            size="xs"
-            variant="ghost"
-            className="sdcl-toolbar-action"
-            leftIcon={<LuImport />}
-            data-frog-target="accounts-import"
-            onClick={onImportAccountInfoModalOpen}
-          >
-            {t("AccountsPage.button.importFromOtherLaunchers")}
-          </Button>
-          <Button
-            size="xs"
-            variant="ghost"
-            className="sdcl-toolbar-action"
-            leftIcon={<LuCirclePlus />}
-            data-frog-target="accounts-add-server"
-            onClick={() => openSharedModal("add-auth-server", {})}
-          >
-            {t("AccountsPage.button.add3rdPartyServer")}
-          </Button>
-        </HStack>
       </Flex>
 
       <Box
@@ -514,12 +481,6 @@ const AccountsPage = () => {
             ? ""
             : selectedPlayerType
         }
-      />
-      <ImportAccountInfoModal
-        isOpen={isImportAccountInfoModalOpen}
-        onClose={onImportAccountInfoModalClose}
-        currAuthServers={authServerList}
-        currPlayers={playerList}
       />
     </Flex>
   );

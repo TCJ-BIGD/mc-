@@ -86,10 +86,8 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "キャラクター追加",
-      "add3rdPartyServer": "認証サーバー追加",
       "sourceHomepage": "ホームページへ",
-      "deleteServer": "サーバー削除",
-      "importFromOtherLaunchers": "他のランチャーからインポート"
+      "deleteServer": "サーバー削除"
     },
     "playerTypeList": {
       "all": "すべてのソース"
@@ -1439,33 +1437,6 @@
       "moveDown": "このウィジェットを下へ移動",
       "extensionInfo": "拡張機能情報",
       "settings": "拡張機能の設定を開く"
-    }
-  },
-  "ImportAccountInfoModal": {
-    "header": {
-      "title": "他のランチャーからアカウント情報をインポート"
-    },
-    "launcherName": {
-      "HMCL": "HMCL (3.16+)",
-      "LegacyHMCL": "HMCL (< 3.16)",
-      "MultiMC": "MultiMC"
-    },
-    "launcherDesc": {
-      "HMCL": "Hello Minecraft! Launcher",
-      "LegacyHMCL": "Hello Minecraft! Launcher",
-      "MultiMC": "MultiMC"
-    },
-    "body": {
-      "authServers": "認証サーバー",
-      "players": "キャラクター"
-    },
-    "footer": {
-      "parentDirHint": "追加済みのゲームディレクトリの親ディレクトリから、アカウント情報ファイルを検索します。"
-    },
-    "tooltips": {
-      "existingServer": "同じアドレスの認証サーバーが既に存在するため、インポート時に上書きされます。",
-      "existingPlayer": "同じ UUID のキャラクターが既に存在するため、インポート時に上書きされます。",
-      "expired": "このプレイヤートークンは期限切れのため、インポートできません。"
     }
   },
   "ImportModpackModal": {

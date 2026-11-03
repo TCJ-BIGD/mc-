@@ -86,10 +86,8 @@
   "AccountsPage": {
     "button": {
       "addPlayer": "添加角色",
-      "add3rdPartyServer": "添加认证服务器",
       "sourceHomepage": "访问主页",
-      "deleteServer": "删除此服务器",
-      "importFromOtherLaunchers": "从其他启动器导入"
+      "deleteServer": "删除此服务器"
     },
     "playerTypeList": {
       "all": "全部来源"
@@ -1439,33 +1437,6 @@
       "moveDown": "下移此卡片",
       "extensionInfo": "查看扩展信息",
       "settings": "设置此扩展"
-    }
-  },
-  "ImportAccountInfoModal": {
-    "header": {
-      "title": "从其他启动器导入账户信息"
-    },
-    "launcherName": {
-      "HMCL": "HMCL (3.16+)",
-      "LegacyHMCL": "HMCL (< 3.16)",
-      "MultiMC": "MultiMC"
-    },
-    "launcherDesc": {
-      "HMCL": "Hello Minecraft! Launcher",
-      "LegacyHMCL": "Hello Minecraft! Launcher",
-      "MultiMC": "MultiMC"
-    },
-    "body": {
-      "authServers": "认证服务器",
-      "players": "角色"
-    },
-    "footer": {
-      "parentDirHint": "将在已添加游戏目录的父目录寻找账户信息文件。"
-    },
-    "tooltips": {
-      "existingServer": "已存在相同地址的认证服务器，导入将会覆盖数据",
-      "existingPlayer": "已存在相同 UUID 的角色，导入将会覆盖数据",
-      "expired": "登录令牌已过期，无法导入此角色"
     }
   },
   "ImportModpackModal": {
