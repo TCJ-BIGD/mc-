@@ -453,12 +453,12 @@
   },
   "DeleteGameServerAlertDialog": {
     "title": "刪除遊戲伺服器",
-    "content": "確定要刪除遊戲伺服器「{{name}}」（{{addr}}）嗎？它將會永久消失！（真的很久！）"
+    "content": "確定要刪除遊戲伺服器「{{name}}」（{{addr}}）嗎？它將會永久消失！"
   },
   "DeleteInstanceAlertDialog": {
     "dialog": {
       "title": "刪除遊戲實例",
-      "content": "確定要刪除遊戲實例「{{instanceName}}」嗎？它將會永久消失！（真的很久！）",
+      "content": "確定要刪除遊戲實例「{{instanceName}}」嗎？它將會永久消失！",
       "warning": {
         "withVerIso": "請注意，由於此實例已啟用實例隔離，刪除該實例將導致存檔等資料一同被刪除。如需保留相關資料，請先遷移。",
         "woVerIso": "請注意，如果該實例此前啟用過實例隔離，未遷移的存檔等資料將一同被刪除。"
@@ -1672,6 +1672,7 @@
       "addInstance": "Add Game Instance",
       "resetLayout": "重設佈局",
       "customizeLayout": "自訂佈局",
+      "gridSnap": "網格對齊",
       "doneEditing": "完成"
     },
     "SwitchButton": {

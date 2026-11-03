@@ -458,7 +458,7 @@
   "DeleteInstanceAlertDialog": {
     "dialog": {
       "title": "Supprimer l'instance du jeu",
-      "content": "Êtes-vous sûr de vouloir supprimer l'instance de jeu « {{instanceName}} » ? Elle sera définitivement supprimée ! (Vraiment pour toujours !)",
+      "content": "Êtes-vous sûr de vouloir supprimer l'instance de jeu « {{instanceName}} » ? Elle sera définitivement supprimée !",
       "warning": {
         "withVerIso": "Attention : cette instance utilise l'isolation de version, la suppression entraînera la perte des sauvegardes et autres données. Veuillez migrer les données si nécessaire.",
         "woVerIso": "Attention : si l'isolation de version a déjà été activée, les sauvegardes non migrées seront également supprimées."
@@ -1672,6 +1672,7 @@
       "addInstance": "Add Game Instance",
       "resetLayout": "Réinitialiser la disposition",
       "customizeLayout": "Personnaliser la disposition",
+      "gridSnap": "Aligner sur la grille",
       "doneEditing": "Terminer"
     },
     "SwitchButton": {

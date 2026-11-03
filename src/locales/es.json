@@ -453,12 +453,12 @@
   },
   "DeleteGameServerAlertDialog": {
     "title": "Eliminar Servidor de Juego",
-    "content": "¿Confirmar eliminar el servidor de juego \"{{name}}\" ({{addr}})? ¡Se perderá para siempre! (¡Un largo tiempo!)"
+    "content": "¿Confirmar eliminar el servidor de juego \"{{name}}\" ({{addr}})? ¡Se perderá para siempre!"
   },
   "DeleteInstanceAlertDialog": {
     "dialog": {
       "title": "Eliminar Instancia del Juego",
-      "content": "¿Confirmar eliminar la instancia del juego \"{{instanceName}}\"? ¡Se perderá para siempre! (¡Un largo tiempo!)",
+      "content": "¿Confirmar eliminar la instancia del juego \"{{instanceName}}\"? ¡Se perderá para siempre!",
       "warning": {
         "withVerIso": "Por favor tenga en cuenta que, dado que el aislamiento de versión está habilitado para esta instancia, eliminarla también eliminará los guardados y otros archivos asociados. Si desea conservar estos datos, por favor migrelos primero.",
         "woVerIso": "Por favor tenga en cuenta que si el aislamiento de versión estaba habilitado previamente para esta instancia, los guardados no migrados y otros archivos también serán eliminados."
@@ -1672,6 +1672,7 @@
       "addInstance": "Add Game Instance",
       "resetLayout": "Restablecer diseño",
       "customizeLayout": "Personalizar diseño",
+      "gridSnap": "Ajustar a la cuadrícula",
       "doneEditing": "Listo"
     },
     "SwitchButton": {
