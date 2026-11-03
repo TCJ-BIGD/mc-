@@ -1669,7 +1669,8 @@
     "button": {
       "launch": "启动游戏",
       "instanceSettings": "实例设置",
-      "addInstance": "添加游戏实例"
+      "addInstance": "添加游戏实例",
+      "resetLayout": "重置布局"
     },
     "SwitchButton": {
       "tooltip": {

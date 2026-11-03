@@ -1669,7 +1669,8 @@
     "button": {
       "launch": "啟動遊戲",
       "instanceSettings": "實例設定",
-      "addInstance": "Add Game Instance"
+      "addInstance": "Add Game Instance",
+      "resetLayout": "重設佈局"
     },
     "SwitchButton": {
       "tooltip": {

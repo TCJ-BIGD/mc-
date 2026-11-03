@@ -88,6 +88,31 @@
   pointer-events: none;
 }
 
+/* free-form drag layer: absolute overlay where every block is a DraggablePanel */
+.dragLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* reset-layout control, top-right corner */
+.resetBtn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 4;
+  color: rgba(147, 197, 253, 0.75) !important;
+  opacity: 0.55;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+
+.resetBtn:hover {
+  opacity: 1;
+  color: #93c5fd !important;
+}
+
 .tool {
   position: absolute;
   opacity: 0.8;
