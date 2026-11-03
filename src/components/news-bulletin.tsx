@@ -55,7 +55,7 @@ const NewsBulletin = () => {
           { url: MC_NEWS_SOURCE_URL, cursor: null },
         ]);
         if (!cancelled && res.status === "success") {
-          setMc(res.data.posts.slice(0, 5));
+          setMc(res.data.posts.slice(0, 3));
         }
       } catch {
         /* offline — leave empty */
@@ -69,7 +69,7 @@ const NewsBulletin = () => {
         try {
           const res = await DiscoverService.fetchNewsPostSummaries(sources);
           if (!cancelled && res.status === "success") {
-            setSchool(res.data.posts.slice(0, 5));
+            setSchool(res.data.posts.slice(0, 3));
           }
         } catch {
           /* offline — leave empty */
@@ -102,7 +102,7 @@ const NewsBulletin = () => {
           const list: OtherResourceInfo[] = [];
           if (cf.status === "success") list.push(...cf.data.list);
           if (mr.status === "success") list.push(...mr.data.list);
-          setMods(list.slice(0, 6));
+          setMods(list.slice(0, 3));
         }
       } catch {
         /* offline — leave empty */
@@ -119,7 +119,7 @@ const NewsBulletin = () => {
     const list = getInstanceList() || [];
     return [...list]
       .sort((a, b) => (b.playTime || 0) - (a.playTime || 0))
-      .slice(0, 4);
+      .slice(0, 3);
   }, [getInstanceList]);
 
   const items = useMemo<BulletinItem[]>(() => {

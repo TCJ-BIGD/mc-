@@ -3,6 +3,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  /* The hero gives the ticker a compact width (see .topBlock); here it just
+     fills that box so it can still shrink on narrow windows. */
   width: 100%;
   height: 38px;
   padding: 0 12px 0 6px;
@@ -71,7 +73,7 @@
   align-items: center;
   white-space: nowrap;
   will-change: transform;
-  animation: news-scroll 42s linear infinite;
+  animation: news-scroll 30s linear infinite;
 }
 
 .item {

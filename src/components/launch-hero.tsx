@@ -24,6 +24,24 @@ import styles from "@/styles/launch-hero.module.css";
 import { isTauri } from "@/utils/env";
 import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
+/** current storage: a panel's offset from its natural flow position */
+const OFFSET_PREFIX = "sdcl.launch.offset.";
+/** legacy storage (pre-refactor): absolute coordinates — no longer readable */
+const LEGACY_PREFIX = "sdcl.launch.layout.";
+
+const collectKeys = (prefix: string): string[] => {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) keys.push(k);
+    }
+    return keys;
+  } catch {
+    return [];
+  }
+};
+
 const tagStyle = {
   bg: "rgba(7, 15, 34, 0.66)",
   color: "#DBEAFE",
@@ -37,38 +55,32 @@ const LaunchHero = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const { selectedInstance } = useGlobalData();
-  // bump this to force every DraggablePanel to re-read its saved position
-  const [layoutEpoch, setLayoutEpoch] = useState(0);
-  // edit mode: only when true do panels show handles and become draggable
+  // Toggling edit mode never moves anything — it only grants the permission to
+  // drag. Every block keeps its natural position until the user drags it.
   const [editing, setEditing] = useState(false);
-  // true once at least one panel has been moved, i.e. the user has a layout of
-  // their own to show — see the effect below
+  // bumped by "reset layout" so each panel re-reads storage and rests at zero
+  const [layoutEpoch, setLayoutEpoch] = useState(0);
+  // true once at least one panel has been moved (controls the reset button)
   const [customized, setCustomized] = useState(false);
 
-  const layoutKeys = () => {
-    try {
-      const keys: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("sdcl.launch.layout.")) keys.push(k);
-      }
-      return keys;
-    } catch {
-      /* ignore */
-    }
-    return [];
-  };
-
-  /* Re-read on mount and whenever the layout could have changed (a reset, or
-     leaving edit mode). Until a panel is moved we keep the original responsive
-     flow layout; from the first drag on, the arranged layout is the one on
-     screen — editing and finished view are the same thing. */
+  // Pre-refactor layouts stored absolute coordinates. They cannot be read as
+  // offsets, so purge them once rather than leave stale data behind.
   useEffect(() => {
-    setCustomized(layoutKeys().length > 0);
+    collectKeys(LEGACY_PREFIX).forEach((k) => {
+      try {
+        localStorage.removeItem(k);
+      } catch {
+        /* ignore */
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    setCustomized(collectKeys(OFFSET_PREFIX).length > 0);
   }, [layoutEpoch, editing]);
 
   const resetLayout = () => {
-    layoutKeys().forEach((k) => {
+    collectKeys(OFFSET_PREFIX).forEach((k) => {
       try {
         localStorage.removeItem(k);
       } catch {
@@ -85,8 +97,7 @@ const LaunchHero = () => {
     modLoader.status === ModLoaderStatus.Installed &&
     !!modLoader.loaderType;
 
-  // The heading block (title + version tags / no-instance CTA), shared by both
-  // the default flow layout and the editable grid layout.
+  // The heading block (title + version tags / no-instance CTA).
   const headingContent = (
     <VStack align="flex-start" spacing={2} w="100%">
       <Text className={styles.eyebrow}>SDCL</Text>
@@ -136,82 +147,57 @@ const LaunchHero = () => {
       {isTauri() && <Box className={styles.dragStrip} data-tauri-drag-region />}
       <McToolsArt />
 
-      {editing || customized ? (
-        /* ── ARRANGED LAYOUT: one absolute panel per block ──
-           Editable (handles + snap) while editing; frozen but otherwise
-           identical once done, so the finished page is the page that was
-           arranged. */
-        <Box className={styles.dragLayer} key={layoutEpoch}>
+      {/* One and only layout, used both while browsing and while editing.
+          Each block is a DraggablePanel whose saved value is an offset from
+          this natural position. A transform never re-flows siblings, so
+          "customize" shows handles in place instead of re-arranging the page. */}
+      <Flex
+        direction="column"
+        justify="space-between"
+        h="100%"
+        p={6}
+        position="relative"
+        zIndex={2}
+        pointerEvents="none"
+      >
+        <VStack align="flex-start" spacing={3} w="100%">
           <DraggablePanel
             id="bulletin"
-            defaultPosition={{ x: 24, y: 24 }}
-            width={560}
-            height={40}
+            className={styles.topBlock}
             editable={editing}
+            resetKey={layoutEpoch}
           >
             <NewsBulletin />
           </DraggablePanel>
 
           <DraggablePanel
             id="heading"
-            defaultPosition={{ x: 24, y: 88 }}
-            width={360}
-            height={120}
+            className={styles.topBlock}
             editable={editing}
+            resetKey={layoutEpoch}
           >
             {headingContent}
           </DraggablePanel>
+        </VStack>
 
-          <DraggablePanel
-            id="skin"
-            defaultPosition={{ x: 24, y: 320 }}
-            width={236}
-            height={340}
-            editable={editing}
-          >
-            <SkinShowcase />
-          </DraggablePanel>
-
-          <DraggablePanel
-            id="launch"
-            defaultPosition={{ x: 320, y: 420 }}
-            width={420}
-            height={76}
-            editable={editing}
-          >
-            <HomeButtonGroup />
-          </DraggablePanel>
-        </Box>
-      ) : (
-        /* ── DEFAULT MODE: original pinned flow layout ── */
         <Flex
-          direction="column"
           justify="space-between"
-          h="100%"
-          p={6}
-          position="relative"
-          zIndex={2}
-          pointerEvents="none"
+          align="flex-end"
+          w="100%"
+          gap={6}
+          pointerEvents="auto"
         >
-          <VStack align="flex-start" spacing={3} w="100%">
-            <NewsBulletin />
-            {headingContent}
-          </VStack>
-
-          <Flex
-            justify="space-between"
-            align="flex-end"
-            w="100%"
-            gap={6}
-            pointerEvents="auto"
-          >
-            <Box flexShrink={0}>
+          <Box flexShrink={0}>
+            <DraggablePanel id="skin" editable={editing} resetKey={layoutEpoch}>
               <SkinShowcase />
-            </Box>
+            </DraggablePanel>
+          </Box>
+
+          <DraggablePanel id="launch" editable={editing} resetKey={layoutEpoch}>
             <HomeButtonGroup />
-          </Flex>
+          </DraggablePanel>
         </Flex>
-      )}
+      </Flex>
 
       {/* layout-editing controls, top-right corner */}
       <Box className={styles.layoutCtrls}>

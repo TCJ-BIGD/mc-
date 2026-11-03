@@ -88,11 +88,12 @@
   pointer-events: none;
 }
 
-/* free-form drag layer: absolute overlay where every block is a DraggablePanel */
-.dragLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+/* The two top panels share a compact width. They need an explicit width: the
+   heading child VStack is w="100%", which cannot resolve against a
+   shrink-to-fit parent. max-width keeps them from overflowing a narrow hero. */
+.topBlock {
+  width: 420px;
+  max-width: 100%;
 }
 
 /* frameless-window drag strip along the top edge. Stops short of the right

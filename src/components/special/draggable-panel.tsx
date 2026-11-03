@@ -8,9 +8,6 @@ import {
 } from "react";
 import styles from "@/styles/draggable-panel.module.css";
 
-// Grid cell size — matches the engineering grid painted on the hero backdrop
-// (`.art::before` uses `background-size: 44px 44px`). Panels snap to this.
-const GRID = 44;
 /** half of the 26px handle, centred on the panel's bottom-left corner */
 const HANDLE_OVERHANG = 13;
 /** breathing room left between a panel and the hero's edge */
@@ -19,10 +16,10 @@ const EDGE_PAD = 10;
 const TOP_SAFE = 24;
 
 interface PanelLimits {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
+  minDx: number;
+  maxDx: number;
+  minDy: number;
+  maxDy: number;
 }
 
 export interface PanelPosition {
@@ -30,51 +27,45 @@ export interface PanelPosition {
   y: number;
 }
 
+const ZERO: PanelPosition = { x: 0, y: 0 };
+
 interface DraggablePanelProps {
-  /** stable key used to persist this panel's position */
+  /** stable key used to persist this panel's offset from its natural position */
   id: string;
-  /** default top-left position (px), used before any saved position exists */
-  defaultPosition: PanelPosition;
-  /** max drag offset from the default position, per axis (px); null = unbounded */
-  bounds?: { x: number; y: number } | null;
   children: React.ReactNode;
   className?: string;
-  /** explicit panel width (px); gives children a `100%` sizing reference */
-  width?: number;
-  height?: number;
-  /**
-   * When false the panel still renders at its saved position but shows no
-   * handle and cannot be moved. This is the state the finished layout is shown
-   * in, so what the user arranged is exactly what they see afterwards.
-   */
+  /** when true a drag handle appears and the panel can be moved */
   editable?: boolean;
+  /** bump to re-read the saved offset (used by "reset layout") */
+  resetKey?: number;
 }
 
 /**
- * A free-floating panel with a semi-transparent hexagon drag handle at its
- * bottom-left corner. Dragging it repositions the panel, snapping to the hero's
- * 44px grid. The position is always clamped to the drag layer: the hero has
- * `overflow: hidden`, so a panel dragged past the right/bottom edge would have
- * its only handle clipped away and could never be grabbed again. Positions
- * persist to localStorage so the user's layout survives reloads.
+ * Wraps a hero block WITHOUT changing its place in the normal flow layout.
+ * The saved value is an offset applied through `transform`, which never
+ * affects sibling layout — so toggling edit mode, or moving one block, leaves
+ * every other block exactly where it was. "Customize layout" is therefore just
+ * permission to drag, not a re-arrangement of the page.
+ *
+ * Dragging is clamped to the hero: it has `overflow: hidden`, so a panel
+ * pushed past the edge would lose its only handle and could never be grabbed
+ * again. Offsets persist to localStorage so the layout survives reloads.
  */
 const DraggablePanel: React.FC<DraggablePanelProps> = ({
   id,
-  defaultPosition,
-  bounds = null,
   children,
   className,
-  width,
-  height,
   editable = true,
+  resetKey = 0,
 }) => {
-  const storageKey = `sdcl.launch.layout.${id}`;
-  const [offset, setOffset] = useState<PanelPosition>(defaultPosition);
+  // v2 stores a relative offset; legacy absolute positions live under the
+  // `sdcl.launch.layout.*` prefix and are ignored/purged by LaunchHero.
+  const storageKey = `sdcl.launch.offset.${id}`;
+  const [offset, setOffset] = useState<PanelPosition>(ZERO);
   const [dragging, setDragging] = useState(false);
-  // latest live position, so onUp can snap from the final value (not stale state)
-  const offsetRef = useRef<PanelPosition>(defaultPosition);
+  // latest live offset, so onUp can persist the final value (not stale state)
+  const offsetRef = useRef<PanelPosition>(ZERO);
   const panelRef = useRef<HTMLDivElement>(null);
-  // limits measured once at pointer-down; avoids a layout read per pointermove
   const limitsRef = useRef<PanelLimits | null>(null);
   const start = useRef<{
     px: number;
@@ -94,90 +85,79 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     [storageKey]
   );
 
-  /** Usable area inside the drag layer, derived from real DOM sizes. */
+  /**
+   * Allowed offset range. `offsetLeft/Top` give the panel's natural position
+   * inside its positioned flow container and are NOT affected by transforms,
+   * which makes them a stable base for the delta.
+   */
   const getLimits = useCallback((): PanelLimits | null => {
     const el = panelRef.current;
-    const parent = el?.parentElement;
-    if (!el || !parent) return null;
-    const pw = parent.clientWidth;
-    const ph = parent.clientHeight;
+    const host = el?.offsetParent as HTMLElement | null;
+    if (!el || !host) return null;
+    const pw = host.clientWidth;
+    const ph = host.clientHeight;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    // the handle sticks out to the left / below the panel box
-    const minX = HANDLE_OVERHANG + 2;
+    const minX = HANDLE_OVERHANG + 2; // handle sticks out to the left
     const minY = TOP_SAFE;
-    // park the far edge on a grid line so resting positions stay snapped
-    const gridMaxX = Math.floor((pw - w - EDGE_PAD) / GRID) * GRID;
-    const gridMaxY =
-      Math.floor((ph - h - HANDLE_OVERHANG - EDGE_PAD) / GRID) * GRID;
+    const maxX = pw - w - EDGE_PAD;
+    const maxY = ph - h - HANDLE_OVERHANG - EDGE_PAD; // handle sticks out below
+    // The natural (zero-offset) position is always legal: opening the page or
+    // toggling edit mode must never shift a panel on its own. Clamp the drag
+    // range around 0 accordingly.
     return {
-      minX,
-      minY,
-      maxX: Math.max(minX, gridMaxX),
-      maxY: Math.max(minY, gridMaxY),
+      minDx: Math.min(0, minX - el.offsetLeft),
+      maxDx: Math.max(0, maxX - el.offsetLeft),
+      minDy: Math.min(0, minY - el.offsetTop),
+      maxDy: Math.max(0, maxY - el.offsetTop),
     };
   }, []);
 
-  const snap = (value: number) => Math.round(value / GRID) * GRID;
-
   const clamp = useCallback(
     (pos: PanelPosition, lim: PanelLimits | null = getLimits()) => {
-      let { x, y } = pos;
-      if (bounds) {
-        x = Math.min(
-          Math.max(x, defaultPosition.x - bounds.x),
-          defaultPosition.x + bounds.x
-        );
-        y = Math.min(
-          Math.max(y, defaultPosition.y - bounds.y),
-          defaultPosition.y + bounds.y
-        );
-      }
-      // The drag layer is a hard limit — the hero clips anything outside it.
-      if (lim) {
-        x = Math.min(Math.max(x, lim.minX), lim.maxX);
-        y = Math.min(Math.max(y, lim.minY), lim.maxY);
-      } else {
-        x = Math.max(x, 0);
-        y = Math.max(y, 0);
-      }
-      return { x, y };
+      if (!lim) return { x: pos.x, y: pos.y };
+      return {
+        x: Math.min(Math.max(pos.x, lim.minDx), lim.maxDx),
+        y: Math.min(Math.max(pos.y, lim.minDy), lim.maxDy),
+      };
     },
-    [bounds, defaultPosition, getLimits]
+    [getLimits]
   );
 
-  // Restore the saved position once on mount. A layout saved before bounds were
-  // introduced (or from a larger window) may be out of range — pull it back in
-  // and heal the stored value so the panel is grabbable again.
+  // Restore the saved offset on mount / after a reset. A layout saved in a
+  // larger window may no longer fit — pull it back in and heal the value.
   useEffect(() => {
+    let restored: PanelPosition = ZERO;
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
-        const saved = JSON.parse(raw) as PanelPosition;
-        if (typeof saved.x === "number" && typeof saved.y === "number") {
-          const corrected = clamp(saved, getLimits());
-          offsetRef.current = corrected;
-          setOffset(corrected);
-          if (corrected.x !== saved.x || corrected.y !== saved.y) {
-            persist(corrected);
-          }
+        const saved = JSON.parse(raw) as Partial<PanelPosition>;
+        if (typeof saved?.x === "number" && typeof saved?.y === "number") {
+          restored = { x: saved.x, y: saved.y };
         }
       }
     } catch {
-      /* corrupt/blocked storage — fall back to default */
+      /* corrupt/blocked storage — fall back to natural position */
     }
-  }, [storageKey, clamp, getLimits, persist]);
+    const corrected = clamp(restored);
+    offsetRef.current = corrected;
+    setOffset(corrected);
+    if (corrected.x !== restored.x || corrected.y !== restored.y) {
+      try {
+        if (localStorage.getItem(storageKey)) persist(corrected);
+      } catch {
+        /* ignore storage failures */
+      }
+    }
+  }, [storageKey, resetKey, clamp, persist]);
 
-  // Keep the current position legal when the window is resized (a smaller
-  // window can otherwise push an already placed panel out of view). Only
-  // rewrite storage if a layout was actually saved — otherwise merely opening
-  // the page would mark it as customized without any user action.
+  // Keep the offset legal when the window resizes (the flow layout may move
+  // the natural position). Never create a stored value unless one exists —
+  // otherwise merely opening the page would mark the layout as customized.
   useEffect(() => {
     const recheck = () => {
-      const lim = getLimits();
-      if (!lim) return;
       const cur = offsetRef.current;
-      const next = clamp(cur, lim);
+      const next = clamp(cur);
       if (next.x === cur.x && next.y === cur.y) return;
       offsetRef.current = next;
       setOffset(next);
@@ -187,10 +167,9 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
         /* ignore storage failures */
       }
     };
-    recheck();
     window.addEventListener("resize", recheck);
     return () => window.removeEventListener("resize", recheck);
-  }, [clamp, getLimits, persist, storageKey]);
+  }, [clamp, persist, storageKey]);
 
   const onDown = (e: ReactPointerEvent<HTMLElement>) => {
     e.preventDefault();
@@ -203,15 +182,10 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   };
 
   const onMove = (e: ReactPointerEvent<HTMLElement>) => {
-    if (!start.current) return;
     const s = start.current;
-    const dx = e.clientX - s.px;
-    const dy = e.clientY - s.py;
-    /* Snap live instead of only on release: the panel has to sit where it is
-       going to be saved, otherwise the finished layout never lines up with
-       what the user was looking at while dragging. */
+    if (!s) return;
     const next = clamp(
-      { x: snap(s.ox + dx), y: snap(s.oy + dy) },
+      { x: s.ox + e.clientX - s.px, y: s.oy + e.clientY - s.py },
       limitsRef.current ?? getLimits()
     );
     offsetRef.current = next;
@@ -220,7 +194,18 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
 
   const onUp = () => {
     if (start.current) {
-      persist(offsetRef.current); // already grid-snapped by onMove
+      const cur = offsetRef.current;
+      if (cur.x === 0 && cur.y === 0) {
+        // a click without movement (or dragging the panel back home) is not a
+        // custom layout — don't create a stored value that would show "reset"
+        try {
+          localStorage.removeItem(storageKey);
+        } catch {
+          /* ignore storage failures */
+        }
+      } else {
+        persist(cur);
+      }
     }
     start.current = null;
     limitsRef.current = null;
@@ -230,12 +215,9 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   return (
     <Box
       ref={panelRef}
+      data-panel-id={id}
       className={`${styles.panel}${dragging ? ` ${styles.dragging}` : ""}${className ? ` ${className}` : ""}`}
-      style={{
-        transform: `translate(${offset.x}px, ${offset.y}px)`,
-        width: width ?? undefined,
-        height: height ?? undefined,
-      }}
+      style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
     >
       {children}
       {editable && (
