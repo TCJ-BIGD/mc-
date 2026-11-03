@@ -106,6 +106,11 @@ export const GlobalDataContextProvider: React.FC<{
   }, [setAuthServerList, toast]);
 
   const handleRetrieveInstanceList = useCallback(async () => {
+    // Yield a microtask before setting state: this handler can be invoked
+    // synchronously from a child's render body (getInstanceList() with a cold
+    // cache), and setting state here would be a setState-during-render
+    // violation that Next dev surfaces as a console error.
+    await Promise.resolve();
     setIsInstanceListLoading(true);
     try {
       const response = await InstanceService.retrieveInstanceList();

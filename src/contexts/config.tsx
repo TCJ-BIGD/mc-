@@ -158,6 +158,10 @@ export const LauncherConfigContextProvider: React.FC<{
 
   // java list cache and retriever
   const handleRetrieveJavaList = useCallback(async () => {
+    // yield a microtask first: getJavaInfos() can be called synchronously from
+    // a child's render body, and setting state there is a
+    // setState-during-render violation.
+    await Promise.resolve();
     setIsJavaListLoading(true);
     try {
       const response = await ConfigService.retrieveJavaList();

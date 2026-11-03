@@ -658,6 +658,10 @@ const ActiveExtensionHostContextProvider: React.FC<{
   }, [getInstanceList, getPlayerList, openSharedModal, update]);
 
   const handleRetrieveExtensionList = useCallback(async () => {
+    // yield a microtask first: getExtensionList() can be called synchronously
+    // from a child's render body, and setting state there is a
+    // setState-during-render violation.
+    await Promise.resolve();
     setIsExtensionListLoading(true);
     try {
       const response = await ExtensionService.retrieveExtensionList();
