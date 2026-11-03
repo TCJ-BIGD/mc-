@@ -228,6 +228,39 @@ export const PUPIL_TRAVEL = { x: 0.62, y: 0.42 };
 /** rest height of the iris stack inside an eye group */
 export const EYE_PIVOT_Y = EYE_H / 2;
 
+/* Eyelids are wedges, not slabs: full depth where they hinge into the socket,
+   paper thin at the edge that sweeps across the eye. See `lidGeo`. */
+const LID_FRONT = 4.15; // just past the catchlight (front ≈ 4.0)
+const LID_BACK = 2.5; // buried inside the sclera, so no seam shows
+const LID_DEPTH = LID_FRONT - LID_BACK;
+const LID_EDGE = 0.3; // depth left at the free edge
+const LID_H = EYE_H + 0.8;
+
+/**
+ * Tapered eyelid shell. `freeTop` puts the thin edge at +Y (lower lid) and
+ * `false` at -Y (upper lid), because each lid is hinged on the opposite edge.
+ * The geometry is baked at its final z, so a lid group only has to place the
+ * hinge.
+ */
+const lidGeo = (freeTop: boolean): THREE.BufferGeometry => {
+  const key = `l|${freeTop ? 1 : 0}`;
+  const hit = geoCache.get(key);
+  if (hit) return hit;
+
+  const geo = new THREE.BoxGeometry(EYE_W + 0.3, LID_H, LID_DEPTH);
+  geo.translate(0, 0, (LID_FRONT + LID_BACK) / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    const atEdge = freeTop ? y > LID_H / 2 - 1e-3 : y < -LID_H / 2 + 1e-3;
+    if (atEdge) pos.setZ(i, pos.getZ(i) - (LID_DEPTH - LID_EDGE));
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  geoCache.set(key, geo);
+  return geo;
+};
+
 const BELLY_W = 11.0;
 const BELLY_H = 3.8;
 const BELLY_TOP = BODY_BOT + BELLY_H; // 6.7
@@ -359,16 +392,21 @@ const buildEye = (
   pupil.add(light);
 
   // --- lids --------------------------------------------------------------
-  // one voxel shell skin-coloured, hinged on the socket's top / bottom edge.
-  // Deep enough to cover the protruding iris stack when it shuts.
-  const lidGeo = boxGeo([EYE_W + 0.3, EYE_H + 0.8, 7.4]);
+  // One voxel shell, skinned with the socket colour, hinged on the socket's
+  // top / bottom edge.
+  //
+  // Its depth *tapers* from the hinge to the free edge. A slab of constant
+  // depth put its lit top face straight in front of the eye, so a half-closed
+  // lid — which is exactly what the "happy" mood does — read as a stepped
+  // plinth jutting out under the eye. Tapered, the flap thickens into the
+  // socket at the hinge and crosses the eye with a thin edge, so no shelf ever
+  // faces the camera.
   const lidMat = voxMaterial(p.skinDk, 79);
   const buildLid = (hingeY: number) => {
     const lid = new THREE.Group();
-    lid.position.set(0, hingeY, 0.8);
-    const h = EYE_H + 0.8;
-    const plate = new THREE.Mesh(lidGeo, lidMat);
-    plate.position.y = hingeY > 0 ? -h / 2 : h / 2;
+    lid.position.set(0, hingeY, 0); // the geometry already sits at their z
+    const plate = new THREE.Mesh(lidGeo(hingeY === 0), lidMat);
+    plate.position.y = hingeY > 0 ? -LID_H / 2 : LID_H / 2;
     plate.castShadow = false;
     plate.receiveShadow = true;
     lid.add(plate);

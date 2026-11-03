@@ -607,13 +607,16 @@ export class MascotStage {
     for (const lid of this.frog.lids) {
       lid.up.scale.y = Math.max(0.0001, shut);
       lid.down.scale.y = Math.max(0.0001, b.lidDown);
-      // A fully-open lid is a 0.0001-thin shell lying 0.0024 voxel below the
-      // socket's top / bottom face — at that separation the two surfaces
-      // z-fight and the whole eye area shimmers. Hide the shells unless the
-      // lid is actually closing.
+      // A fully-open lid is a 0.0001-thin shell lying right on the socket's top
+      // / bottom face — at that separation the two surfaces z-fight and the
+      // whole eye area shimmers. Hide the shells unless the lid is closing.
       lid.up.visible = shut > 0.03;
       lid.down.visible = b.lidDown > 0.03;
     }
+    /* The lid is a wedge: past the half-way point its free edge is thin enough
+       that the iris and the catchlight would poke through it. A closed eye
+       shows neither anyway. */
+    this.frog.pupils.forEach((p) => (p.visible = shut < 0.5));
 
     // --- eyes: widen on surprise, irises follow the pointer ---------------
     this.frog.eyes.forEach((e) =>
