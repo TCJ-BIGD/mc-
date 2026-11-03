@@ -81,6 +81,9 @@
   font-size: 0.8rem;
   color: #dce7fb;
   transition: color 0.15s ease;
+  /* 内容层整体 pointer-events:none，这里重新打开，使快讯可点、
+     但条目间隙仍可穿透到下方漂浮的 MC 工具 */
+  pointer-events: auto;
 }
 
 .item:hover {
@@ -101,7 +104,11 @@
 }
 
 .chipMc {
-  background: linear-gradient(160deg, var(--sdcl-accent-fill), var(--sdcl-accent-fill-hover));
+  background: linear-gradient(
+    160deg,
+    var(--sdcl-accent-fill),
+    var(--sdcl-accent-fill-hover)
+  );
 }
 
 .chipSchool {

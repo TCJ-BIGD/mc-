@@ -53,6 +53,9 @@ const LaunchHero = () => {
         p={6}
         position="relative"
         zIndex={2}
+        /* 内容层整体可穿透指针事件，让下方漂浮的 MC 工具可被抓取拖动；
+           仅真正可交互的控件（底部按钮组、无实例 CTA、快讯条目）重新打开 */
+        pointerEvents="none"
       >
         {/* 顶部：新闻快报 + 标题 + 实例信息 */}
         <VStack align="flex-start" spacing={3} w="100%">
@@ -83,6 +86,7 @@ const LaunchHero = () => {
                   leftIcon={<LuPlus />}
                   size="sm"
                   className={styles.cta}
+                  pointerEvents="auto"
                   onClick={() =>
                     router.push(`${ACCOUNTS_INSTANCES_BASE}/add-import`)
                   }
@@ -95,7 +99,13 @@ const LaunchHero = () => {
         </VStack>
 
         {/* 底部：左=人物展示，右=启动按钮组 */}
-        <Flex justify="space-between" align="flex-end" w="100%" gap={6}>
+        <Flex
+          justify="space-between"
+          align="flex-end"
+          w="100%"
+          gap={6}
+          pointerEvents="auto"
+        >
           <Box flexShrink={0}>
             <SkinShowcase />
           </Box>
