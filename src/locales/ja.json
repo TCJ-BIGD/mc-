@@ -1672,6 +1672,7 @@
       "addInstance": "Add Game Instance",
       "resetLayout": "レイアウトをリセット",
       "customizeLayout": "レイアウトをカスタマイズ",
+      "gridSnap": "グリッドに整列",
       "doneEditing": "完了"
     },
     "SwitchButton": {

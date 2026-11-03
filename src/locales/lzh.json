@@ -1672,6 +1672,7 @@
       "addInstance": "Add Game Instance",
       "resetLayout": "復位佈局",
       "customizeLayout": "自訂佈局",
+      "gridSnap": "網格對齊",
       "doneEditing": "完成"
     },
     "SwitchButton": {

@@ -4,6 +4,7 @@ import {
   Flex,
   HStack,
   Heading,
+  Switch,
   Tag,
   Text,
   VStack,
@@ -28,6 +29,8 @@ import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 const OFFSET_PREFIX = "sdcl.launch.offset.";
 /** legacy storage (pre-refactor): absolute coordinates — no longer readable */
 const LEGACY_PREFIX = "sdcl.launch.layout.";
+/** whether the optional "snap to grid" placement aid is enabled */
+const GRID_SNAP_KEY = "sdcl.launch.gridSnap";
 
 const collectKeys = (prefix: string): string[] => {
   try {
@@ -62,6 +65,23 @@ const LaunchHero = () => {
   const [layoutEpoch, setLayoutEpoch] = useState(0);
   // true once at least one panel has been moved (controls the reset button)
   const [customized, setCustomized] = useState(false);
+  // "snap to grid" placement aid — off by default, kept as a per-user preference
+  const [gridSnap, setGridSnap] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(GRID_SNAP_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleGridSnap = (next: boolean) => {
+    setGridSnap(next);
+    try {
+      localStorage.setItem(GRID_SNAP_KEY, next ? "1" : "0");
+    } catch {
+      /* ignore storage failures */
+    }
+  };
 
   // Pre-refactor layouts stored absolute coordinates. They cannot be read as
   // offsets, so purge them once rather than leave stale data behind.
@@ -159,12 +179,14 @@ const LaunchHero = () => {
         position="relative"
         zIndex={2}
         pointerEvents="none"
+        className={editing && gridSnap ? styles.gridMode : undefined}
       >
         <VStack align="flex-start" spacing={3} w="100%">
           <DraggablePanel
             id="bulletin"
             className={styles.topBlock}
             editable={editing}
+            gridSnap={gridSnap}
             resetKey={layoutEpoch}
           >
             <NewsBulletin />
@@ -174,6 +196,7 @@ const LaunchHero = () => {
             id="heading"
             className={styles.topBlock}
             editable={editing}
+            gridSnap={gridSnap}
             resetKey={layoutEpoch}
           >
             {headingContent}
@@ -188,12 +211,22 @@ const LaunchHero = () => {
           pointerEvents="auto"
         >
           <Box flexShrink={0}>
-            <DraggablePanel id="skin" editable={editing} resetKey={layoutEpoch}>
+            <DraggablePanel
+              id="skin"
+              editable={editing}
+              gridSnap={gridSnap}
+              resetKey={layoutEpoch}
+            >
               <SkinShowcase />
             </DraggablePanel>
           </Box>
 
-          <DraggablePanel id="launch" editable={editing} resetKey={layoutEpoch}>
+          <DraggablePanel
+            id="launch"
+            editable={editing}
+            gridSnap={gridSnap}
+            resetKey={layoutEpoch}
+          >
             <HomeButtonGroup />
           </DraggablePanel>
         </Flex>
@@ -203,6 +236,22 @@ const LaunchHero = () => {
       <Box className={styles.layoutCtrls}>
         {editing ? (
           <>
+            <HStack
+              as="label"
+              spacing={1.5}
+              className={styles.gridToggle}
+              cursor="pointer"
+            >
+              <Text fontSize="xs" className={styles.gridLabel}>
+                {t("LaunchPage.button.gridSnap")}
+              </Text>
+              <Switch
+                size="sm"
+                colorScheme="blue"
+                isChecked={gridSnap}
+                onChange={(e) => toggleGridSnap(e.target.checked)}
+              />
+            </HStack>
             <Button
               size="xs"
               variant="ghost"

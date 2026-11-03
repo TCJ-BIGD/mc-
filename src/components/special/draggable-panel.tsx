@@ -14,6 +14,8 @@ const HANDLE_OVERHANG = 13;
 const EDGE_PAD = 10;
 /** the frameless-window drag strip occupies the top 24px of the hero */
 const TOP_SAFE = 24;
+/** grid size (px) used by the optional "snap to grid" placement aid */
+const GRID = 20;
 
 interface PanelLimits {
   minDx: number;
@@ -36,6 +38,8 @@ interface DraggablePanelProps {
   className?: string;
   /** when true a drag handle appears and the panel can be moved */
   editable?: boolean;
+  /** when true, dragging snaps the panel to a global grid for precise placement */
+  gridSnap?: boolean;
   /** bump to re-read the saved offset (used by "reset layout") */
   resetKey?: number;
 }
@@ -56,6 +60,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   children,
   className,
   editable = true,
+  gridSnap = false,
   resetKey = 0,
 }) => {
   // v2 stores a relative offset; legacy absolute positions live under the
@@ -124,6 +129,28 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     [getLimits]
   );
 
+  /**
+   * Optional "snap to grid" placement aid. Snaps the panel's ABSOLUTE position
+   * (relative to the hero's grid origin = the panel's offsetParent padding box,
+   * the same reference the visible grid overlay uses) to the nearest grid cell,
+   * then converts back to a relative offset so it stays a pure transform.
+   * Only affects active dragging — a panel at its natural (zero) offset, or a
+   * stored free offset, is never moved retroactively when the grid is toggled.
+   */
+  const snap = useCallback(
+    (pos: PanelPosition): PanelPosition => {
+      if (!gridSnap) return pos;
+      const el = panelRef.current;
+      const baseX = el ? el.offsetLeft : 0;
+      const baseY = el ? el.offsetTop : 0;
+      return {
+        x: Math.round((baseX + pos.x) / GRID) * GRID - baseX,
+        y: Math.round((baseY + pos.y) / GRID) * GRID - baseY,
+      };
+    },
+    [gridSnap]
+  );
+
   // Restore the saved offset on mount / after a reset. A layout saved in a
   // larger window may no longer fit — pull it back in and heal the value.
   useEffect(() => {
@@ -185,7 +212,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     const s = start.current;
     if (!s) return;
     const next = clamp(
-      { x: s.ox + e.clientX - s.px, y: s.oy + e.clientY - s.py },
+      snap({ x: s.ox + e.clientX - s.px, y: s.oy + e.clientY - s.py }),
       limitsRef.current ?? getLimits()
     );
     offsetRef.current = next;

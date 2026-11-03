@@ -120,6 +120,33 @@
   z-index: 4;
   display: flex;
   gap: 6px;
+  align-items: center;
+}
+
+/* visible placement grid, shown only while editing with "snap to grid" on.
+   Drawn on the content layer (z-index:2) so it sits above the artwork but
+   under the panels. background-origin defaults to the padding box, which is
+   the same reference DraggablePanel uses for snapping, so panel edges land
+   exactly on these lines. */
+.gridMode {
+  background-image:
+    linear-gradient(rgba(147, 197, 253, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.3) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 0 0;
+}
+
+.gridToggle {
+  height: 1.5rem;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: rgba(7, 15, 34, 0.55);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+}
+
+.gridLabel {
+  color: rgba(147, 197, 253, 0.85);
+  user-select: none;
 }
 
 .resetBtn,
