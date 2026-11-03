@@ -72,12 +72,14 @@ const McToolsArt = () => {
 
   const onMove = (e: ReactPointerEvent<HTMLElement>, key: string) => {
     if (dragging !== key || !start.current) return;
-    const dx = e.clientX - start.current.px;
-    const dy = e.clientY - start.current.py;
-    setOffsets((p) => ({
-      ...p,
-      [key]: { x: start.current!.ox + dx, y: start.current!.oy + dy },
-    }));
+    // Snapshot the drag origin into locals: the setOffsets updater runs
+    // later (possibly after onUp has already nulled start.current on a fast
+    // drag-release), so reading start.current inside it would crash.
+    const s = start.current;
+    const dx = e.clientX - s.px;
+    const dy = e.clientY - s.py;
+    const next = { x: s.ox + dx, y: s.oy + dy };
+    setOffsets((p) => ({ ...p, [key]: next }));
   };
 
   const onUp = () => {
