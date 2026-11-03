@@ -26,6 +26,7 @@ import {
   LuPlus,
 } from "react-icons/lu";
 import { CommonIconButton } from "@/components/common/common-icon-button";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { Section } from "@/components/common/section";
 import SegmentedControl from "@/components/common/segmented";
 import InstancesView from "@/components/instances-view";
@@ -52,7 +53,8 @@ const InstanceListPage = () => {
   const tag = getQueryString(router.query.tag);
 
   const { openSharedModal } = useSharedModals();
-  const { selectedInstance, getInstanceList } = useGlobalData();
+  const { selectedInstance, getInstanceList, isInstanceListLoading } =
+    useGlobalData();
   const [instanceList, setInstanceList] = useState<InstanceSummary[]>([]);
 
   const filterInstances = useMemo(
@@ -151,6 +153,7 @@ const InstanceListPage = () => {
             size="xs"
             fontSize="sm"
             className="sdcl-head-ink"
+            isLoading={isInstanceListLoading}
             onClick={() => {
               setInstanceList(filterInstances(getInstanceList(true) || []));
             }}
@@ -200,11 +203,15 @@ const InstanceListPage = () => {
       }
     >
       <Box overflow="auto" flexGrow={1} rounded="md">
-        <InstancesView
-          instances={instanceList}
-          selectedInstance={selectedInstance}
-          viewType={selectedViewType}
-        />
+        {isInstanceListLoading && instanceList.length === 0 ? (
+          <LoadingSpinner centered size={16} color="gray" />
+        ) : (
+          <InstancesView
+            instances={instanceList}
+            selectedInstance={selectedInstance}
+            viewType={selectedViewType}
+          />
+        )}
       </Box>
     </Section>
   );

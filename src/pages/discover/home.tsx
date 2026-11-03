@@ -229,7 +229,7 @@ const NewsCarousel: React.FC<NewsCarouselProps> = ({
     {
       icon: "refresh",
       onClick: onRefresh,
-      isDisabled: loading,
+      isLoading: loading,
     },
     {
       icon: "more",
@@ -256,7 +256,7 @@ const NewsCarousel: React.FC<NewsCarouselProps> = ({
               key={index}
               icon={btn.icon}
               onClick={btn.onClick}
-              isDisabled={btn.isDisabled}
+              isLoading={btn.isLoading}
               size="xs"
               fontSize="sm"
               h={21}
@@ -477,7 +477,7 @@ const HotModpackGrid: React.FC<HotModpackGridProps> = ({
           onClick={onRefresh}
           size="sm"
           fontSize="sm"
-          isDisabled={loading}
+          isLoading={loading}
           h={21}
           className="sdcl-head-ink"
         />

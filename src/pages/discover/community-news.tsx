@@ -92,6 +92,7 @@ export const CommunityNewsPage = () => {
     {
       icon: "refresh",
       onClick: fetchFirstPage,
+      isLoading,
     },
   ];
 
@@ -123,6 +124,7 @@ export const CommunityNewsPage = () => {
               icon={btn.icon}
               label={btn.label}
               onClick={btn.onClick}
+              isLoading={btn.isLoading}
               size="xs"
               fontSize="sm"
               h={21}

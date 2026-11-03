@@ -148,6 +148,7 @@ interface ExtensionHostContextType {
   // extension runtime registry state managed by host.
   extensionList: ExtensionInfo[] | undefined;
   enabledExtensionList: ExtensionInfo[] | undefined;
+  isExtensionListLoading: boolean;
   homeWidgets: ExtensionHomeWidgetContribution[];
   getExtensionSettingsPage: (
     identifier: string
@@ -373,6 +374,7 @@ const ActiveExtensionHostContextProvider: React.FC<{
 
   const [extensionList, setExtensionList] = useState<ExtensionInfo[]>();
   const [extensionListVersion, setExtensionListVersion] = useState(0);
+  const [isExtensionListLoading, setIsExtensionListLoading] = useState(false);
   const [extensionRuntimeVersionMap, setExtensionRuntimeVersionMap] = useState<
     Record<string, number>
   >({}); // bump this to trigger reload for a specific extension.
@@ -655,8 +657,10 @@ const ActiveExtensionHostContextProvider: React.FC<{
     };
   }, [getInstanceList, getPlayerList, openSharedModal, update]);
 
-  const handleRetrieveExtensionList = useCallback(() => {
-    ExtensionService.retrieveExtensionList().then((response) => {
+  const handleRetrieveExtensionList = useCallback(async () => {
+    setIsExtensionListLoading(true);
+    try {
+      const response = await ExtensionService.retrieveExtensionList();
       if (response.status === "success") {
         setExtensionList(response.data);
         setExtensionListVersion((prev) => prev + 1);
@@ -668,7 +672,9 @@ const ActiveExtensionHostContextProvider: React.FC<{
           status: "error",
         });
       }
-    });
+    } finally {
+      setIsExtensionListLoading(false);
+    }
   }, [toast]);
 
   const getExtensionList = useGetState(
@@ -1741,6 +1747,7 @@ const ActiveExtensionHostContextProvider: React.FC<{
       },
       extensionList,
       enabledExtensionList,
+      isExtensionListLoading,
       homeWidgets,
       getExtensionSettingsPage,
       getExtensionPage,
@@ -1759,6 +1766,7 @@ const ActiveExtensionHostContextProvider: React.FC<{
       subscribeExtensionState,
       extensionList,
       enabledExtensionList,
+      isExtensionListLoading,
       homeWidgets,
       getExtensionSettingsPage,
       getExtensionPage,

@@ -39,6 +39,7 @@ const ExtensionSettingsPage = () => {
   const {
     extensionList,
     enabledExtensionList,
+    isExtensionListLoading,
     getExtensionList,
     getExtensionSettingsPage,
     handleAddExtension,
@@ -140,6 +141,7 @@ const ExtensionSettingsPage = () => {
     {
       icon: "refresh",
       onClick: () => getExtensionList(true),
+      isLoading: isExtensionListLoading,
     },
   ];
 
@@ -259,6 +261,7 @@ const ExtensionSettingsPage = () => {
                 key={index}
                 icon={btn.icon}
                 onClick={btn.onClick}
+                isLoading={btn.isLoading}
                 size="xs"
                 fontSize="sm"
                 h={21}

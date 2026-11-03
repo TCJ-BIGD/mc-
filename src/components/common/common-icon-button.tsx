@@ -36,6 +36,12 @@ interface CommonIconButtonProps extends Omit<
   label?: string;
   withTooltip?: boolean;
   tooltipPlacement?: PlacementWithLogical;
+  /**
+   * Marks an in-flight refresh. The refresh glyph keeps its shape and spins
+   * instead of being replaced by Chakra's spinner, so the button does not
+   * change width mid-interaction. The button is blocked while spinning.
+   */
+  isLoading?: boolean;
 }
 
 export const CommonIconButton = forwardRef<
@@ -43,7 +49,14 @@ export const CommonIconButton = forwardRef<
   CommonIconButtonProps
 >(
   (
-    { icon, label, withTooltip = true, tooltipPlacement = "bottom", ...props },
+    {
+      icon,
+      label,
+      withTooltip = true,
+      tooltipPlacement = "bottom",
+      isLoading = false,
+      ...props
+    },
     ref
   ) => {
     const { t } = useTranslation();
@@ -77,12 +90,18 @@ export const CommonIconButton = forwardRef<
       share: t("General.share.text"),
     };
 
-    const selectedIcon =
-      typeof icon === "string" ? (
-        supportIcons[icon] || <LuCircleHelp />
-      ) : (
-        <Icon as={icon} />
-      );
+    // Only the refresh glyph gets the spin treatment; other icons keep using
+    // the framework spinner.
+    const isRefresh = typeof icon === "string" && icon === "refresh";
+    const spinning = isRefresh && isLoading;
+
+    const selectedIcon = spinning ? (
+      <Icon as={LuRefreshCcw} className="sdcl-spin" />
+    ) : typeof icon === "string" ? (
+      supportIcons[icon] || <LuCircleHelp />
+    ) : (
+      <Icon as={icon} />
+    );
 
     const finalLabel =
       label ||
@@ -101,11 +120,13 @@ export const CommonIconButton = forwardRef<
       >
         <IconButton
           ref={ref}
-          icon={selectedIcon}
-          aria-label={finalLabel}
           variant="ghost"
           size="sm"
           {...props}
+          icon={selectedIcon}
+          aria-label={finalLabel}
+          isLoading={isRefresh ? undefined : isLoading}
+          isDisabled={(isRefresh && isLoading) || props.isDisabled}
         />
       </Tooltip>
     );

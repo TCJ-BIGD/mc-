@@ -86,6 +86,7 @@ export const MinecraftNewsPage = () => {
     {
       icon: "refresh",
       onClick: fetchFirstPage,
+      isLoading,
     },
   ];
 
@@ -116,6 +117,7 @@ export const MinecraftNewsPage = () => {
               key={index}
               icon={btn.icon}
               onClick={btn.onClick}
+              isLoading={btn.isLoading}
               size="xs"
               fontSize="sm"
               h={21}

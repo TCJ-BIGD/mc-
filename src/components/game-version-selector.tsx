@@ -3,7 +3,6 @@ import {
   Checkbox,
   Flex,
   HStack,
-  Icon,
   IconButton,
   Image,
   Input,
@@ -18,7 +17,8 @@ import {
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuEarth, LuRefreshCcw, LuSearch } from "react-icons/lu";
+import { LuEarth, LuSearch } from "react-icons/lu";
+import { CommonIconButton } from "@/components/common/common-icon-button";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
 import LoadingSpinner from "@/components/common/loading-spinner";
@@ -221,13 +221,12 @@ export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
           />
         </InputGroup>
         <MCVersionNumberHelper placement="bottom-end" />
-        <IconButton
-          aria-label="refresh"
-          icon={<Icon as={LuRefreshCcw} boxSize={3.5} />}
+        <CommonIconButton
+          icon="refresh"
           onClick={getGameVersionListWrapper}
+          isLoading={isLoading}
           size="xs"
-          variant="ghost"
-          colorScheme="gray"
+          fontSize="sm"
         />
       </HStack>
       <Section overflow="auto" flexGrow={1} h="100%">

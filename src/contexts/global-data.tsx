@@ -29,6 +29,7 @@ interface GlobalDataContextType {
     sync?: boolean
   ) => Promise<GameClientResourceInfo[] | GetStateFlag | undefined>;
   isGameVersionListLoading: boolean;
+  isInstanceListLoading: boolean;
 }
 
 // for frontend-only state update
@@ -62,6 +63,7 @@ export const GlobalDataContextProvider: React.FC<{
   const [authServerList, setAuthServerList] = useState<AuthServer[]>();
   const [gameVersionList, setGameVersionList] =
     useState<GameClientResourceInfo[]>();
+  const [isInstanceListLoading, setIsInstanceListLoading] = useState(false);
 
   useEffect(() => {
     const selectedPlayerId = config.states.shared.selectedPlayerId;
@@ -103,8 +105,10 @@ export const GlobalDataContextProvider: React.FC<{
     });
   }, [setAuthServerList, toast]);
 
-  const handleRetrieveInstanceList = useCallback(() => {
-    InstanceService.retrieveInstanceList().then((response) => {
+  const handleRetrieveInstanceList = useCallback(async () => {
+    setIsInstanceListLoading(true);
+    try {
+      const response = await InstanceService.retrieveInstanceList();
       if (response.status === "success") {
         const sorted = [...response.data].sort((a, b) => {
           // put starred instances at the top
@@ -118,7 +122,9 @@ export const GlobalDataContextProvider: React.FC<{
           description: response.details,
           status: "error",
         });
-    });
+    } finally {
+      setIsInstanceListLoading(false);
+    }
   }, [setInstanceList, toast]);
 
   const handleFetchGameVersionList = useCallback(async () => {
@@ -164,6 +170,7 @@ export const GlobalDataContextProvider: React.FC<{
         getAuthServerList,
         getGameVersionList,
         isGameVersionListLoading,
+        isInstanceListLoading,
       }}
     >
       <GlobalDataDispatchContext.Provider

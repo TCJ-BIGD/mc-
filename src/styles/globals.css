@@ -190,6 +190,29 @@ select:focus-visible {
 }
 
 /* ----------------------------------------------------------------------
+   In-flight refresh indicator
+   The refresh glyph spins in place instead of being swapped for a spinner,
+   so the button keeps its width and the motion reads as "working", not as
+   "a different control appeared".
+   ---------------------------------------------------------------------- */
+@keyframes sdcl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sdcl-spin {
+  animation: sdcl-spin 0.9s linear infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdcl-spin {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ----------------------------------------------------------------------
    Minimum target size (WCAG 2.5.5)
    Dense launcher rows cannot be 44px tall, so the *hit area* is expanded
    with a transparent overlay instead of the visual box: the button keeps
