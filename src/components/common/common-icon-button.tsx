@@ -26,6 +26,7 @@ import {
   LuShare,
   LuTrash,
 } from "react-icons/lu";
+import LoadingSpinner from "@/components/common/loading-spinner";
 import { useLauncherConfig } from "@/contexts/config";
 
 interface CommonIconButtonProps extends Omit<
@@ -37,9 +38,9 @@ interface CommonIconButtonProps extends Omit<
   withTooltip?: boolean;
   tooltipPlacement?: PlacementWithLogical;
   /**
-   * Marks an in-flight refresh. The refresh glyph keeps its shape and spins
-   * instead of being replaced by Chakra's spinner, so the button does not
-   * change width mid-interaction. The button is blocked while spinning.
+   * Marks an in-flight operation. For the refresh glyph the icon is swapped
+   * for a visible loading spinner (a rotating refresh arrow is too subtle to
+   * read as "working"), and the button is blocked while loading.
    */
   isLoading?: boolean;
 }
@@ -90,18 +91,18 @@ export const CommonIconButton = forwardRef<
       share: t("General.share.text"),
     };
 
-    // Only the refresh glyph gets the spin treatment; other icons keep using
-    // the framework spinner.
+    // The refresh glyph is rotationally symmetric, so spinning it reads as
+    // "nothing happened". Swap it for a real loading spinner while in flight.
     const isRefresh = typeof icon === "string" && icon === "refresh";
-    const spinning = isRefresh && isLoading;
 
-    const selectedIcon = spinning ? (
-      <Icon as={LuRefreshCcw} className="sdcl-spin" />
-    ) : typeof icon === "string" ? (
-      supportIcons[icon] || <LuCircleHelp />
-    ) : (
-      <Icon as={icon} />
-    );
+    const selectedIcon =
+      isRefresh && isLoading ? (
+        <LoadingSpinner size={14} color="currentColor" />
+      ) : typeof icon === "string" ? (
+        supportIcons[icon] || <LuCircleHelp />
+      ) : (
+        <Icon as={icon} />
+      );
 
     const finalLabel =
       label ||
