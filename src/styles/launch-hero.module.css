@@ -95,10 +95,13 @@
   z-index: 2;
 }
 
-/* layout-editing controls, top-right corner */
+/* layout-editing controls, tucked under the frameless titlebar so they never
+   overlap the native window buttons or the top drag strip. `top` clears the
+   32px Windows titlebar; `right` keeps clear of the minimize/maximize/close
+   buttons that float in the top-right corner. */
 .layoutCtrls {
   position: absolute;
-  top: 10px;
+  top: 40px;
   right: 12px;
   z-index: 4;
   display: flex;
