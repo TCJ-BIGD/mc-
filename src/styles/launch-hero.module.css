@@ -95,6 +95,19 @@
   z-index: 2;
 }
 
+/* frameless-window drag strip along the top edge. Stops short of the right
+   edge so the native window buttons stay clickable. Height matches the hero's
+   top padding (p=6 → 24px) so it never covers the news ticker underneath. */
+.dragStrip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 140px;
+  height: 24px;
+  z-index: 3;
+  cursor: grab;
+}
+
 /* layout-editing controls, tucked under the frameless titlebar so they never
    overlap the native window buttons or the top drag strip. `top` clears the
    32px Windows titlebar; `right` keeps clear of the minimize/maximize/close

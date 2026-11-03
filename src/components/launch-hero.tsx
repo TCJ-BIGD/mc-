@@ -21,6 +21,7 @@ import SkinShowcase from "@/components/special/skin-showcase";
 import { useGlobalData } from "@/contexts/global-data";
 import { ModLoaderStatus } from "@/models/instance/misc";
 import styles from "@/styles/launch-hero.module.css";
+import { isTauri } from "@/utils/env";
 import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
 const tagStyle = {
@@ -103,6 +104,13 @@ const LaunchHero = () => {
     <AdvancedCard level="back" className={styles.hero}>
       <Box className={styles.art} aria-hidden />
       <Box className={styles.artScrim} aria-hidden />
+      {/* Frameless-window drag strip. The launch page is full-bleed artwork with
+          no topInset (main-layout skips the normal drag strip for /launch), so
+          we add one here to let the user drag the window by the top edge. It
+          stops short of the right edge to leave the native min/max/close
+          buttons clickable, and sits above the artwork but below the layout
+          controls. */}
+      {isTauri() && <Box className={styles.dragStrip} data-tauri-drag-region />}
       <McToolsArt />
 
       {editing ? (
