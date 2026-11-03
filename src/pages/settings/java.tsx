@@ -190,7 +190,7 @@ const JavaSettingsPage = () => {
           </HStack>
         }
       >
-        {isJavaListLoading && javaInfos.length === 0 ? (
+        {isJavaListLoading ? (
           <Flex justify="center" py={8}>
             <LoadingSpinner size={16} color="gray" />
           </Flex>
