@@ -126,9 +126,7 @@ export const MinecraftNewsPage = () => {
       }
     >
       {isLoading && visiblePosts.length === 0 ? (
-        <Center mt={8}>
-          <LoadingSpinner size={16} color="gray" />
-        </Center>
+        <LoadingSpinner centered size={16} color="gray" />
       ) : visiblePosts.length === 0 ? (
         <Empty withIcon={false} size="sm" />
       ) : (

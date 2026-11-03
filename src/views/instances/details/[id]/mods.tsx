@@ -2,7 +2,6 @@ import {
   Avatar,
   AvatarBadge,
   Box,
-  Center,
   Flex,
   HStack,
   Highlight,
@@ -571,9 +570,7 @@ const InstanceModsPage = () => {
             </HStack>
           )}
         {isLoading ? (
-          <Center mt={8}>
-            <LoadingSpinner size={16} color="gray" />
-          </Center>
+          <LoadingSpinner centered size={16} color="gray" />
         ) : filteredMods.length > 0 ? (
           <OptionItemGroup
             items={filteredMods.map((mod) => (

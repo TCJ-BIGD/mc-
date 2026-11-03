@@ -230,9 +230,7 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
 
       <Box flex="1" minH={0} overflowY="auto" pr={2}>
         {isLoading ? (
-          <Center py={16}>
-            <LoadingSpinner size={16} color="var(--sdcl-accent)" />
-          </Center>
+          <LoadingSpinner centered size={16} color="var(--sdcl-accent)" />
         ) : filteredVersions.length === 0 ? (
           <Center py={16}>
             <Empty

@@ -1,5 +1,4 @@
 import {
-  Center,
   HStack,
   Image,
   Tag,
@@ -334,9 +333,7 @@ const InstanceWorldsPage = () => {
         }
       >
         {isLoading ? (
-          <Center mt={4}>
-            <LoadingSpinner size={16} color="gray" />
-          </Center>
+          <LoadingSpinner centered size={16} color="gray" />
         ) : worlds.length > 0 ? (
           <OptionItemGroup
             items={worlds.map((world) => {

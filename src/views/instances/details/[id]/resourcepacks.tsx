@@ -1,4 +1,4 @@
-import { Center, HStack, Image } from "@chakra-ui/react";
+import { HStack, Image } from "@chakra-ui/react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -235,9 +235,7 @@ const InstanceResourcePacksPage = () => {
             }
           >
             {value.isLoading ? (
-              <Center mt={4}>
-                <LoadingSpinner size={16} color="gray" />
-              </Center>
+              <LoadingSpinner centered size={16} color="gray" />
             ) : value.data.length > 0 ? (
               <OptionItemGroup
                 items={value.data.map((pack) => (

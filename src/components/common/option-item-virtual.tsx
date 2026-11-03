@@ -1,4 +1,4 @@
-import { Box, Card, Center, Divider } from "@chakra-ui/react";
+import { Box, Card, Divider } from "@chakra-ui/react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AutoSizer,
@@ -123,11 +123,7 @@ export const VirtualOptionItemGroup: React.FC<VirtualOptionItemGroupProps> = ({
               )}
             </AutoSizer>
           )}
-          {loadingMore && (
-            <Center key="loading" mt="auto">
-              <LoadingSpinner size={12} color="gray" />
-            </Center>
-          )}
+          {loadingMore && <LoadingSpinner centered size={12} color="gray" />}
         </Card>
       )}
     </Section>

@@ -1,5 +1,4 @@
 import {
-  Center,
   Flex,
   HStack,
   Icon,
@@ -252,9 +251,7 @@ const InstanceShaderPacksPage = () => {
         }
       >
         {isLoading ? (
-          <Center mt={4}>
-            <LoadingSpinner size={16} color="gray" />
-          </Center>
+          <LoadingSpinner centered size={16} color="gray" />
         ) : shaderPacks.length > 0 ? (
           <OptionItemGroup
             items={shaderPacks.map((pack) => (

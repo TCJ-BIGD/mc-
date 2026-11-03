@@ -1,6 +1,5 @@
 import {
   BoxProps,
-  Center,
   Checkbox,
   Flex,
   HStack,
@@ -233,9 +232,7 @@ export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
       </HStack>
       <Section overflow="auto" flexGrow={1} h="100%">
         {isLoading ? (
-          <Center mt={8}>
-            <LoadingSpinner size={16} color="gray" />
-          </Center>
+          <LoadingSpinner centered size={16} color="gray" />
         ) : selectedTypes.size === 0 || filteredVersions.length === 0 ? (
           <Empty withIcon={false} size="sm" />
         ) : (

@@ -1,4 +1,4 @@
-import { Center, HStack, Text } from "@chakra-ui/react";
+import { HStack, Text } from "@chakra-ui/react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -153,9 +153,7 @@ const InstanceSchematicsPage = () => {
         }
       >
         {isLoading ? (
-          <Center mt={4}>
-            <LoadingSpinner size={16} color="gray" />
-          </Center>
+          <LoadingSpinner centered size={16} color="gray" />
         ) : schematics.length > 0 ? (
           <OptionItemGroup
             items={schematics.map((schem) => (

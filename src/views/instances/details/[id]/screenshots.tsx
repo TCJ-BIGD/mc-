@@ -1,6 +1,5 @@
 import {
   Box,
-  Center,
   IconButton,
   Image,
   Tooltip,
@@ -128,9 +127,7 @@ const InstanceScreenshotsPage: React.FC = () => {
   return (
     <Section>
       {isLoading ? (
-        <Center mt={4}>
-          <LoadingSpinner size={16} color="gray" />
-        </Center>
+        <LoadingSpinner centered size={16} color="gray" />
       ) : screenshots.length > 0 ? (
         <WrapCardGroup
           cardAspectRatio={16 / 9}

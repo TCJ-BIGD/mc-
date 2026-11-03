@@ -212,9 +212,7 @@ export const InstanceScreenshotsWidget = () => {
       {...(!hasScreenshots && { icon: LuFullscreen })}
     >
       {isLoading ? (
-        <Center mt={4}>
-          <LoadingSpinner size={8} color="gray" />
-        </Center>
+        <LoadingSpinner centered size={8} color="gray" />
       ) : hasScreenshots ? (
         <Image
           src={convertFileSrc(screenshots[currentIndex].filePath)}
@@ -285,9 +283,7 @@ export const InstanceModsWidget = () => {
     >
       <VStack align="stretch" w="100%" spacing={3} zIndex={998}>
         {isLoading ? (
-          <Center mt={4}>
-            <LoadingSpinner size={8} color="gray" />
-          </Center>
+          <LoadingSpinner centered size={8} color="gray" />
         ) : localMods.length > 0 ? (
           <>
             <AvatarGroup size="sm" max={5} spacing={-2.5}>
@@ -369,9 +365,7 @@ export const InstanceLastPlayedWidget = () => {
       icon={LuClock4}
     >
       {isLoading ? (
-        <Center mt={4}>
-          <LoadingSpinner size={8} color="gray" />
-        </Center>
+        <LoadingSpinner centered size={8} color="gray" />
       ) : lastPlayedWorld ? (
         <VStack spacing={3} alignItems="flex-start" w="full" zIndex={998}>
           <HStack spacing={3} w="full" alignItems="center">
