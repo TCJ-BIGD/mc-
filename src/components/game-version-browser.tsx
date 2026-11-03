@@ -220,7 +220,7 @@ const GameVersionBrowser: React.FC<GameVersionBrowserProps> = ({
         )}
       </Flex>
 
-      <Box flex="1" minH={0} overflowY="auto" pr={2}>
+      <Box flex="1" minH={0} className={styles.scrollArea} pr={2}>
         {isLoading ? (
           <LoadingSpinner centered size={16} color="var(--sdcl-accent)" />
         ) : filteredVersions.length === 0 ? (

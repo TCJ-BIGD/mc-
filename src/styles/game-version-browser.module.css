@@ -93,6 +93,15 @@
   padding-right: 2px;
 }
 
+/* Reserve a stable gutter for the scrollbar so the card grid width doesn't
+   jump when switching between a tab that overflows (scrollbar shown) and one
+   that fits on a single page (no scrollbar) — e.g. 愚人节版本 has only a few
+   entries. */
+.scrollArea {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
 .card {
   position: relative;
   flex-direction: column;
