@@ -692,33 +692,30 @@ const DownloadsPage = () => {
 
   return (
     <Flex direction="column" h="100%" minH={0}>
-      {/* 一级导航：游戏 / 模组 / 资源包 / 光影 / 数据包 / 模组包，居中。
-          游戏页不显示总导航，直接进入版本子页签；其余资源页保留总导航以切换。 */}
-      {tab !== "game" && (
-        <Flex justify="center" mb={4} flexShrink={0}>
-          <NavMenu
-            orientation="horizontal"
-            className="sdcl-page-nav"
-            size="sm"
-            items={DOWNLOAD_TABS.map((item) => ({
-              value: item.value,
-              dataFrogTarget: `downloads-${item.value}`,
-              label: (
-                <HStack spacing={1.5}>
-                  <Icon as={item.icon} boxSize={3.5} />
-                  <Text fontSize="sm">
-                    {t(`DownloadsPage.tab.${item.value}`)}
-                  </Text>
-                </HStack>
-              ),
-            }))}
-            selectedKeys={[tab]}
-            onClick={(value) => handleTabChange(value as DownloadTab)}
-            itemRole="tab"
-            aria-label={t("DownloadsPage.tabGroupLabel")}
-          />
-        </Flex>
-      )}
+      {/* 一级导航：游戏 / 模组 / 资源包 / 光影 / 数据包 / 模组包，居中 */}
+      <Flex justify="center" mb={4} flexShrink={0}>
+        <NavMenu
+          orientation="horizontal"
+          className="sdcl-page-nav"
+          size="sm"
+          items={DOWNLOAD_TABS.map((item) => ({
+            value: item.value,
+            dataFrogTarget: `downloads-${item.value}`,
+            label: (
+              <HStack spacing={1.5}>
+                <Icon as={item.icon} boxSize={3.5} />
+                <Text fontSize="sm">
+                  {t(`DownloadsPage.tab.${item.value}`)}
+                </Text>
+              </HStack>
+            ),
+          }))}
+          selectedKeys={[tab]}
+          onClick={(value) => handleTabChange(value as DownloadTab)}
+          itemRole="tab"
+          aria-label={t("DownloadsPage.tabGroupLabel")}
+        />
+      </Flex>
 
       <Box
         flex="1"
