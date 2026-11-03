@@ -19,6 +19,8 @@
   height: 26px;
   color: rgba(147, 197, 253, 0.9);
   opacity: 0;
+  /* stay above sibling panels so a handle is never buried by an overlap */
+  z-index: 11;
   cursor: grab;
   touch-action: none;
   transition: opacity 0.15s ease;
