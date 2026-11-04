@@ -17,7 +17,7 @@ import {
   VStack,
   useDisclosure,
 } from "@chakra-ui/react";
-import { downloadDir, join } from "@tauri-apps/api/path";
+import { join } from "@tauri-apps/api/path";
 import { useRouter } from "next/router";
 import React, {
   useCallback,
@@ -39,6 +39,7 @@ import Empty from "@/components/common/empty";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import { OptionItemProps } from "@/components/common/option-item";
 import { VirtualOptionItemGroup } from "@/components/common/option-item-virtual";
+import DownloadDestinationModal from "@/components/modals/download-destination-modal";
 import DownloadSpecificResourceModal from "@/components/modals/download-specific-resource-modal";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
@@ -96,6 +97,12 @@ interface ResourceDownloaderListProps {
   /** Current page filters, used to pick a sensible default file. */
   gameVersion?: string;
   modLoader?: string;
+  /** 全局下载页（无实例上下文）下载前询问保存位置，返回选中的目录绝对路径。 */
+  pickDestination: (
+    dirType: InstanceSubdirType,
+    resourceType: OtherResourceType,
+    fileName: string
+  ) => Promise<string | null>;
 }
 
 const tagLists: Record<string, any> = {
@@ -193,6 +200,7 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
   instantDownload = false,
   gameVersion = "All",
   modLoader = "All",
+  pickDestination,
 }) => {
   const { config } = useLauncherConfig();
   const { t } = useTranslation();
@@ -301,7 +309,10 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
         }
         dest = await join(r.data, fileName);
       } else {
-        dest = await join(await downloadDir(), fileName);
+        // 全局下载页：先询问保存位置（实例目录或自定义文件夹，可新建）
+        const dir = await pickDestination(dirType, item.type, fileName);
+        if (!dir) return; // 用户取消
+        dest = await join(dir, fileName);
       }
 
       const taskGroup = isModpack ? "modpack-wo-install" : item.type;
@@ -314,7 +325,7 @@ const ResourceDownloaderList: React.FC<ResourceDownloaderListProps> = ({
         },
       ]);
     },
-    [curInstance, gameVersion, modLoader, config, toast, t]
+    [curInstance, gameVersion, modLoader, config, toast, t, pickDestination]
   );
 
   const buildOptionItems = (item: OtherResourceInfo): OptionItemProps => ({
@@ -462,7 +473,34 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const toast = useToast();
-  const { getGameVersionList } = useGlobalData();
+  const { getGameVersionList, getInstanceList } = useGlobalData();
+
+  // 下载保存位置选择器：全局下载页（无实例上下文）下载前询问存放地点
+  const [destModal, setDestModal] = useState<{
+    open: boolean;
+    dirType: InstanceSubdirType;
+    resourceType: OtherResourceType;
+    fileName: string;
+  }>({
+    open: false,
+    dirType: InstanceSubdirType.Root,
+    resourceType: OtherResourceType.Mod,
+    fileName: "",
+  });
+  const destResolverRef = useRef<((dir: string | null) => void) | null>(null);
+
+  const pickDestination = useCallback(
+    (
+      dirType: InstanceSubdirType,
+      resourceType: OtherResourceType,
+      fileName: string
+    ) =>
+      new Promise<string | null>((resolve) => {
+        destResolverRef.current = resolve;
+        setDestModal({ open: true, dirType, resourceType, fileName });
+      }),
+    []
+  );
 
   const [gameVersionList, setGameVersionList] = useState<string[]>([]);
 
@@ -940,9 +978,26 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
             instantDownload={instantDownload}
             gameVersion={gameVersion}
             modLoader={modLoader}
+            pickDestination={pickDestination}
           />
         )}
       </Box>
+
+      <DownloadDestinationModal
+        isOpen={destModal.open}
+        dirType={destModal.dirType}
+        resourceType={destModal.resourceType}
+        fileName={destModal.fileName}
+        instances={getInstanceList() || []}
+        onClose={() => {
+          setDestModal((m) => ({ ...m, open: false }));
+          destResolverRef.current?.(null);
+        }}
+        onConfirm={(dir) => {
+          setDestModal((m) => ({ ...m, open: false }));
+          destResolverRef.current?.(dir);
+        }}
+      />
     </VStack>
   );
 };
