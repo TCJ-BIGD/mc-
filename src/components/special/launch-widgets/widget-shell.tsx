@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import styles from "@/styles/launch-widgets.module.css";
 
 interface WidgetShellProps {
-  /** small caps label above the content; omit for a chrome-free card (clock) */
+  /** small caps label above the content; omit for a label-free card */
   title?: string;
   icon?: ReactNode;
   /** fixed card width, so a row of widgets keeps an even rhythm */
