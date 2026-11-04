@@ -149,41 +149,6 @@
   user-select: none;
 }
 
-/* global zoom control for the hero components */
-.zoomCtl {
-  height: 1.5rem;
-  padding: 0 4px;
-  border-radius: 5px;
-  background: rgba(7, 15, 34, 0.55);
-  border: 1px solid rgba(96, 165, 250, 0.28);
-}
-
-.zoomBtn {
-  color: rgba(147, 197, 253, 0.85) !important;
-  min-width: 1.5rem !important;
-  height: 1.5rem !important;
-  padding: 0 4px !important;
-  opacity: 0.8;
-}
-
-.zoomBtn:hover:not(:disabled) {
-  opacity: 1;
-  color: #93c5fd !important;
-}
-
-.zoomBtn:disabled {
-  opacity: 0.3;
-}
-
-.zoomLabel {
-  color: rgba(147, 197, 253, 0.9) !important;
-  min-width: 2.6rem !important;
-  height: 1.5rem !important;
-  font-size: 0.7rem !important;
-  font-variant-numeric: tabular-nums;
-  padding: 0 4px !important;
-}
-
 .resetBtn,
 .customizeBtn {
   color: rgba(147, 197, 253, 0.75) !important;

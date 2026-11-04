@@ -44,3 +44,88 @@
   cursor: grabbing;
   opacity: 1;
 }
+
+/* per-panel zoom control, pinned to THIS panel's top-right corner. The panel
+   is scaled as a whole, so the control is counter-scaled in JS; anchoring its
+   origin at the same corner keeps it glued there at a constant on-screen size.
+   Only rendered while the layout is editable. */
+.zoomCtl {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  transform-origin: top right;
+  z-index: 12;
+  height: 20px;
+  padding: 0 2px;
+  border-radius: 5px;
+  background: rgba(7, 15, 34, 0.72);
+  border: 1px solid rgba(96, 165, 250, 0.32);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0.62;
+  transition: opacity 0.15s ease;
+  pointer-events: auto;
+}
+
+.panel:hover .zoomCtl,
+.zoomCtl:focus-within {
+  opacity: 1;
+}
+
+.zoomBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(147, 197, 253, 0.9);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.zoomBtn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.zoomBtn:hover:not(:disabled) {
+  background: rgba(96, 165, 250, 0.22);
+  color: #dbeafe;
+}
+
+.zoomBtn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.zoomLabel {
+  min-width: 32px;
+  height: 18px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(219, 234, 254, 0.92);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.zoomLabel:hover {
+  background: rgba(96, 165, 250, 0.2);
+  color: #ffffff;
+}
