@@ -27,7 +27,6 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import { downloadDir, join } from "@tauri-apps/api/path";
-import { save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -48,6 +47,7 @@ import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import InstancesView from "@/components/instances-view";
 import MCVersionNumberHelper from "@/components/mc-version-number-helper";
+import DownloadDestinationModal from "@/components/modals/download-destination-modal";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { useSharedModals } from "@/contexts/shared-modal";
@@ -121,6 +121,7 @@ const DownloadSpecificResourceModal: React.FC<
   );
   const [selectedItem, setSelectedItem] =
     useState<OtherResourceFileInfo | null>(null);
+  const [destOpen, setDestOpen] = useState<boolean>(false);
 
   const { getGameVersionList, isGameVersionListLoading, getInstanceList } =
     useGlobalData();
@@ -277,19 +278,18 @@ const DownloadSpecificResourceModal: React.FC<
     return downloadDir();
   }, [isModpack, routeInstanceId, dirType, toast]);
 
-  const handleDownload = useCallback(() => {
-    if (!selectedItem) return;
-    withDependencyCheck(async () => {
-      const dir = await getDefaultDownloadPath();
+  // 真正发起下载：destDir 为不含文件名的目录绝对路径
+  const continueDownload = useCallback(
+    async (destDir: string) => {
+      if (!selectedItem) return;
       const fileName = getSelectedFileName(selectedItem);
-      const savepath = await save({ defaultPath: await join(dir, fileName) });
-      if (!savepath) return;
+      const dest = await join(destDir, fileName);
       // use "modpack-wo-install" group to prevent auto-triggering install
       const taskGroup = isModpack ? "modpack-wo-install" : resource.type;
       handleScheduleProgressiveTaskGroup(taskGroup, [
         {
           src: selectedItem.downloadUrl,
-          dest: savepath,
+          dest,
           sha1: selectedItem.sha1,
           taskType: TaskTypeEnums.Download,
         },
@@ -298,17 +298,37 @@ const DownloadSpecificResourceModal: React.FC<
       if (isModpack) closeSharedModal("download-modpack");
       // already on the downloads page: stay put so the current tab is kept
       if (router.pathname !== "/downloads") router.push("/downloads");
+    },
+    [
+      selectedItem,
+      getSelectedFileName,
+      isModpack,
+      resource.type,
+      handleScheduleProgressiveTaskGroup,
+      closeSharedModal,
+      router,
+    ]
+  );
+
+  const handleDownload = useCallback(() => {
+    if (!selectedItem) return;
+    withDependencyCheck(() => {
+      if (routeInstanceId !== undefined) {
+        // 实例内：直接存到该实例的对应子目录（实例内直存，不再弹原生对话框）
+        getDefaultDownloadPath().then((dir) => {
+          if (dir) continueDownload(dir);
+        });
+      } else {
+        // 全局下载页：弹出「保存位置选择器」，可选实例目录或自定义文件夹
+        setDestOpen(true);
+      }
     });
   }, [
     selectedItem,
     withDependencyCheck,
+    routeInstanceId,
     getDefaultDownloadPath,
-    getSelectedFileName,
-    isModpack,
-    resource.type,
-    handleScheduleProgressiveTaskGroup,
-    closeSharedModal,
-    router,
+    continueDownload,
   ]);
 
   const handleInstallToInstance = useCallback(
@@ -647,266 +667,282 @@ const DownloadSpecificResourceModal: React.FC<
   }, [modalProps.isOpen, getRecommendedFiles]);
 
   return (
-    <Modal
-      scrollBehavior="inside"
-      size={{ base: "2xl", lg: "3xl", xl: "4xl" }}
-      autoFocus={false}
-      returnFocusOnClose={false}
-      {...modalProps}
-    >
-      <ModalOverlay />
-      <ModalContent h="100%">
-        <ModalHeader>
-          {t("DownloadSpecificResourceModal.title", {
-            name:
-              showZhTrans && resource.translatedName
-                ? `${resource.translatedName} (${resource.name})`
-                : resource.name,
-            source: resource.source,
-          })}
-        </ModalHeader>
-        <ModalCloseButton />
-        <ModalBody>
-          <Card
-            className={cardStyles["card-front"]}
-            mt={-2}
-            mb={2}
-            py={2}
-            fontWeight={400}
-            flexDir="row"
-            justify="space-between"
-          >
-            <OptionItem
-              title={
+    <>
+      <Modal
+        scrollBehavior="inside"
+        size={{ base: "2xl", lg: "3xl", xl: "4xl" }}
+        autoFocus={false}
+        returnFocusOnClose={false}
+        {...modalProps}
+      >
+        <ModalOverlay />
+        <ModalContent h="100%">
+          <ModalHeader>
+            {t("DownloadSpecificResourceModal.title", {
+              name:
                 showZhTrans && resource.translatedName
-                  ? `${resource.translatedName} | ${resource.name}`
-                  : resource.name
-              }
-              titleExtra={
-                <HStack spacing={1} wrap="wrap">
-                  {resource.tags
-                    .filter((t) =>
-                      translateTag(t, resource.type, resource.source)
-                    )
-                    .map((tag) => (
-                      <Tag
-                        key={tag}
-                        colorScheme={primaryColor}
-                        className="tag-xs"
-                      >
-                        {translateTag(tag, resource.type, resource.source)}
-                      </Tag>
-                    ))}
-                </HStack>
-              }
-              description={
-                <Text
-                  fontSize="xs"
-                  className="secondary-text"
-                  wordBreak="break-all"
-                  whiteSpace="pre-wrap"
-                  noOfLines={3}
-                  mt={1}
-                >
-                  {(showZhTrans && resource.translatedDescription) ||
-                    resource.description}
-                </Text>
-              }
-              prefixElement={
-                <Avatar
-                  src={resource.iconSrc}
-                  name={resource.name}
-                  boxSize="36px"
-                  borderRadius="2px"
-                />
-              }
+                  ? `${resource.translatedName} (${resource.name})`
+                  : resource.name,
+              source: resource.source,
+            })}
+          </ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Card
+              className={cardStyles["card-front"]}
+              mt={-2}
+              mb={2}
+              py={2}
               fontWeight={400}
-              flex={1}
-            />
-            <HStack gap={2}>
-              {resource.websiteUrl && (
-                <HStack spacing={1}>
-                  <LuExternalLink />
-                  <Link
+              flexDir="row"
+              justify="space-between"
+            >
+              <OptionItem
+                title={
+                  showZhTrans && resource.translatedName
+                    ? `${resource.translatedName} | ${resource.name}`
+                    : resource.name
+                }
+                titleExtra={
+                  <HStack spacing={1} wrap="wrap">
+                    {resource.tags
+                      .filter((t) =>
+                        translateTag(t, resource.type, resource.source)
+                      )
+                      .map((tag) => (
+                        <Tag
+                          key={tag}
+                          colorScheme={primaryColor}
+                          className="tag-xs"
+                        >
+                          {translateTag(tag, resource.type, resource.source)}
+                        </Tag>
+                      ))}
+                  </HStack>
+                }
+                description={
+                  <Text
                     fontSize="xs"
-                    color={`${primaryColor}.500`}
-                    onClick={() => {
-                      resource.websiteUrl && openUrl(resource.websiteUrl);
-                    }}
+                    className="secondary-text"
+                    wordBreak="break-all"
+                    whiteSpace="pre-wrap"
+                    noOfLines={3}
+                    mt={1}
                   >
-                    {resource.source}
-                  </Link>
-                </HStack>
-              )}
-              {resource.mcmodId !== 0 && (
-                <HStack spacing={1}>
-                  <LuExternalLink />
-                  <Link
-                    fontSize="xs"
-                    color={`${primaryColor}.500`}
-                    onClick={() => {
-                      resource.mcmodId &&
-                        openUrl(
-                          `https://www.mcmod.cn/class/${resource.mcmodId}.html`
-                        );
-                    }}
-                  >
-                    MCMod
-                  </Link>
-                </HStack>
-              )}
-            </HStack>
-          </Card>
-          <HStack align="center" justify="space-between" mb={3}>
-            <HStack>
-              <MenuSelector
-                options={versionLabels.map((item) => ({
-                  value: item,
-                  label: buildVersionLabelItem(item),
-                }))}
-                value={selectedVersionLabel}
-                onSelect={(value) => setSelectedVersionLabel(value as string)}
-                buttonProps={{ minW: "28" }}
-                menuListProps={{ maxH: "40vh", minW: 28, overflow: "auto" }}
-              />
-              <MCVersionNumberHelper placement="bottom-start" />
-              <IconButton
-                aria-label="refresh-version-packs"
-                icon={<LuRefreshCw size={14} />}
-                size="xs"
-                variant="ghost"
-                onClick={() => {
-                  fetchVersionLabels();
-                  reFetchVersionPacks();
-                }}
-                isDisabled={isGameVersionListLoading || isVersionPacksLoading}
-              />
-            </HStack>
-
-            <Box>
-              {resource.type === OtherResourceType.Mod &&
-                !resource.tags.includes("datapack") && (
-                  <NavMenu
-                    className="no-scrollbar"
-                    selectedKeys={[selectedModLoader]}
-                    onClick={setSelectedModLoader}
-                    direction="row"
-                    size="xs"
-                    spacing={2}
-                    flex={1}
-                    display="flex"
-                    items={modLoaderLabels.map((item) => ({
-                      value: item,
-                      label: buildModLoaderItem(item),
-                    }))}
+                    {(showZhTrans && resource.translatedDescription) ||
+                      resource.description}
+                  </Text>
+                }
+                prefixElement={
+                  <Avatar
+                    src={resource.iconSrc}
+                    name={resource.name}
+                    boxSize="36px"
+                    borderRadius="2px"
                   />
+                }
+                fontWeight={400}
+                flex={1}
+              />
+              <HStack gap={2}>
+                {resource.websiteUrl && (
+                  <HStack spacing={1}>
+                    <LuExternalLink />
+                    <Link
+                      fontSize="xs"
+                      color={`${primaryColor}.500`}
+                      onClick={() => {
+                        resource.websiteUrl && openUrl(resource.websiteUrl);
+                      }}
+                    >
+                      {resource.source}
+                    </Link>
+                  </HStack>
                 )}
-            </Box>
-          </HStack>
-          {isGameVersionListLoading || isVersionPacksLoading ? (
-            <VStack mt={8}>
-              <LoadingSpinner size={16} color="gray" />
-            </VStack>
-          ) : (
-            (() => {
-              const normalPacks = filteredVersionPacks;
-              const recommendedPacks = shouldShowRecommendedSection()
-                ? [
-                    {
-                      name: t(
-                        "DownloadSpecificResourceModal.label.recommendedVersion"
-                      ),
-                      items: getRecommendedFiles,
-                    },
-                  ]
-                : [];
-              const isEmpty =
-                normalPacks.length === 0 && !shouldShowRecommendedSection();
-              return isEmpty ? (
-                <Empty withIcon size="sm" />
-              ) : (
-                [...recommendedPacks, ...normalPacks].map((pack, index) =>
-                  // recommended pack initially open
-                  renderSection(
-                    pack,
-                    index,
-                    index === 0 && shouldShowRecommendedSection()
+                {resource.mcmodId !== 0 && (
+                  <HStack spacing={1}>
+                    <LuExternalLink />
+                    <Link
+                      fontSize="xs"
+                      color={`${primaryColor}.500`}
+                      onClick={() => {
+                        resource.mcmodId &&
+                          openUrl(
+                            `https://www.mcmod.cn/class/${resource.mcmodId}.html`
+                          );
+                      }}
+                    >
+                      MCMod
+                    </Link>
+                  </HStack>
+                )}
+              </HStack>
+            </Card>
+            <HStack align="center" justify="space-between" mb={3}>
+              <HStack>
+                <MenuSelector
+                  options={versionLabels.map((item) => ({
+                    value: item,
+                    label: buildVersionLabelItem(item),
+                  }))}
+                  value={selectedVersionLabel}
+                  onSelect={(value) => setSelectedVersionLabel(value as string)}
+                  buttonProps={{ minW: "28" }}
+                  menuListProps={{ maxH: "40vh", minW: 28, overflow: "auto" }}
+                />
+                <MCVersionNumberHelper placement="bottom-start" />
+                <IconButton
+                  aria-label="refresh-version-packs"
+                  icon={<LuRefreshCw size={14} />}
+                  size="xs"
+                  variant="ghost"
+                  onClick={() => {
+                    fetchVersionLabels();
+                    reFetchVersionPacks();
+                  }}
+                  isDisabled={isGameVersionListLoading || isVersionPacksLoading}
+                />
+              </HStack>
+
+              <Box>
+                {resource.type === OtherResourceType.Mod &&
+                  !resource.tags.includes("datapack") && (
+                    <NavMenu
+                      className="no-scrollbar"
+                      selectedKeys={[selectedModLoader]}
+                      onClick={setSelectedModLoader}
+                      direction="row"
+                      size="xs"
+                      spacing={2}
+                      flex={1}
+                      display="flex"
+                      items={modLoaderLabels.map((item) => ({
+                        value: item,
+                        label: buildModLoaderItem(item),
+                      }))}
+                    />
+                  )}
+              </Box>
+            </HStack>
+            {isGameVersionListLoading || isVersionPacksLoading ? (
+              <VStack mt={8}>
+                <LoadingSpinner size={16} color="gray" />
+              </VStack>
+            ) : (
+              (() => {
+                const normalPacks = filteredVersionPacks;
+                const recommendedPacks = shouldShowRecommendedSection()
+                  ? [
+                      {
+                        name: t(
+                          "DownloadSpecificResourceModal.label.recommendedVersion"
+                        ),
+                        items: getRecommendedFiles,
+                      },
+                    ]
+                  : [];
+                const isEmpty =
+                  normalPacks.length === 0 && !shouldShowRecommendedSection();
+                return isEmpty ? (
+                  <Empty withIcon size="sm" />
+                ) : (
+                  [...recommendedPacks, ...normalPacks].map((pack, index) =>
+                    // recommended pack initially open
+                    renderSection(
+                      pack,
+                      index,
+                      index === 0 && shouldShowRecommendedSection()
+                    )
                   )
-                )
-              );
-            })()
-          )}
-        </ModalBody>
-        <ModalFooter gap={2}>
-          <Button variant="ghost" onClick={modalProps.onClose}>
-            {t("DownloadSpecificResourceModal.button.cancel")}
-          </Button>
-          <Button
-            variant="ghost"
-            isDisabled={!selectedItem}
-            onClick={handleDownload}
-          >
-            {t("DownloadSpecificResourceModal.button.download")}
-          </Button>
-          {!isModpack && (
-            <Popover
-              isOpen={isInstanceSelectorPopoverOpen}
-              onClose={onInstanceSelectorPopoverClose}
-              placement="top-start"
-              gutter={8}
-            >
-              <PopoverTrigger>
-                <Button
-                  variant={routeInstanceId ? "ghost" : undefined}
-                  colorScheme={routeInstanceId ? undefined : primaryColor}
-                  isDisabled={!selectedItem}
-                  onClick={() =>
-                    withDependencyCheck(onInstanceSelectorPopoverOpen)
-                  }
-                >
-                  {t("DownloadSpecificResourceModal.button.installToInstance")}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent maxH="xs" overflow="auto">
-                <PopoverBody p={0}>
-                  <InstancesView
-                    instances={getInstanceList() || []}
-                    selectedInstance={undefined}
-                    viewType="list"
-                    withMenu={false}
-                    onSelectInstance={(instance) => {
-                      onInstanceSelectorPopoverClose();
-                      handleInstallToInstance(instance);
-                    }}
-                  />
-                </PopoverBody>
-              </PopoverContent>
-            </Popover>
-          )}
-          {isModpack ? (
-            <Button
-              colorScheme={primaryColor}
-              isDisabled={!selectedItem}
-              onClick={handleInstallModpack}
-            >
-              {t("DownloadSpecificResourceModal.button.install")}
+                );
+              })()
+            )}
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <Button variant="ghost" onClick={modalProps.onClose}>
+              {t("DownloadSpecificResourceModal.button.cancel")}
             </Button>
-          ) : routeInstanceId ? (
             <Button
-              colorScheme={primaryColor}
+              variant="ghost"
               isDisabled={!selectedItem}
-              onClick={() =>
-                withDependencyCheck(handleInstallToCurrentInstance)
-              }
+              onClick={handleDownload}
             >
-              {t(
-                "DownloadSpecificResourceModal.button.installToCurrentInstance"
-              )}
+              {t("DownloadSpecificResourceModal.button.download")}
             </Button>
-          ) : null}
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+            {!isModpack && (
+              <Popover
+                isOpen={isInstanceSelectorPopoverOpen}
+                onClose={onInstanceSelectorPopoverClose}
+                placement="top-start"
+                gutter={8}
+              >
+                <PopoverTrigger>
+                  <Button
+                    variant={routeInstanceId ? "ghost" : undefined}
+                    colorScheme={routeInstanceId ? undefined : primaryColor}
+                    isDisabled={!selectedItem}
+                    onClick={() =>
+                      withDependencyCheck(onInstanceSelectorPopoverOpen)
+                    }
+                  >
+                    {t(
+                      "DownloadSpecificResourceModal.button.installToInstance"
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent maxH="xs" overflow="auto">
+                  <PopoverBody p={0}>
+                    <InstancesView
+                      instances={getInstanceList() || []}
+                      selectedInstance={undefined}
+                      viewType="list"
+                      withMenu={false}
+                      onSelectInstance={(instance) => {
+                        onInstanceSelectorPopoverClose();
+                        handleInstallToInstance(instance);
+                      }}
+                    />
+                  </PopoverBody>
+                </PopoverContent>
+              </Popover>
+            )}
+            {isModpack ? (
+              <Button
+                colorScheme={primaryColor}
+                isDisabled={!selectedItem}
+                onClick={handleInstallModpack}
+              >
+                {t("DownloadSpecificResourceModal.button.install")}
+              </Button>
+            ) : routeInstanceId ? (
+              <Button
+                colorScheme={primaryColor}
+                isDisabled={!selectedItem}
+                onClick={() =>
+                  withDependencyCheck(handleInstallToCurrentInstance)
+                }
+              >
+                {t(
+                  "DownloadSpecificResourceModal.button.installToCurrentInstance"
+                )}
+              </Button>
+            ) : null}
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+      <DownloadDestinationModal
+        isOpen={destOpen}
+        onClose={() => setDestOpen(false)}
+        onConfirm={(dir) => {
+          setDestOpen(false);
+          continueDownload(dir);
+        }}
+        dirType={dirType}
+        resourceType={resource.type}
+        fileName={selectedItem ? getSelectedFileName(selectedItem) : ""}
+        instances={getInstanceList() || []}
+      />
+    </>
   );
 };
 
