@@ -10,6 +10,8 @@
  * The only free band is the right edge, so the cards stack there, vertically
  * centred. Measured at 820x550: a column at x 612-796 clears the heading
  * (ends 512), the skin card (ends 326) and the launch buttons (end 499).
+ * All three slots are always present (switched-off ones are invisible), which
+ * keeps the column height constant — see `.slotHidden` and WIDGET_SLOT_ORDER.
  *
  * z-index sits above the floating MC tools (3): the widgets are functional,
  * the tools are decoration, and a decorative pickaxe must never eat a click
@@ -32,6 +34,16 @@
    click-through so the hero underneath keeps working */
 .rail > * {
   pointer-events: auto;
+}
+
+/* A switched-off widget keeps its slot in the column (invisible, inert) so
+   toggling the checklist cannot re-flow the rail. `display: none` would drop
+   the slot and make every surviving card jump; `visibility: hidden` preserves
+   the exact measured height, which also keeps the middle slot centred.
+   Higher specificity than `.rail > *` so the empty slot never eats a click. */
+.rail > .slotHidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ---- shared glass card -------------------------------------------------- */

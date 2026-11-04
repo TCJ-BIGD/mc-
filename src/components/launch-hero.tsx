@@ -55,6 +55,22 @@ const GRID_SNAP_KEY = "sdcl.launch.gridSnap";
 const WIDGETS_KEY = "sdcl.launch.widgets";
 
 /**
+ * Fixed vertical slots, in paint order. Every widget always owns a slot even
+ * when it is switched off (see `.slotHidden`), so the column's height never
+ * changes and toggling the checklist cannot re-flow the others — a centred
+ * column used to lift every existing card by half a card each time one was
+ * added. The clock sits in the MIDDLE: the two other cards are the same
+ * height, so the middle slot's centre coincides with the rail's centre, which
+ * is exactly where a lone clock used to sit. Fresh profiles therefore keep the
+ * clock vertically centred with zero visual jump.
+ */
+const WIDGET_SLOT_ORDER: readonly LaunchWidgetId[] = [
+  "settings",
+  "clock",
+  "toolbox",
+];
+
+/**
  * Read the pinned-widget list. A missing key means "never customized" → ship
  * the defaults; an empty array is a real choice and must stay empty.
  * Unknown ids (widget removed in a later build) are dropped silently.
@@ -319,17 +335,21 @@ const LaunchHero = () => {
       </Flex>
 
       {/* Optional widgets. The rail spans the whole hero so each card can be
-          dragged anywhere, while the cards themselves start centred in the
-          free middle band. */}
+          dragged anywhere. ALL slots are always mounted: switched-off ones stay
+          invisible but keep their height, so enabling a widget never moves the
+          others (see WIDGET_SLOT_ORDER). */}
       {widgetsReady && widgets.length > 0 && (
         <Box className={widgetStyles.rail}>
-          {widgets.map((id) => (
+          {WIDGET_SLOT_ORDER.map((id) => (
             <DraggablePanel
               key={id}
               id={`widget-${id}`}
               editable={editing}
               gridSnap={gridSnap}
               resetKey={layoutEpoch}
+              className={
+                widgets.includes(id) ? undefined : widgetStyles.slotHidden
+              }
             >
               {renderLaunchWidget(id)}
             </DraggablePanel>
