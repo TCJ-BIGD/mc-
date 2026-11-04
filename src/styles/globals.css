@@ -1,5 +1,5 @@
-@import 'fonts.css';
-@import 'animations.css';
+@import "fonts.css";
+@import "animations.css";
 
 html {
   /* disable elastic scrolling */
@@ -9,7 +9,10 @@ html {
 /* root */
 body {
   margin: 0;
-  font-family: -apple-system, Sinter, ui-sans-serif, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol" !important;
+  font-family:
+    -apple-system, Sinter, ui-sans-serif, BlinkMacSystemFont,
+    "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji",
+    Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol" !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden !important;
@@ -24,7 +27,6 @@ body[use-custom-font] {
 body img {
   -webkit-user-drag: none;
 }
-
 
 /* ======================================================================
    SDCL design tokens
@@ -101,6 +103,31 @@ body img {
   --sdcl-shadow-md: 0 4px 12px rgb(30 64 175 / 0.08);
   --sdcl-shadow-lg: 0 12px 28px rgb(15 23 42 / 0.12);
 
+  /* glass — the translucent material for cards floating on the launch hero's
+     ARTWORK. It is deliberately not used for the white page sheets: those are
+     opaque by design, and a see-through settings page would be unreadable.
+     Three layers make a pane read as glass rather than as a grey box:
+       1. a low-opacity tint  (--sdcl-glass-bg)
+       2. a diagonal sheen    (--sdcl-glass-sheen)  top-left light source
+       3. a 1px lit top edge + a dark bottom edge   (--sdcl-glass-inner)
+     backed by a real blur of whatever drifts behind it. */
+  --sdcl-glass-bg: rgba(10, 20, 42, 0.32);
+  --sdcl-glass-bg-soft: rgba(10, 20, 42, 0.24);
+  --sdcl-glass-sheen: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.03) 40%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  --sdcl-glass-border: rgba(147, 197, 253, 0.22);
+  /* No `--sdcl-glass-blur` token on purpose: the bundler silently DROPS
+     `backdrop-filter: var(--x)` — the declaration never reaches the
+     stylesheet, so every pane would render unblurred. Each rule the glass
+     appears in writes `blur(16px) saturate(140%)` literally instead. */
+  --sdcl-glass-shadow: 0 12px 30px rgba(2, 8, 23, 0.36);
+  --sdcl-glass-inner:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(2, 8, 23, 0.22);
+
   /* type scale — rem, so a 200% system/browser zoom scales everything ---- */
   --sdcl-fs-display: 1.5rem; /* 24px */
   --sdcl-fs-title: 1.125rem; /* 18px */
@@ -121,6 +148,18 @@ body img {
 
   /* minimum pointer/touch target (WCAG 2.5.5) -------------------------- */
   --sdcl-tap-min: 44px;
+}
+
+/* Without a real backdrop blur a 32% tint is unreadable: bright patches of the
+   artwork pass straight through the glyphs. Any engine that cannot blur gets a
+   much denser fill instead — still a card, just without the see-through. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --sdcl-glass-bg: rgba(10, 20, 42, 0.8);
+    --sdcl-glass-bg-soft: rgba(10, 20, 42, 0.74);
+  }
 }
 
 /* Dark mode: the blue has to move *up* the scale to keep its contrast
@@ -237,7 +276,6 @@ select:focus-visible {
   color: inherit;
 }
 
-
 /* scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -266,7 +304,6 @@ body.chakra-ui-dark ::-webkit-scrollbar-thumb {
 body.chakra-ui-dark ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(96, 165, 250, 0.45);
 }
-
 
 /* ambient blue light layer */
 .sdcl-ambient {
@@ -326,7 +363,6 @@ body.chakra-ui-dark .sdcl-ambient {
   }
 }
 
-
 /* text */
 .subtitle {
   font-weight: 600;
@@ -361,7 +397,6 @@ body.chakra-ui-dark .secondary-text {
   word-break: break-all;
 }
 
-
 /* card-style content container */
 .content-full-y {
   height: 100%;
@@ -374,14 +409,12 @@ body.chakra-ui-dark .secondary-text {
   }
 }
 
-
 /* tag */
 .tag-xs {
   font-size: 0.675rem !important;
   padding-inline: var(--sdcl-space-2) !important;
   min-height: 1.125rem !important;
 }
-
 
 /* alert and toast */
 /* .chakra-alert__title {
@@ -398,7 +431,6 @@ body.chakra-ui-dark .secondary-text {
   padding-top: var(--chakra-space-2) !important;
   padding-bottom: var(--chakra-space-2) !important;
 } */
- 
 
 /* ---- in-page secondary navigation -------------------------------------
    Every page is a white sheet now, so the in-page nav reads dark-on-light:
@@ -423,7 +455,6 @@ body.chakra-ui-dark .secondary-text {
   box-shadow: none;
   overflow: visible !important;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 /* the tab list wraps onto a second line instead of being clipped when the

@@ -2,12 +2,21 @@
   height: 4.5rem !important;
   width: 14.5rem !important;
   border-radius: 6px !important;
-  border: 1px solid rgba(147, 197, 253, 0.5) !important;
-  background: linear-gradient(160deg, var(--sdcl-accent-fill) 0%, var(--sdcl-accent-fill-hover) 55%, var(--sdcl-accent-fill-deep) 100%) !important;
-  backdrop-filter: blur(9px);
+  border: 1px solid rgba(191, 219, 254, 0.5) !important;
+  /* the primary action keeps its accent hue, but as tinted glass instead of a
+     solid slab — same material family as every other hero card */
+  background: linear-gradient(
+    160deg,
+    rgba(59, 130, 246, 0.76) 0%,
+    rgba(37, 99, 235, 0.64) 55%,
+    rgba(29, 78, 216, 0.56) 100%
+  ) !important;
+  backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
-    0 8px 24px rgba(37, 99, 235, 0.38),
-    inset 0 0 26px rgba(255, 255, 255, 0.08);
+    0 10px 26px rgba(37, 99, 235, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(2, 8, 23, 0.2);
+  text-shadow: 0 1px 3px rgba(2, 8, 23, 0.4);
   transition:
     box-shadow 0.2s ease,
     filter 0.2s ease;
@@ -15,24 +24,53 @@
 
 .launch-button:hover {
   filter: brightness(1.06);
-  border-color: rgba(191, 219, 254, 0.8) !important;
+  border-color: rgba(219, 234, 254, 0.82) !important;
   box-shadow:
-    0 10px 30px rgba(37, 99, 235, 0.5),
-    inset 0 0 30px rgba(255, 255, 255, 0.12);
+    0 12px 32px rgba(37, 99, 235, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(2, 8, 23, 0.2);
 }
 
 .launch-button:active {
   filter: brightness(0.96);
-  border-color: rgba(191, 219, 254, 0.95) !important;
+  border-color: rgba(219, 234, 254, 0.95) !important;
   box-shadow:
-    0 4px 16px rgba(37, 99, 235, 0.55),
-    inset 0 0 34px rgba(255, 255, 255, 0.14);
+    0 6px 18px rgba(37, 99, 235, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(2, 8, 23, 0.24);
 }
 
-.selected-user-card {
+/* the "no character selected" pane. It keeps a near-opaque milk fill on
+   purpose: this is the one card whose content is DARK ink, and a translucent
+   white over navy turns into a dirty grey that the small labels cannot sit on
+   (measured: 0.6 white reads as #8b95a8, ~2:1 against the label colour). The
+   glass family shows up here through the lit edge, the inner highlight and the
+   same drop shadow — not through transparency.
+   Doubling the class beats `.card-back`'s !important regardless of which
+   stylesheet the bundler emits first. */
+.selected-user-card.selected-user-card {
   height: 4.5rem !important;
   width: 10.5rem !important;
   border-radius: 6px !important;
-  border: 1px solid rgba(147, 197, 253, 0.28) !important;
-  backdrop-filter: blur(7px);
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.94),
+    rgba(237, 244, 255, 0.87)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(20px) saturate(120%);
+  box-shadow:
+    0 10px 26px rgba(2, 8, 23, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* dark theme: `.card-back` has its own dark override with higher specificity,
+   so the glass version needs one too, or the pane snaps back to opaque navy */
+:global(body.chakra-ui-dark) .selected-user-card.selected-user-card {
+  background: linear-gradient(
+    150deg,
+    rgba(24, 37, 66, 0.6),
+    rgba(12, 20, 38, 0.5)
+  ) !important;
+  border-color: rgba(147, 197, 253, 0.26) !important;
 }

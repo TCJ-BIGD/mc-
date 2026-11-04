@@ -36,22 +36,24 @@
 
 /* ---- shared glass card -------------------------------------------------- */
 
-/* Opaque enough to stay readable where the floating MC tools drift behind it:
-   backdrop-filter is not reliable in every webview, so the card cannot rely on
-   blur alone to separate its text from the artwork. */
+/* Frosted pane: a 32% tint + a diagonal sheen + a lit top edge, blurred over
+   whatever drifts behind it (the floating MC tools, the hero's glow). The
+   common glass tokens live in globals.css so every hero card matches; engines
+   without backdrop-filter automatically get the dense fallback fill.
+   `text-shadow` is inherited by every child — it is what keeps the small
+   labels legible when a bright patch of artwork slides under the pane. */
 .widget {
   box-sizing: border-box;
   padding: 10px 12px 11px;
   border-radius: 10px;
-  background: rgba(8, 16, 34, 0.84);
-  border: 1px solid rgba(96, 165, 250, 0.28);
-  box-shadow:
-    0 8px 26px rgba(0, 0, 0, 0.35),
-    inset 0 0 22px rgba(59, 130, 246, 0.08);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: var(--sdcl-glass-bg);
+  background-image: var(--sdcl-glass-sheen);
+  border: 1px solid var(--sdcl-glass-border);
+  box-shadow: var(--sdcl-glass-shadow), var(--sdcl-glass-inner);
+  backdrop-filter: blur(16px) saturate(140%);
   color: #e7eefc;
   font-family: inherit;
+  text-shadow: 0 1px 3px rgba(2, 8, 23, 0.5);
 }
 
 .head {
@@ -126,8 +128,10 @@
   height: 46px;
   padding: 0 4px;
   border-radius: 7px;
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(96, 165, 250, 0.2);
+  /* sits ON the frosted card, so it needs its own, slightly stronger tint —
+     a tint that thin on top of a tint disappears entirely */
+  background: rgba(96, 165, 250, 0.16);
+  border: 1px solid rgba(147, 197, 253, 0.22);
   color: #dbeafe;
   font-family: inherit;
   cursor: pointer;
@@ -138,8 +142,8 @@
 }
 
 .tile:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.24);
-  border-color: rgba(147, 197, 253, 0.48);
+  background: rgba(96, 165, 250, 0.3);
+  border-color: rgba(191, 219, 254, 0.5);
 }
 
 .tile:focus-visible {
@@ -181,7 +185,6 @@
   border: 1px solid rgba(96, 165, 250, 0.35) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   color: #dbeafe;
 }
 

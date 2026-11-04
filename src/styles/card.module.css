@@ -85,7 +85,6 @@
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   color: var(--sdcl-ink-800);
   /* 4px baseline: 24px on every side, the top one fed by the layout */
