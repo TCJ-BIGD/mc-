@@ -154,7 +154,7 @@ const SideNav = () => {
         zIndex={1}
         cursor="grab"
       />
-      <Flex direction="column" h="100%" w="100%" px={3} py={3}>
+      <Flex direction="column" h="100%" w="100%" px={3} pt={6} pb={3}>
         <Flex
           className={styles.brand}
           align="center"
@@ -215,7 +215,7 @@ const SideNav = () => {
                     justify={isSimplified ? "center" : "flex-start"}
                     w="100%"
                   >
-                    <Icon as={item.icon} boxSize={4} flexShrink={0} />
+                    <Icon as={item.icon} boxSize={5} flexShrink={0} />
                     {!isSimplified && (
                       <Text
                         fontSize="sm"
