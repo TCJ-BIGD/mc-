@@ -166,6 +166,18 @@
   background: rgba(30, 58, 138, 0.62) !important;
 }
 
+/* square icon-only sibling of .widgetBtn (the shortcut help toggle) */
+.hintBtn {
+  width: 1.5rem;
+  min-width: 1.5rem !important;
+  padding: 0 !important;
+}
+
+.hintBtn svg {
+  width: 13px;
+  height: 13px;
+}
+
 .resetBtn,
 .customizeBtn {
   color: rgba(147, 197, 253, 0.75) !important;

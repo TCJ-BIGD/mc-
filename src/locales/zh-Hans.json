@@ -1666,6 +1666,13 @@
     }
   },
   "LaunchPage": {
+    "shortcuts": {
+      "title": "快捷操作",
+      "move": "按住鼠标中键拖动组件",
+      "zoom": "按住 Ctrl 滚动滚轮缩放",
+      "resize": "拖动右下角角标缩放",
+      "reset": "双击角标恢复 100%"
+    },
       "widget": {
         "manage": "小组件",
         "hint": "挑选要摆到主页上的小卡片",
@@ -1691,9 +1698,6 @@
       "resetLayout": "重置布局",
       "customizeLayout": "自定义布局",
       "gridSnap": "网格对齐",
-      "zoomIn": "放大",
-      "zoomOut": "缩小",
-      "zoomReset": "重置缩放",
       "doneEditing": "完成"
     },
     "SwitchButton": {
@@ -3212,6 +3216,19 @@
     }
   },
   "DownloadsPage": {
+    "destModal": {
+      "title": "选择保存位置",
+      "instance": "保存到实例",
+      "custom": "自定义文件夹",
+      "browse": "浏览…",
+      "browseHint": "点击右侧按钮选择文件夹",
+      "remember": "记住此选择",
+      "confirm": "确定",
+      "cancel": "取消",
+      "noInstance": "暂无实例，请选择文件夹",
+      "previewDir": "将保存到文件夹：",
+      "fileNamePrefix": "文件名："
+    },
     "instant": {
       "error": {
         "noGameDir": "未配置游戏目录，无法创建实例"

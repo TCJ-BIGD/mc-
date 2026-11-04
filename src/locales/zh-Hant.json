@@ -1666,6 +1666,13 @@
     }
   },
   "LaunchPage": {
+    "shortcuts": {
+      "title": "快捷操作",
+      "move": "按住滑鼠中鍵拖曳元件",
+      "zoom": "按住 Ctrl 捲動滾輪縮放",
+      "resize": "拖曳右下角角標縮放",
+      "reset": "雙擊角標回復 100%"
+    },
       "widget": {
         "manage": "小工具",
         "hint": "挑選要擺到首頁上的小卡片",
@@ -1691,9 +1698,6 @@
       "resetLayout": "重設佈局",
       "customizeLayout": "自訂佈局",
       "gridSnap": "網格對齊",
-      "zoomIn": "放大",
-      "zoomOut": "縮小",
-      "zoomReset": "重設縮放",
       "doneEditing": "完成"
     },
     "SwitchButton": {
@@ -3212,6 +3216,19 @@
     }
   },
   "DownloadsPage": {
+    "destModal": {
+      "title": "選擇儲存位置",
+      "instance": "儲存到實例",
+      "custom": "自訂資料夾",
+      "browse": "瀏覽…",
+      "browseHint": "點擊按鈕選擇資料夾",
+      "remember": "記住此選擇",
+      "confirm": "確定",
+      "cancel": "取消",
+      "noInstance": "尚無實例，請選擇資料夾",
+      "previewDir": "將儲存至資料夾：",
+      "fileNamePrefix": "檔名："
+    },
     "instant": {
       "error": {
         "noGameDir": "未配置遊戲目錄，無法建立實例"

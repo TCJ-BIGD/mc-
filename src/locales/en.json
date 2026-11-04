@@ -1666,6 +1666,13 @@
     }
   },
   "LaunchPage": {
+    "shortcuts": {
+      "title": "Shortcuts",
+      "move": "Hold the middle mouse button to drag a card",
+      "zoom": "Hold Ctrl and scroll to zoom",
+      "resize": "Drag the corner grip to resize",
+      "reset": "Double-click the grip to reset to 100%"
+    },
       "widget": {
         "manage": "Widgets",
         "hint": "Pin small cards to the home screen",
@@ -1691,9 +1698,6 @@
       "resetLayout": "Reset Layout",
       "customizeLayout": "Customize Layout",
       "gridSnap": "Snap to Grid",
-      "zoomIn": "Zoom In",
-      "zoomOut": "Zoom Out",
-      "zoomReset": "Reset Zoom",
       "doneEditing": "Done"
     },
     "SwitchButton": {
@@ -1731,6 +1735,19 @@
     }
   },
   "DownloadsPage": {
+    "destModal": {
+      "title": "Choose save location",
+      "instance": "Save to instance",
+      "custom": "Custom folder",
+      "browse": "Browse…",
+      "browseHint": "Click the button to choose a folder",
+      "remember": "Remember this choice",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "noInstance": "No instances yet, please choose a folder",
+      "previewDir": "Will be saved to folder:",
+      "fileNamePrefix": "File name:"
+    },
     "instant": {
       "error": {
         "noGameDir": "No game directory configured, cannot create an instance"

@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LuCheck,
+  LuKeyboard,
   LuLayoutGrid,
   LuPlus,
   LuRotateCcw,
@@ -100,6 +101,9 @@ const tagStyle = {
   borderRadius: "4px",
   fontSize: "xs",
 };
+
+/** shortcut rows listed in the edit bar's help popover */
+const SHORTCUT_KEYS = ["move", "zoom", "resize", "reset"] as const;
 
 const LaunchHero = () => {
   const { t } = useTranslation();
@@ -337,6 +341,47 @@ const LaunchHero = () => {
       <Box className={styles.layoutCtrls}>
         {editing ? (
           <>
+            <Popover placement="bottom-end" isLazy>
+              <PopoverTrigger>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className={`${styles.widgetBtn} ${styles.hintBtn}`}
+                  aria-label={t("LaunchPage.shortcuts.title")}
+                  title={t("LaunchPage.shortcuts.title")}
+                >
+                  <LuKeyboard />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                w="212px"
+                className={widgetStyles.widgetMenu}
+                _focus={{ outline: "none" }}
+              >
+                <PopoverBody p={2.5}>
+                  <VStack align="stretch" spacing={2}>
+                    <Text className={widgetStyles.menuHint}>
+                      {t("LaunchPage.shortcuts.title")}
+                    </Text>
+                    {SHORTCUT_KEYS.map((key) => (
+                      <HStack key={key} spacing={2} align="flex-start">
+                        <Box
+                          flexShrink={0}
+                          w="4px"
+                          h="4px"
+                          mt="7px"
+                          borderRadius="full"
+                          bg="rgba(96, 165, 250, 0.8)"
+                        />
+                        <Text fontSize="xs" color="#cbd5e1" lineHeight="1.5">
+                          {t(`LaunchPage.shortcuts.${key}`)}
+                        </Text>
+                      </HStack>
+                    ))}
+                  </VStack>
+                </PopoverBody>
+              </PopoverContent>
+            </Popover>
             <Popover placement="bottom-end" isLazy>
               <PopoverTrigger>
                 <Button

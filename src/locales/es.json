@@ -1666,6 +1666,13 @@
     }
   },
   "LaunchPage": {
+    "shortcuts": {
+      "title": "Atajos",
+      "move": "Mantén el botón central del ratón para mover una tarjeta",
+      "zoom": "Mantén Ctrl y desplázate para ampliar",
+      "resize": "Arrastra el tirador de la esquina para cambiar el tamaño",
+      "reset": "Haz doble clic en el tirador para volver al 100%"
+    },
       "widget": {
         "manage": "Widgets",
         "hint": "Fija tarjetas pequeñas en el inicio",
@@ -1691,9 +1698,6 @@
       "resetLayout": "Restablecer diseño",
       "customizeLayout": "Personalizar diseño",
       "gridSnap": "Ajustar a la cuadrícula",
-      "zoomIn": "Acercar",
-      "zoomOut": "Alejar",
-      "zoomReset": "Restablecer zoom",
       "doneEditing": "Listo"
     },
     "SwitchButton": {
@@ -3212,6 +3216,19 @@
     }
   },
   "DownloadsPage": {
+    "destModal": {
+      "title": "Elegir ubicación",
+      "instance": "Guardar en instancia",
+      "custom": "Carpeta personalizada",
+      "browse": "Examinar…",
+      "browseHint": "Haz clic para elegir una carpeta",
+      "remember": "Recordar esta elección",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "noInstance": "Aún no hay instancias, elige una carpeta",
+      "previewDir": "Se guardará en la carpeta:",
+      "fileNamePrefix": "Nombre de archivo:"
+    },
     "instant": {
       "error": {
         "noGameDir": "No hay un directorio de juego configurado, no se puede crear la instancia"

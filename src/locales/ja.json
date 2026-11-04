@@ -1666,6 +1666,13 @@
     }
   },
   "LaunchPage": {
+    "shortcuts": {
+      "title": "ショートカット",
+      "move": "マウス中ボタンを押しながらドラッグで移動",
+      "zoom": "Ctrl キーを押しながらスクロールで拡大縮小",
+      "resize": "右下のつまみをドラッグでサイズ変更",
+      "reset": "つまみをダブルクリックで 100% に戻す"
+    },
       "widget": {
         "manage": "ウィジェット",
         "hint": "ホームに表示するカードを選択",
@@ -1691,9 +1698,6 @@
       "resetLayout": "レイアウトをリセット",
       "customizeLayout": "レイアウトをカスタマイズ",
       "gridSnap": "グリッドに整列",
-      "zoomIn": "拡大",
-      "zoomOut": "縮小",
-      "zoomReset": "ズームをリセット",
       "doneEditing": "完了"
     },
     "SwitchButton": {
@@ -3212,6 +3216,19 @@
     }
   },
   "DownloadsPage": {
+    "destModal": {
+      "title": "保存先を選択",
+      "instance": "インスタンスに保存",
+      "custom": "カスタムフォルダ",
+      "browse": "参照…",
+      "browseHint": "ボタンでフォルダを選択",
+      "remember": "この選択を記憶",
+      "confirm": "決定",
+      "cancel": "キャンセル",
+      "noInstance": "インスタンスがありません。フォルダを選択してください",
+      "previewDir": "保存先フォルダ：",
+      "fileNamePrefix": "ファイル名："
+    },
     "instant": {
       "error": {
         "noGameDir": "ゲームディレクトリが設定されていないため、インスタンスを作成できません"

@@ -1666,6 +1666,13 @@
     }
   },
   "LaunchPage": {
+    "shortcuts": {
+      "title": "Raccourcis",
+      "move": "Maintenir le bouton du milieu pour déplacer une carte",
+      "zoom": "Maintenir Ctrl et faire défiler pour zoomer",
+      "resize": "Faire glisser la poignée du coin pour redimensionner",
+      "reset": "Double-cliquer sur la poignée pour revenir à 100 %"
+    },
       "widget": {
         "manage": "Widgets",
         "hint": "Épingler des cartes sur l'accueil",
@@ -1691,9 +1698,6 @@
       "resetLayout": "Réinitialiser la disposition",
       "customizeLayout": "Personnaliser la disposition",
       "gridSnap": "Aligner sur la grille",
-      "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "zoomReset": "Réinitialiser le zoom",
       "doneEditing": "Terminer"
     },
     "SwitchButton": {
@@ -3212,6 +3216,19 @@
     }
   },
   "DownloadsPage": {
+    "destModal": {
+      "title": "Choisir l'emplacement",
+      "instance": "Enregistrer dans une instance",
+      "custom": "Dossier personnalisé",
+      "browse": "Parcourir…",
+      "browseHint": "Cliquez pour choisir un dossier",
+      "remember": "Mémoriser ce choix",
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "noInstance": "Aucune instance, choisissez un dossier",
+      "previewDir": "Sera enregistré dans le dossier :",
+      "fileNamePrefix": "Nom du fichier :"
+    },
     "instant": {
       "error": {
         "noGameDir": "Aucun répertoire de jeu configuré, impossible de créer l'instance"

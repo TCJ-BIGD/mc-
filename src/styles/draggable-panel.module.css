@@ -12,8 +12,26 @@
   transform-origin: 0 0;
 }
 
+/* lift the panel while it is being dragged or resized so it passes over its
+   neighbours; a middle-button drag can start anywhere on the card, so the
+   cursor has to reflect the gesture for the whole surface. */
 .panel.dragging {
   z-index: 10;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.panel.resizing {
+  z-index: 10;
+  cursor: nwse-resize;
+  user-select: none;
+}
+
+/* a gesture must own the cursor across the whole surface, children included —
+   a button under the pointer would otherwise flip it back to `pointer` mid-drag */
+.panel.dragging *,
+.panel.resizing * {
+  cursor: inherit;
 }
 
 /* semi-transparent hexagon drag handle, bottom-left corner; appears on hover */
@@ -45,87 +63,73 @@
   opacity: 1;
 }
 
-/* per-panel zoom control, pinned to THIS panel's top-right corner. The panel
-   is scaled as a whole, so the control is counter-scaled in JS; anchoring its
-   origin at the same corner keeps it glued there at a constant on-screen size.
-   Only rendered while the layout is editable. */
-.zoomCtl {
+/* resize grip, bottom-right corner. Counter-scaled in JS (origin = the same
+   corner) so it keeps a constant 18px footprint at any panel zoom, and it
+   never drifts away from the corner it is anchored to. */
+.resizeHandle {
   position: absolute;
-  top: 2px;
   right: 2px;
-  transform-origin: top right;
-  z-index: 12;
-  height: 20px;
-  padding: 0 2px;
-  border-radius: 5px;
-  background: rgba(7, 15, 34, 0.72);
-  border: 1px solid rgba(96, 165, 250, 0.32);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  opacity: 0.62;
-  transition: opacity 0.15s ease;
-  pointer-events: auto;
-}
-
-.panel:hover .zoomCtl,
-.zoomCtl:focus-within {
-  opacity: 1;
-}
-
-.zoomBtn {
-  display: inline-flex;
+  bottom: 2px;
+  transform-origin: bottom right;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 18px;
   height: 18px;
-  padding: 0;
-  border: none;
-  border-radius: 3px;
-  background: transparent;
-  color: rgba(147, 197, 253, 0.9);
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
+  border-radius: 4px;
+  color: rgba(147, 197, 253, 0.85);
+  background: rgba(7, 15, 34, 0.5);
+  border: 1px solid rgba(96, 165, 250, 0.26);
+  /* always faintly visible while editing: the resize gesture is invisible
+     otherwise, and a grip you cannot see is a feature nobody finds */
+  opacity: 0.4;
+  z-index: 12;
+  cursor: nwse-resize;
+  touch-action: none;
+  pointer-events: auto;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    opacity 0.15s ease,
+    background 0.15s ease;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
 }
 
-.zoomBtn svg {
+.resizeHandle svg {
   width: 12px;
   height: 12px;
 }
 
-.zoomBtn:hover:not(:disabled) {
-  background: rgba(96, 165, 250, 0.22);
+.panel:hover .resizeHandle,
+.panel.resizing .resizeHandle {
+  opacity: 1;
+}
+
+.resizeHandle:hover {
+  opacity: 1;
+  background: rgba(96, 165, 250, 0.28);
   color: #dbeafe;
 }
 
-.zoomBtn:disabled {
-  opacity: 0.32;
-  cursor: default;
+.resizeHandle:active {
+  background: rgba(96, 165, 250, 0.4);
 }
 
-.zoomLabel {
-  min-width: 32px;
-  height: 18px;
-  padding: 0 2px;
-  border: none;
-  border-radius: 3px;
-  background: transparent;
-  color: rgba(219, 234, 254, 0.92);
+/* transient zoom read-out: appears while resizing / Ctrl-wheeling */
+.scaleHud {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  transform-origin: top right;
+  z-index: 13;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(7, 15, 34, 0.84);
+  border: 1px solid rgba(96, 165, 250, 0.36);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #dbeafe;
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
-}
-
-.zoomLabel:hover {
-  background: rgba(96, 165, 250, 0.2);
-  color: #ffffff;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
 }

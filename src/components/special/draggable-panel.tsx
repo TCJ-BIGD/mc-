@@ -1,5 +1,6 @@
-import { Box, HStack } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import {
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
@@ -7,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { LuZoomIn, LuZoomOut } from "react-icons/lu";
+import { LuMoveDiagonal2 } from "react-icons/lu";
 import styles from "@/styles/draggable-panel.module.css";
 
 /** half of the 26px handle, centred on the panel's bottom-left corner */
@@ -26,7 +27,17 @@ export const PANEL_SCALE_PREFIX = "sdcl.launch.scale.";
 /** per-panel zoom limits — each block is sized on its own */
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 2;
-const SCALE_STEP = 0.1;
+
+/**
+ * Wheel sensitivity, applied exponentially so a notch of the wheel changes the
+ * size by a constant RATIO at any zoom level (2x → 2.2x feels like 1x → 1.1x).
+ * One notch in Chrome reports deltaY = 100 → ~12% per notch.
+ */
+const WHEEL_ZOOM_RATE = 0.0012;
+/** how long the "%" bubble lingers after a zoom gesture */
+const HUD_MS = 900;
+/** wheel gestures fire in bursts — write storage once the burst settles */
+const SCALE_COMMIT_MS = 260;
 
 const clampScale = (v: number) =>
   Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(v * 100) / 100));
@@ -50,7 +61,7 @@ interface DraggablePanelProps {
   id: string;
   children: React.ReactNode;
   className?: string;
-  /** when true a drag handle appears and the panel can be moved */
+  /** when true the panel can be moved/resized (handles + shortcuts appear) */
   editable?: boolean;
   /** when true, dragging snaps the panel to a global grid for precise placement */
   gridSnap?: boolean;
@@ -65,13 +76,16 @@ interface DraggablePanelProps {
  * every other block exactly where it was. "Customize layout" is therefore just
  * permission to drag, not a re-arrangement of the page.
  *
- * Each panel also owns its own zoom factor: the "+ / −" control sits on the
- * panel's top-right corner and only resizes THAT block, so the news ticker and
- * the play button can be sized independently.
+ * Three ways to manipulate a panel, all of them direct-manipulation:
  *
- * Dragging is clamped to the hero: it has `overflow: hidden`, so a panel
- * pushed past the edge would lose its only handle and could never be grabbed
- * again. Offsets persist to localStorage so the layout survives reloads.
+ *  - bottom-left hex handle  → drag to move (mouse only discovers it on hover)
+ *  - middle mouse button     → drag the panel from ANY point on its surface
+ *  - bottom-right corner     → drag to resize, following the cursor
+ *  - Ctrl + wheel            → zoom in/out under the cursor
+ *
+ * Everything is clamped to the hero: it has `overflow: hidden`, so a panel
+ * pushed past the edge would lose its handle and could never be grabbed again.
+ * Offsets and zoom persist to localStorage so the layout survives reloads.
  */
 const DraggablePanel: React.FC<DraggablePanelProps> = ({
   id,
@@ -89,7 +103,11 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   const [offset, setOffset] = useState<PanelPosition>(ZERO);
   /** this panel's own zoom factor (1 = natural size) */
   const [scale, setScale] = useState(1);
-  const [dragging, setDragging] = useState(false);
+  /** what the pointer is currently doing — drives cursors and z-index */
+  const [mode, setMode] = useState<"move" | "resize" | null>(null);
+  /** transient "128%" bubble shown while resizing / wheeling */
+  const [hud, setHud] = useState<number | null>(null);
+
   // latest live offset, so onUp can persist the final value (not stale state)
   const offsetRef = useRef<PanelPosition>(ZERO);
   /**
@@ -102,12 +120,28 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
   const intentRef = useRef<PanelPosition>(ZERO);
   const panelRef = useRef<HTMLDivElement>(null);
   const limitsRef = useRef<PanelLimits | null>(null);
-  const start = useRef<{
+  const moveStart = useRef<{
     px: number;
     py: number;
     ox: number;
     oy: number;
   } | null>(null);
+  /**
+   * Resize follows the cursor: the panel scales around its top-left corner
+   * (`transform-origin: 0 0`), so the ratio between the cursor's distance from
+   * that corner now and when the drag started IS the zoom ratio. No drift, and
+   * the corner stays glued to the pointer.
+   */
+  const resizeStart = useRef<{
+    cx: number;
+    cy: number;
+    dist: number;
+    scale: number;
+  } | null>(null);
+  /** scale mirrored into a ref so native (non-React) listeners read it live */
+  const scaleRef = useRef(1);
+  const hudTimer = useRef<number | null>(null);
+  const commitTimer = useRef<number | null>(null);
 
   const persist = useCallback(
     (pos: PanelPosition) => {
@@ -125,19 +159,40 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
    * stored as an absent key — that keeps "has this layout been customized?"
    * honest (a panel someone only zoomed still counts, see LaunchHero).
    */
-  const applyScale = useCallback(
-    (next: number) => {
-      const clamped = clampScale(next);
-      setScale(clamped);
+  const persistScale = useCallback(
+    (value: number) => {
       try {
-        if (Math.abs(clamped - 1) < 1e-6) localStorage.removeItem(scaleKey);
-        else localStorage.setItem(scaleKey, String(clamped));
+        if (Math.abs(value - 1) < 1e-6) localStorage.removeItem(scaleKey);
+        else localStorage.setItem(scaleKey, String(value));
       } catch {
         /* ignore storage failures */
       }
     },
     [scaleKey]
   );
+
+  /** apply a zoom without touching storage (used on every frame of a gesture) */
+  const setScaleLive = useCallback((next: number) => {
+    const clamped = clampScale(next);
+    scaleRef.current = clamped;
+    setScale(clamped);
+    return clamped;
+  }, []);
+
+  const showHud = useCallback((value: number) => {
+    setHud(value);
+    if (hudTimer.current) window.clearTimeout(hudTimer.current);
+    hudTimer.current = window.setTimeout(() => setHud(null), HUD_MS);
+  }, []);
+
+  /** wheel gestures arrive in bursts; flush the value once they stop */
+  const scheduleScaleCommit = useCallback(() => {
+    if (commitTimer.current) window.clearTimeout(commitTimer.current);
+    commitTimer.current = window.setTimeout(() => {
+      commitTimer.current = null;
+      persistScale(scaleRef.current);
+    }, SCALE_COMMIT_MS);
+  }, [persistScale]);
 
   /**
    * Allowed offset range. `offsetLeft/Top` give the panel's natural position
@@ -221,8 +276,8 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
    * longer fit). The stored value is deliberately NOT rewritten here.
    *
    * Note: the latest `clamp` is read through a ref. It is rebuilt whenever the
-   * panel is zoomed, and a plain dependency would make every "+/-" click
-   * re-read storage and overwrite the live offset.
+   * panel is zoomed, and a plain dependency would make every zoom re-read
+   * storage and overwrite the live offset.
    */
   useEffect(() => {
     let restored: PanelPosition = ZERO;
@@ -253,6 +308,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     } catch {
       /* corrupt/blocked storage — fall back to natural size */
     }
+    scaleRef.current = restored;
     setScale(restored);
   }, [scaleKey, resetKey]);
 
@@ -283,18 +339,103 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     setOffset(next);
   }, [scale]);
 
-  const onDown = (e: ReactPointerEvent<HTMLElement>) => {
+  /**
+   * Ctrl (or ⌘) + wheel zooms the panel under the cursor.
+   *
+   * Bound natively with `passive: false`: React attaches wheel listeners
+   * passively, so the built-in Ctrl+wheel page zoom could not be suppressed and
+   * the whole launcher would scale up behind the card.
+   */
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el || !editable) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      // deltaMode 1 = lines, 2 = pages; normalise to pixels so a notch means
+      // the same thing on every device
+      const dy =
+        e.deltaMode === 1
+          ? e.deltaY * 16
+          : e.deltaMode === 2
+            ? e.deltaY * 400
+            : e.deltaY;
+      const next = setScaleLive(
+        scaleRef.current * Math.exp(-dy * WHEEL_ZOOM_RATE)
+      );
+      showHud(next);
+      scheduleScaleCommit();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [editable, setScaleLive, showHud, scheduleScaleCommit]);
+
+  // gesture bookkeeping must not outlive the component
+  useEffect(
+    () => () => {
+      if (hudTimer.current) window.clearTimeout(hudTimer.current);
+      if (commitTimer.current) window.clearTimeout(commitTimer.current);
+    },
+    []
+  );
+
+  /** left-button drag from the bottom-left hex handle */
+  const onHandleDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     const cur = offsetRef.current;
-    start.current = { px: e.clientX, py: e.clientY, ox: cur.x, oy: cur.y };
+    moveStart.current = { px: e.clientX, py: e.clientY, ox: cur.x, oy: cur.y };
     limitsRef.current = getLimits();
-    setDragging(true);
+    setMode("move");
   };
 
-  const onMove = (e: ReactPointerEvent<HTMLElement>) => {
-    const s = start.current;
+  /**
+   * Middle button starts a move from ANY point on the panel. Handled in the
+   * capture phase so a child that swallows pointer events (a button, a link)
+   * cannot make the middle button dead over part of the card.
+   */
+  const onPanelDownCapture = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!editable || e.button !== 1) return;
+    e.preventDefault();
+    e.stopPropagation();
+    panelRef.current?.setPointerCapture(e.pointerId);
+    const cur = offsetRef.current;
+    moveStart.current = { px: e.clientX, py: e.clientY, ox: cur.x, oy: cur.y };
+    limitsRef.current = getLimits();
+    setMode("move");
+  };
+
+  /** left-button drag on the bottom-right corner grip */
+  const onResizeDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const el = panelRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    resizeStart.current = {
+      cx: r.left,
+      cy: r.top,
+      // a tiny panel would make the ratio explode on the first pixel
+      dist: Math.max(24, Math.hypot(e.clientX - r.left, e.clientY - r.top)),
+      scale: scaleRef.current,
+    };
+    setMode("resize");
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const rs = resizeStart.current;
+    if (rs) {
+      const dist = Math.hypot(e.clientX - rs.cx, e.clientY - rs.cy);
+      const next = setScaleLive((rs.scale * dist) / rs.dist);
+      showHud(next);
+      return;
+    }
+    const s = moveStart.current;
     if (!s) return;
     const next = clamp(
       snap({ x: s.ox + e.clientX - s.px, y: s.oy + e.clientY - s.py }),
@@ -304,8 +445,14 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
     setOffset(next);
   };
 
-  const onUp = () => {
-    const s = start.current;
+  const onPointerUp = () => {
+    if (resizeStart.current) {
+      resizeStart.current = null;
+      persistScale(scaleRef.current);
+      setMode(null);
+      return;
+    }
+    const s = moveStart.current;
     if (s) {
       const cur = offsetRef.current;
       // A drop is what defines "where the user wants this panel". Without a
@@ -328,75 +475,84 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({
         }
       }
     }
-    start.current = null;
+    moveStart.current = null;
     limitsRef.current = null;
-    setDragging(false);
+    setMode(null);
+  };
+
+  /** double-click the grip to snap back to 100% without opening "reset" */
+  const onResetScale = (e: ReactMouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const next = setScaleLive(1);
+    persistScale(next);
+    showHud(next);
   };
 
   return (
     <Box
       ref={panelRef}
       data-panel-id={id}
-      className={`${styles.panel}${dragging ? ` ${styles.dragging}` : ""}${className ? ` ${className}` : ""}`}
+      data-panel-scale={scale}
+      className={`${styles.panel}${mode === "move" ? ` ${styles.dragging}` : ""}${
+        mode === "resize" ? ` ${styles.resizing}` : ""
+      }${className ? ` ${className}` : ""}`}
       style={{
         transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
       }}
+      onPointerDownCapture={onPanelDownCapture}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      // a middle click that ends up not being a drag must not paste / autoscroll
+      onAuxClick={(e) => {
+        if (editable && e.button === 1) e.preventDefault();
+      }}
     >
       {children}
-      {editable && (
-        /* per-panel zoom, pinned to THIS panel's top-right corner. The panel is
-           scaled as a whole, so the control is counter-scaled to keep a
-           constant on-screen size (its origin is the same corner, so it stays
-           glued to that corner). */
-        <HStack
-          className={styles.zoomCtl}
-          spacing={0}
-          align="center"
-          data-panel-zoom
+
+      {editable && hud !== null && (
+        /* zoom read-out. Counter-scaled so it keeps a constant on-screen size
+           and stays glued to the panel's top-right corner. */
+        <Box
+          className={styles.scaleHud}
           style={{ transform: `scale(${1 / scale})` }}
+          aria-live="polite"
         >
-          <button
-            type="button"
-            className={styles.zoomBtn}
-            aria-label={t("LaunchPage.button.zoomOut")}
-            disabled={scale <= MIN_SCALE + 1e-6}
-            onClick={() => applyScale(scale - SCALE_STEP)}
-          >
-            <LuZoomOut />
-          </button>
-          <button
-            type="button"
-            className={styles.zoomLabel}
-            aria-label={t("LaunchPage.button.zoomReset")}
-            title={`${Math.round(scale * 100)}%`}
-            onClick={() => applyScale(1)}
-          >
-            {`${Math.round(scale * 100)}%`}
-          </button>
-          <button
-            type="button"
-            className={styles.zoomBtn}
-            aria-label={t("LaunchPage.button.zoomIn")}
-            disabled={scale >= MAX_SCALE - 1e-6}
-            onClick={() => applyScale(scale + SCALE_STEP)}
-          >
-            <LuZoomIn />
-          </button>
-        </HStack>
+          {`${Math.round(hud * 100)}%`}
+        </Box>
       )}
+
+      {editable && (
+        /* resize grip, bottom-right corner. Drag it and the panel follows the
+           cursor: the panel scales around its top-left corner, so the pointer's
+           distance from that corner maps 1:1 onto the zoom factor. */
+        <Box
+          className={styles.resizeHandle}
+          style={{ transform: `scale(${1 / scale})` }}
+          onPointerDown={onResizeDown}
+          onDoubleClick={onResetScale}
+          aria-label={t("LaunchPage.shortcuts.resize")}
+          title={t("LaunchPage.shortcuts.resize")}
+          role="button"
+          tabIndex={-1}
+          data-panel-resize
+        >
+          <LuMoveDiagonal2 />
+        </Box>
+      )}
+
       {editable && (
         <Box
           className={styles.handle}
-          /* counter-scaled like the zoom control: the handle keeps a constant
-             26px size and stays centred on the panel's bottom-left corner
-             (translate first moves the element centre there, then it scales
-             around that centre), so a 200% panel does not grow a 52px blob. */
+          /* counter-scaled like the grip: the handle keeps a constant 26px size
+             and stays centred on the panel's bottom-left corner (translate
+             first moves the element centre there, then it scales around that
+             centre), so a 200% panel does not grow a 52px blob. */
           style={{ transform: `translate(-50%, 50%) scale(${1 / scale})` }}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          aria-label="拖动摆放"
+          onPointerDown={onHandleDown}
+          aria-label={t("LaunchPage.shortcuts.move")}
+          title={t("LaunchPage.shortcuts.move")}
           role="button"
           tabIndex={-1}
         >
