@@ -3243,6 +3243,11 @@
     "tabGroupLabel": "Catégorie de téléchargement",
     "title": "Téléchargements"
   },
+  "ModCrate": {
+    "title": "Ma caisse de mods",
+    "loading": "Collecte des mods…",
+    "empty": "Aucun mod téléchargé pour le moment"
+  },
   "MascotSettingsPage": {
     "title": "Mascotte",
     "description": "Le bloc et la grenouille de la page de lancement — leur apparence et le cerveau qui les anime",

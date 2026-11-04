@@ -737,7 +737,6 @@ const DownloadsPage = () => {
               resourceType={RESOURCE_TAB_TYPES[tab]}
               curInstance={curInstance}
               displayInModal={false}
-              instantDownload
             />
           </Box>
         )}

@@ -3243,6 +3243,11 @@
     "tabGroupLabel": "下載分類",
     "title": "下載"
   },
+  "ModCrate": {
+    "title": "我的模組箱",
+    "loading": "正在整理模組…",
+    "empty": "還沒有下載任何模組"
+  },
   "MascotSettingsPage": {
     "title": "吉祥物",
     "description": "啟動頁上的方塊與青蛙——長什麼樣，以及驅動它的大腦",

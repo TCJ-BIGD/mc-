@@ -3243,6 +3243,11 @@
     "tabGroupLabel": "下載之類",
     "title": "下載"
   },
+  "ModCrate": {
+    "title": "模組箱",
+    "loading": "方集模組…",
+    "empty": "尚無下載之模組"
+  },
   "MascotSettingsPage": {
     "title": "祥物",
     "description": "啟頁之方塊與蛙——其貌，及其所驅之心",

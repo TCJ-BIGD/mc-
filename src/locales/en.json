@@ -3243,6 +3243,11 @@
       "title": "World Level Data - {{worldName}}"
     }
   },
+  "ModCrate": {
+    "title": "My Mod Crate",
+    "loading": "Collecting mods…",
+    "empty": "No mods downloaded yet"
+  },
   "MascotSettingsPage": {
     "title": "Mascot",
     "description": "The block and frog on the launch page — how they look, and the brain behind them",

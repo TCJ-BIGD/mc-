@@ -3243,6 +3243,11 @@
     "tabGroupLabel": "Categoría de descarga",
     "title": "Descargas"
   },
+  "ModCrate": {
+    "title": "Mi caja de mods",
+    "loading": "Recopilando mods…",
+    "empty": "Aún no se han descargado mods"
+  },
   "MascotSettingsPage": {
     "title": "Mascota",
     "description": "El bloque y la rana de la página de inicio: su aspecto y el cerebro que los mueve",

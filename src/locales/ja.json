@@ -3243,6 +3243,11 @@
     "tabGroupLabel": "ダウンロード種別",
     "title": "ダウンロード"
   },
+  "ModCrate": {
+    "title": "Mod ボックス",
+    "loading": "Mod を集めています…",
+    "empty": "まだ Mod がダウンロードされていません"
+  },
   "MascotSettingsPage": {
     "title": "マスコット",
     "description": "ランチャー画面のブロックとカエル——見た目と、その頭脳",
