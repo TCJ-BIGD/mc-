@@ -3284,7 +3284,11 @@
     "empty": "Aún no se han descargado mods",
     "dropHint": "Suelta aquí para añadir el mod a la instancia actual",
     "installed": "Instalados",
-    "downloadFolder": "Carpeta de descargas"
+    "downloadFolder": "Carpeta de descargas",
+    "delete": "Eliminar mod",
+    "deleteConfirm": "Eliminar mod",
+    "deleteConfirmDesc": "¿Eliminar \"{modName}\" del disco? Esta acción no se puede deshacer.",
+    "deleteSuccess": "Eliminado {modName}"
   },
   "MascotSettingsPage": {
     "title": "Mascota",

@@ -6,14 +6,17 @@ import {
   IconButton,
   Text,
   VStack,
+  useToast,
 } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuBoxes, LuFolderOpen } from "react-icons/lu";
+import { LuBoxes, LuFolderOpen, LuTrash2 } from "react-icons/lu";
 import Empty from "@/components/common/empty";
 import { useGlobalData } from "@/contexts/global-data";
+import { useSharedModals } from "@/contexts/shared-modal";
 import { LocalModInfo } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
+import { UtilsService } from "@/services/utils";
 import styles from "@/styles/mod-crate.module.css";
 import { MOD_DRAG_MIME } from "@/utils/mod-dnd";
 import { getModLibraryFolders, scanFolderForMods } from "@/utils/mod-library";
@@ -27,7 +30,11 @@ interface CrateMod {
   kind: "instance" | "library";
 }
 
-const ModRow: React.FC<{ mod: CrateMod }> = ({ mod }) => {
+const ModRow: React.FC<{
+  mod: CrateMod;
+  onDelete: (mod: CrateMod) => void;
+}> = ({ mod, onDelete }) => {
+  const { t } = useTranslation();
   const { info, instanceName } = mod;
   return (
     <HStack
@@ -60,6 +67,16 @@ const ModRow: React.FC<{ mod: CrateMod }> = ({ mod }) => {
       <Text className={styles.instanceTag} noOfLines={1} flexShrink={0}>
         {instanceName}
       </Text>
+      <IconButton
+        aria-label={t("ModCrate.delete")}
+        icon={<LuTrash2 />}
+        size="xs"
+        variant="ghost"
+        className={styles.deleteBtn}
+        flexShrink={0}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={() => onDelete(mod)}
+      />
     </HStack>
   );
 };
@@ -68,7 +85,8 @@ const ModGroup: React.FC<{
   label: string;
   mods: CrateMod[];
   folder?: boolean;
-}> = ({ label, mods, folder }) => (
+  onDelete: (mod: CrateMod) => void;
+}> = ({ label, mods, folder, onDelete }) => (
   <Box>
     <HStack className={styles.groupHead} spacing={1.5}>
       {folder && <Icon as={LuFolderOpen} boxSize={3} />}
@@ -80,6 +98,7 @@ const ModGroup: React.FC<{
         <ModRow
           key={`${mod.kind}-${mod.instanceName}-${mod.info.fileName}-${idx}`}
           mod={mod}
+          onDelete={onDelete}
         />
       ))}
     </VStack>
@@ -89,10 +108,51 @@ const ModGroup: React.FC<{
 const ModCrate: React.FC = () => {
   const { t } = useTranslation();
   const { getInstanceList } = useGlobalData();
+  const { openGenericConfirmDialog } = useSharedModals();
+  const toast = useToast();
 
   const [open, setOpen] = useState(false);
   const [mods, setMods] = useState<CrateMod[]>([]);
   const [loading, setLoading] = useState(false);
+
+  const handleDelete = useCallback(
+    (mod: CrateMod) => {
+      const modName = mod.info.translatedName || mod.info.name;
+      openGenericConfirmDialog({
+        title: t("ModCrate.deleteConfirm"),
+        body: t("ModCrate.deleteConfirmDesc", { modName }),
+        btnOK: t("General.delete"),
+        isAlert: true,
+        onOKCallback: () => {
+          UtilsService.deleteFile(mod.info.filePath)
+            .then((res) => {
+              if (res.status === "success") {
+                setMods((prev) =>
+                  prev.filter((m) => m.info.filePath !== mod.info.filePath)
+                );
+                toast({
+                  title: t("ModCrate.deleteSuccess", { modName }),
+                  status: "success",
+                });
+              } else {
+                toast({
+                  title: res.message,
+                  description: res.details,
+                  status: "error",
+                });
+              }
+            })
+            .catch((e) => {
+              toast({
+                title: String(e),
+                status: "error",
+              });
+            });
+        },
+      });
+    },
+    [openGenericConfirmDialog, t, toast]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -192,6 +252,7 @@ const ModCrate: React.FC = () => {
                   <ModGroup
                     label={t("ModCrate.installed")}
                     mods={instanceMods}
+                    onDelete={handleDelete}
                   />
                 )}
                 {libraryMods.length > 0 && (
@@ -199,6 +260,7 @@ const ModCrate: React.FC = () => {
                     label={t("ModCrate.downloadFolder")}
                     mods={libraryMods}
                     folder
+                    onDelete={handleDelete}
                   />
                 )}
               </VStack>

@@ -3284,7 +3284,11 @@
     "empty": "Aucun mod téléchargé pour le moment",
     "dropHint": "Déposez ici pour ajouter le mod à l'instance actuelle",
     "installed": "Installés",
-    "downloadFolder": "Dossier de téléchargements"
+    "downloadFolder": "Dossier de téléchargements",
+    "delete": "Supprimer le mod",
+    "deleteConfirm": "Supprimer le mod",
+    "deleteConfirmDesc": "Supprimer \"{modName}\" du disque ? Cette action est irréversible.",
+    "deleteSuccess": "{modName} supprimé"
   },
   "MascotSettingsPage": {
     "title": "Mascotte",

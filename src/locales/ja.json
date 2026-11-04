@@ -3284,7 +3284,11 @@
     "empty": "まだ Mod がダウンロードされていません",
     "dropHint": "ここにドロップして現在のインスタンスに Mod を追加",
     "installed": "導入済み",
-    "downloadFolder": "ダウンロードフォルダ"
+    "downloadFolder": "ダウンロードフォルダ",
+    "delete": "Mod を削除",
+    "deleteConfirm": "Mod を削除",
+    "deleteConfirmDesc": "「{modName}」をディスクから削除しますか？この操作は取り消せません。",
+    "deleteSuccess": "{modName} を削除しました"
   },
   "MascotSettingsPage": {
     "title": "マスコット",

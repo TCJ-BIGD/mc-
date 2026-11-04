@@ -3284,7 +3284,11 @@
     "empty": "還沒有下載任何模組",
     "dropHint": "拖放到此處，把模組添加到目前實例",
     "installed": "已安裝",
-    "downloadFolder": "下載資料夾"
+    "downloadFolder": "下載資料夾",
+    "delete": "刪除模組",
+    "deleteConfirm": "刪除模組",
+    "deleteConfirmDesc": "確定要從磁碟刪除「{modName}」嗎？此操作無法復原。",
+    "deleteSuccess": "已刪除 {modName}"
   },
   "MascotSettingsPage": {
     "title": "吉祥物",

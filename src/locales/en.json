@@ -3284,7 +3284,11 @@
     "empty": "No mods downloaded yet",
     "dropHint": "Drop here to add the mod to the current instance",
     "installed": "Installed",
-    "downloadFolder": "Download folder"
+    "downloadFolder": "Download folder",
+    "delete": "Delete mod",
+    "deleteConfirm": "Delete mod",
+    "deleteConfirmDesc": "Delete \"{modName}\" from disk? This cannot be undone.",
+    "deleteSuccess": "Deleted {modName}"
   },
   "MascotSettingsPage": {
     "title": "Mascot",

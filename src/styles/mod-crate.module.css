@@ -108,6 +108,27 @@
   background: rgba(37, 99, 235, 0.05);
 }
 
+.deleteBtn {
+  opacity: 0;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  color: var(--sdcl-ink-500) !important;
+  transition:
+    opacity 0.14s ease,
+    color 0.14s ease,
+    background 0.14s ease;
+}
+
+.modRow:hover .deleteBtn {
+  opacity: 1;
+}
+
+.deleteBtn:hover {
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
 .groupHead {
   padding: 2px 4px;
 }

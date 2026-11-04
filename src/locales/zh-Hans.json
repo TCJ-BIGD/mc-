@@ -3284,7 +3284,11 @@
     "empty": "还没有下载任何模组",
     "dropHint": "拖放到此处，把模组添加到当前实例",
     "installed": "已安装",
-    "downloadFolder": "下载文件夹"
+    "downloadFolder": "下载文件夹",
+    "delete": "删除模组",
+    "deleteConfirm": "删除模组",
+    "deleteConfirmDesc": "确定要从磁盘删除「{modName}」吗？此操作无法撤销。",
+    "deleteSuccess": "已删除 {modName}"
   },
   "MascotSettingsPage": {
     "title": "吉祥物",
