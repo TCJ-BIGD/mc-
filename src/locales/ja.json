@@ -3282,7 +3282,9 @@
     "title": "Mod ボックス",
     "loading": "Mod を集めています…",
     "empty": "まだ Mod がダウンロードされていません",
-    "dropHint": "ここにドロップして現在のインスタンスに Mod を追加"
+    "dropHint": "ここにドロップして現在のインスタンスに Mod を追加",
+    "installed": "導入済み",
+    "downloadFolder": "ダウンロードフォルダ"
   },
   "MascotSettingsPage": {
     "title": "マスコット",

@@ -9,19 +9,82 @@ import {
 } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuBoxes } from "react-icons/lu";
+import { LuBoxes, LuFolderOpen } from "react-icons/lu";
 import Empty from "@/components/common/empty";
 import { useGlobalData } from "@/contexts/global-data";
 import { LocalModInfo } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
 import styles from "@/styles/mod-crate.module.css";
 import { MOD_DRAG_MIME } from "@/utils/mod-dnd";
+import { getModLibraryFolders, scanFolderForMods } from "@/utils/mod-library";
 
-/** A mod that has been downloaded/installed, tagged with the instance it lives in. */
+/** A mod that has been downloaded/installed, tagged with where it lives. */
 interface CrateMod {
   info: LocalModInfo;
+  /** Instance name for installed mods, or the download-folder label. */
   instanceName: string;
+  /** `instance` = installed in some instance; `library` = downloaded folder. */
+  kind: "instance" | "library";
 }
+
+const ModRow: React.FC<{ mod: CrateMod }> = ({ mod }) => {
+  const { info, instanceName } = mod;
+  return (
+    <HStack
+      className={styles.modRow}
+      spacing={2.5}
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData(MOD_DRAG_MIME, info.filePath);
+        // Fallback so the drop target can read the path even if the custom
+        // MIME type is stripped by the browser.
+        e.dataTransfer.setData("text/plain", info.filePath);
+        e.dataTransfer.effectAllowed = "copy";
+      }}
+    >
+      <Avatar
+        src={info.iconSrc}
+        name={info.name}
+        boxSize="28px"
+        borderRadius="5px"
+        flexShrink={0}
+      />
+      <VStack align="flex-start" spacing={0} minW={0} flex="1">
+        <Text className={styles.modName} noOfLines={1}>
+          {info.translatedName || info.name}
+        </Text>
+        <Text className={styles.modMeta} noOfLines={1}>
+          {info.version}
+        </Text>
+      </VStack>
+      <Text className={styles.instanceTag} noOfLines={1} flexShrink={0}>
+        {instanceName}
+      </Text>
+    </HStack>
+  );
+};
+
+const ModGroup: React.FC<{
+  label: string;
+  mods: CrateMod[];
+  folder?: boolean;
+}> = ({ label, mods, folder }) => (
+  <Box>
+    <HStack className={styles.groupHead} spacing={1.5}>
+      {folder && <Icon as={LuFolderOpen} boxSize={3} />}
+      <Text className={styles.groupHeadText}>{label}</Text>
+      <Text className={styles.groupHeadCount}>{mods.length}</Text>
+    </HStack>
+    <VStack align="stretch" spacing={1} mt={1}>
+      {mods.map((mod, idx) => (
+        <ModRow
+          key={`${mod.kind}-${mod.instanceName}-${mod.info.fileName}-${idx}`}
+          mod={mod}
+        />
+      ))}
+    </VStack>
+  </Box>
+);
 
 const ModCrate: React.FC = () => {
   const { t } = useTranslation();
@@ -35,29 +98,49 @@ const ModCrate: React.FC = () => {
     let cancelled = false;
     const load = async () => {
       const list = getInstanceList() || [];
-      if (list.length === 0) {
-        setMods([]);
-        return;
-      }
       setLoading(true);
       try {
-        const results = await Promise.all(
-          list.map(async (inst) => {
-            try {
-              const res = await InstanceService.retrieveLocalModList(inst.id);
-              if (res.status === "success") {
-                return res.data.map((m) => ({
-                  info: m,
-                  instanceName: inst.name,
-                }));
+        // 1) mods already installed in instances
+        const instanceMods: CrateMod[] = [];
+        if (list.length > 0) {
+          const results = await Promise.all(
+            list.map(async (inst) => {
+              try {
+                const res = await InstanceService.retrieveLocalModList(inst.id);
+                if (res.status === "success") {
+                  return res.data.map((m) => ({
+                    info: m,
+                    instanceName: inst.name,
+                    kind: "instance" as const,
+                  }));
+                }
+              } catch {
+                /* not a Tauri runtime or instance has no mods */
               }
-            } catch {
-              /* not a Tauri runtime or instance has no mods */
-            }
-            return [] as CrateMod[];
-          })
+              return [] as CrateMod[];
+            })
+          );
+          instanceMods.push(...results.flat());
+        }
+
+        // 2) mods sitting in the user's download folders (not yet installed)
+        const installedNames = new Set(
+          instanceMods.map((m) => m.info.fileName)
         );
-        if (!cancelled) setMods(results.flat());
+        const folders = await getModLibraryFolders();
+        const libResults = await Promise.all(
+          folders.map((f) => scanFolderForMods(f))
+        );
+        const libraryMods: CrateMod[] = libResults
+          .flat()
+          .filter((m) => !installedNames.has(m.fileName))
+          .map((info) => ({
+            info,
+            instanceName: t("ModCrate.downloadFolder"),
+            kind: "library" as const,
+          }));
+
+        if (!cancelled) setMods([...instanceMods, ...libraryMods]);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -66,9 +149,11 @@ const ModCrate: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [getInstanceList]);
+  }, [getInstanceList, open, t]);
 
   const count = mods.length;
+  const instanceMods = mods.filter((m) => m.kind === "instance");
+  const libraryMods = mods.filter((m) => m.kind === "library");
 
   return (
     <Box className={styles.crate}>
@@ -102,45 +187,20 @@ const ModCrate: React.FC = () => {
                 description={t("ModCrate.empty")}
               />
             ) : (
-              <VStack align="stretch" spacing={1}>
-                {mods.map(({ info, instanceName }, idx) => (
-                  <HStack
-                    key={`${instanceName}-${info.fileName}-${idx}`}
-                    className={styles.modRow}
-                    spacing={2.5}
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData(MOD_DRAG_MIME, info.filePath);
-                      // Fallback so the drop target can read the path even if
-                      // the custom MIME type is stripped by the browser.
-                      e.dataTransfer.setData("text/plain", info.filePath);
-                      e.dataTransfer.effectAllowed = "copy";
-                    }}
-                  >
-                    <Avatar
-                      src={info.iconSrc}
-                      name={info.name}
-                      boxSize="28px"
-                      borderRadius="5px"
-                      flexShrink={0}
-                    />
-                    <VStack align="flex-start" spacing={0} minW={0} flex="1">
-                      <Text className={styles.modName} noOfLines={1}>
-                        {info.translatedName || info.name}
-                      </Text>
-                      <Text className={styles.modMeta} noOfLines={1}>
-                        {info.version}
-                      </Text>
-                    </VStack>
-                    <Text
-                      className={styles.instanceTag}
-                      noOfLines={1}
-                      flexShrink={0}
-                    >
-                      {instanceName}
-                    </Text>
-                  </HStack>
-                ))}
+              <VStack align="stretch" spacing={2}>
+                {instanceMods.length > 0 && (
+                  <ModGroup
+                    label={t("ModCrate.installed")}
+                    mods={instanceMods}
+                  />
+                )}
+                {libraryMods.length > 0 && (
+                  <ModGroup
+                    label={t("ModCrate.downloadFolder")}
+                    mods={libraryMods}
+                    folder
+                  />
+                )}
               </VStack>
             )}
           </Box>

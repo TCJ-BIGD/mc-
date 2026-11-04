@@ -3282,7 +3282,9 @@
     "title": "模組箱",
     "loading": "方集模組…",
     "empty": "尚無下載之模組",
-    "dropHint": "拖放於此，以加模組於當前實例"
+    "dropHint": "拖放於此，以加模組於當前實例",
+    "installed": "已安裝",
+    "downloadFolder": "下載夾"
   },
   "MascotSettingsPage": {
     "title": "祥物",

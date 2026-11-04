@@ -3282,7 +3282,9 @@
     "title": "我的模组箱",
     "loading": "正在整理模组…",
     "empty": "还没有下载任何模组",
-    "dropHint": "拖放到此处，把模组添加到当前实例"
+    "dropHint": "拖放到此处，把模组添加到当前实例",
+    "installed": "已安装",
+    "downloadFolder": "下载文件夹"
   },
   "MascotSettingsPage": {
     "title": "吉祥物",

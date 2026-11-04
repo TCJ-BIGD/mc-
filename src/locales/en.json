@@ -3282,7 +3282,9 @@
     "title": "My Mod Crate",
     "loading": "Collecting mods…",
     "empty": "No mods downloaded yet",
-    "dropHint": "Drop here to add the mod to the current instance"
+    "dropHint": "Drop here to add the mod to the current instance",
+    "installed": "Installed",
+    "downloadFolder": "Download folder"
   },
   "MascotSettingsPage": {
     "title": "Mascot",

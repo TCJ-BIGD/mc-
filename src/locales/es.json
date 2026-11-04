@@ -3282,7 +3282,9 @@
     "title": "Mi caja de mods",
     "loading": "Recopilando mods…",
     "empty": "Aún no se han descargado mods",
-    "dropHint": "Suelta aquí para añadir el mod a la instancia actual"
+    "dropHint": "Suelta aquí para añadir el mod a la instancia actual",
+    "installed": "Instalados",
+    "downloadFolder": "Carpeta de descargas"
   },
   "MascotSettingsPage": {
     "title": "Mascota",

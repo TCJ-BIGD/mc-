@@ -108,8 +108,22 @@
   background: rgba(37, 99, 235, 0.05);
 }
 
-.modRow:hover {
-  background: rgba(37, 99, 235, 0.05);
+.groupHead {
+  padding: 2px 4px;
+}
+
+.groupHeadText {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sdcl-ink-500);
+}
+
+.groupHeadCount {
+  font-size: 10.5px;
+  color: var(--sdcl-ink-400);
+  font-variant-numeric: tabular-nums;
 }
 
 .modName {

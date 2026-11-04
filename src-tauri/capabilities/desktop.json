@@ -8,7 +8,14 @@
   ],
   "permissions": [
     "window-state:default",
-    "fs:default",
+    {
+      "identifier": "fs:default",
+      "allow": [
+        {
+          "path": "**"
+        }
+      ]
+    },
     "opener:default",
     {
       "identifier": "opener:allow-open-path",

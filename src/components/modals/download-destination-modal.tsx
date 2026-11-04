@@ -27,6 +27,7 @@ import { InstanceSubdirType } from "@/enums/instance";
 import { OtherResourceType } from "@/enums/resource";
 import { InstanceSummary } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
+import { addModLibraryFolder } from "@/utils/mod-library";
 
 interface DownloadDestinationModalProps {
   isOpen: boolean;
@@ -167,6 +168,10 @@ const DownloadDestinationModal: React.FC<DownloadDestinationModalProps> = ({
       });
     } else {
       writeStored(resourceType, null);
+    }
+    // 记录用户下载 mod 的自定义文件夹，让模组箱能持续追踪这些 mod
+    if (mode === "custom" && resourceType === OtherResourceType.Mod) {
+      addModLibraryFolder(dir);
     }
     onConfirm(dir);
   };
