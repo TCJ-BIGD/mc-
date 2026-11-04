@@ -1,0 +1,209 @@
+/* Rail that hosts the optional launch widgets.
+ *
+ * It spans the WHOLE hero on purpose: DraggablePanel clamps against its
+ * offsetParent, so a shrink-to-fit rail would trap the cards inside a small
+ * box instead of letting them roam the artwork.
+ *
+ * Layout: a single right-hand column. At the default 820x550 window the hero
+ * is 752px wide and the heading block alone takes 420px of it, while the skin
+ * card fills the lower left — there is no horizontal gap left in the middle.
+ * The only free band is the right edge, so the cards stack there, vertically
+ * centred. Measured at 820x550: a column at x 612-796 clears the heading
+ * (ends 512), the skin card (ends 326) and the launch buttons (end 499).
+ *
+ * z-index sits above the floating MC tools (3): the widgets are functional,
+ * the tools are decoration, and a decorative pickaxe must never eat a click
+ * that was meant for a button.
+ */
+.rail {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding: 96px 24px 40px;
+  pointer-events: none;
+}
+
+/* only the cards themselves take pointer events — the empty area stays
+   click-through so the hero underneath keeps working */
+.rail > * {
+  pointer-events: auto;
+}
+
+/* ---- shared glass card -------------------------------------------------- */
+
+/* Opaque enough to stay readable where the floating MC tools drift behind it:
+   backdrop-filter is not reliable in every webview, so the card cannot rely on
+   blur alone to separate its text from the artwork. */
+.widget {
+  box-sizing: border-box;
+  padding: 10px 12px 11px;
+  border-radius: 10px;
+  background: rgba(8, 16, 34, 0.84);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.35),
+    inset 0 0 22px rgba(59, 130, 246, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #e7eefc;
+  font-family: inherit;
+}
+
+.head {
+  margin-bottom: 7px;
+}
+
+.headIcon {
+  display: flex;
+  font-size: 0.72rem;
+  color: #93c5fd;
+  opacity: 0.9;
+}
+
+.title {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(147, 197, 253, 0.88);
+  user-select: none;
+}
+
+/* ---- clock -------------------------------------------------------------- */
+
+.clockRow {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.clockTime {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #f2f7ff;
+  text-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
+  user-select: none;
+}
+
+.clockSec {
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(147, 197, 253, 0.62);
+  user-select: none;
+}
+
+.clockDate {
+  margin-top: 5px;
+  font-size: 0.66rem;
+  line-height: 1.2;
+  color: rgba(147, 197, 253, 0.78);
+  user-select: none;
+}
+
+/* ---- action grid (settings / toolbox) ----------------------------------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 46px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  color: #dbeafe;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.tile:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(147, 197, 253, 0.48);
+}
+
+.tile:focus-visible {
+  outline: 2px solid rgba(147, 197, 253, 0.9);
+  outline-offset: 1px;
+}
+
+.tile:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tile:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.tileIcon {
+  display: flex;
+  font-size: 0.92rem;
+  color: #bfdbfe;
+}
+
+.tileLabel {
+  max-width: 100%;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- "add widget" checklist popover ------------------------------------- */
+
+/* The checklist floats over the dark hero, so it keeps the artwork's palette
+   instead of Chakra's default light popover surface. */
+.widgetMenu {
+  background: rgba(8, 16, 34, 0.96) !important;
+  border: 1px solid rgba(96, 165, 250, 0.35) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #dbeafe;
+}
+
+.menuHint {
+  font-size: 0.6rem;
+  line-height: 1.35;
+  color: rgba(147, 197, 253, 0.62);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 2px;
+  border-radius: 5px;
+  font-size: 0.74rem;
+  color: #dbeafe;
+  cursor: pointer;
+  user-select: none;
+}
+
+.menuItem:hover {
+  background: rgba(59, 130, 246, 0.16);
+}

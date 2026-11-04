@@ -1666,6 +1666,24 @@
     }
   },
   "LaunchPage": {
+      "widget": {
+        "manage": "Widgets",
+        "hint": "Pin small cards to the home screen",
+        "names": {
+          "clock": "Clock",
+          "settings": "Settings",
+          "toolbox": "Toolbox"
+        },
+        "toolbox": {
+          "failed": "Could not complete the action",
+          "items": {
+            "gameDir": "Game folder",
+            "logDir": "Logs",
+            "downloads": "Downloads",
+            "dataDir": "Data folder"
+          }
+        }
+      },
     "button": {
       "launch": "Launch Game",
       "instanceSettings": "Instance Settings",

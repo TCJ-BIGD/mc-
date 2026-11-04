@@ -1666,6 +1666,24 @@
     }
   },
   "LaunchPage": {
+      "widget": {
+        "manage": "Widgets",
+        "hint": "Épingler des cartes sur l'accueil",
+        "names": {
+          "clock": "Horloge",
+          "settings": "Paramètres",
+          "toolbox": "Boîte à outils"
+        },
+        "toolbox": {
+          "failed": "Impossible de terminer l'action",
+          "items": {
+            "gameDir": "Dossier du jeu",
+            "logDir": "Journaux",
+            "downloads": "Téléchargements",
+            "dataDir": "Dossier de données"
+          }
+        }
+      },
     "button": {
       "launch": "Lancer le jeu",
       "instanceSettings": "Configuration de l'instance",

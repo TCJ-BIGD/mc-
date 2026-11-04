@@ -1666,6 +1666,24 @@
     }
   },
   "LaunchPage": {
+      "widget": {
+        "manage": "小工具",
+        "hint": "挑選要擺到首頁上的小卡片",
+        "names": {
+          "clock": "時鐘",
+          "settings": "設定",
+          "toolbox": "工具箱"
+        },
+        "toolbox": {
+          "failed": "操作未完成",
+          "items": {
+            "gameDir": "遊戲目錄",
+            "logDir": "日誌",
+            "downloads": "下載任務",
+            "dataDir": "資料目錄"
+          }
+        }
+      },
     "button": {
       "launch": "啟動遊戲",
       "instanceSettings": "實例設定",

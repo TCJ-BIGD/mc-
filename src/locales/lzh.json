@@ -1666,6 +1666,24 @@
     }
   },
   "LaunchPage": {
+      "widget": {
+        "manage": "小器",
+        "hint": "擇小牘陳於主頁",
+        "names": {
+          "clock": "時辰",
+          "settings": "置設",
+          "toolbox": "工具箱"
+        },
+        "toolbox": {
+          "failed": "事未成",
+          "items": {
+            "gameDir": "戲目",
+            "logDir": "誌案",
+            "downloads": "下載",
+            "dataDir": "數案"
+          }
+        }
+      },
     "button": {
       "launch": "啟戲",
       "instanceSettings": "例置設",

@@ -1,9 +1,14 @@
 import {
   Box,
   Button,
+  Checkbox,
   Flex,
   HStack,
   Heading,
+  Popover,
+  PopoverBody,
+  PopoverContent,
+  PopoverTrigger,
   Switch,
   Tag,
   Text,
@@ -12,7 +17,13 @@ import {
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw } from "react-icons/lu";
+import {
+  LuCheck,
+  LuLayoutGrid,
+  LuPlus,
+  LuRotateCcw,
+  LuShapes,
+} from "react-icons/lu";
 import AdvancedCard from "@/components/common/advanced-card";
 import HomeButtonGroup from "@/components/home-button-group";
 import NewsBulletin from "@/components/news-bulletin";
@@ -20,11 +31,18 @@ import DraggablePanel, {
   PANEL_OFFSET_PREFIX,
   PANEL_SCALE_PREFIX,
 } from "@/components/special/draggable-panel";
+import {
+  DEFAULT_LAUNCH_WIDGETS,
+  LAUNCH_WIDGET_IDS,
+  type LaunchWidgetId,
+  renderLaunchWidget,
+} from "@/components/special/launch-widgets";
 import McToolsArt from "@/components/special/mc-tools-art";
 import SkinShowcase from "@/components/special/skin-showcase";
 import { useGlobalData } from "@/contexts/global-data";
 import { ModLoaderStatus } from "@/models/instance/misc";
 import styles from "@/styles/launch-hero.module.css";
+import widgetStyles from "@/styles/launch-widgets.module.css";
 import { isTauri } from "@/utils/env";
 import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 
@@ -32,6 +50,34 @@ import { ACCOUNTS_INSTANCES_BASE } from "@/utils/route";
 const LEGACY_PREFIX = "sdcl.launch.layout.";
 /** whether the optional "snap to grid" placement aid is enabled */
 const GRID_SNAP_KEY = "sdcl.launch.gridSnap";
+/** which optional widgets are pinned to the hero (JSON array of ids) */
+const WIDGETS_KEY = "sdcl.launch.widgets";
+
+/**
+ * Read the pinned-widget list. A missing key means "never customized" → ship
+ * the defaults; an empty array is a real choice and must stay empty.
+ * Unknown ids (widget removed in a later build) are dropped silently.
+ */
+const readWidgets = (): LaunchWidgetId[] => {
+  try {
+    const raw = localStorage.getItem(WIDGETS_KEY);
+    if (raw === null) return [...DEFAULT_LAUNCH_WIDGETS];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...DEFAULT_LAUNCH_WIDGETS];
+    // filter the catalogue (not the input) so the rail order stays stable
+    return LAUNCH_WIDGET_IDS.filter((id) => parsed.includes(id));
+  } catch {
+    return [...DEFAULT_LAUNCH_WIDGETS];
+  }
+};
+
+const persistWidgets = (next: LaunchWidgetId[]) => {
+  try {
+    localStorage.setItem(WIDGETS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore storage failures */
+  }
+};
 
 const collectKeys = (prefix: string): string[] => {
   try {
@@ -82,6 +128,33 @@ const LaunchHero = () => {
     } catch {
       /* ignore storage failures */
     }
+  };
+
+  // Optional widgets pinned to the hero. Seeded with the defaults so the
+  // statically exported HTML and the first client render agree; storage is
+  // consulted right after mount (see the effect below).
+  const [widgets, setWidgets] = useState<LaunchWidgetId[]>([
+    ...DEFAULT_LAUNCH_WIDGETS,
+  ]);
+  // Nothing is drawn until the saved list has been read, otherwise a user who
+  // turned every widget off would briefly see the default clock again.
+  const [widgetsReady, setWidgetsReady] = useState(false);
+
+  useEffect(() => {
+    setWidgets(readWidgets());
+    setWidgetsReady(true);
+  }, []);
+
+  const toggleWidget = (id: LaunchWidgetId, enabled: boolean) => {
+    setWidgets((prev) => {
+      // always emit in catalogue order so toggling one card never shuffles the
+      // others around on the rail
+      const next = LAUNCH_WIDGET_IDS.filter((widgetId) =>
+        widgetId === id ? enabled : prev.includes(widgetId)
+      );
+      persistWidgets(next);
+      return next;
+    });
   };
 
   // Pre-refactor layouts stored absolute coordinates. They cannot be read as
@@ -241,10 +314,66 @@ const LaunchHero = () => {
         </Flex>
       </Flex>
 
+      {/* Optional widgets. The rail spans the whole hero so each card can be
+          dragged anywhere, while the cards themselves start centred in the
+          free middle band. */}
+      {widgetsReady && widgets.length > 0 && (
+        <Box className={widgetStyles.rail}>
+          {widgets.map((id) => (
+            <DraggablePanel
+              key={id}
+              id={`widget-${id}`}
+              editable={editing}
+              gridSnap={gridSnap}
+              resetKey={layoutEpoch}
+            >
+              {renderLaunchWidget(id)}
+            </DraggablePanel>
+          ))}
+        </Box>
+      )}
+
       {/* layout-editing controls, top-right corner */}
       <Box className={styles.layoutCtrls}>
         {editing ? (
           <>
+            <Popover placement="bottom-end" isLazy>
+              <PopoverTrigger>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className={styles.widgetBtn}
+                  leftIcon={<LuShapes />}
+                >
+                  {t("LaunchPage.widget.manage")}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                w="184px"
+                className={widgetStyles.widgetMenu}
+                _focus={{ outline: "none" }}
+              >
+                <PopoverBody p={2.5}>
+                  <VStack align="stretch" spacing={1.5}>
+                    <Text className={widgetStyles.menuHint}>
+                      {t("LaunchPage.widget.hint")}
+                    </Text>
+                    {LAUNCH_WIDGET_IDS.map((id) => (
+                      <Checkbox
+                        key={id}
+                        size="sm"
+                        colorScheme="blue"
+                        color="#dbeafe"
+                        isChecked={widgets.includes(id)}
+                        onChange={(e) => toggleWidget(id, e.target.checked)}
+                      >
+                        {t(`LaunchPage.widget.names.${id}`)}
+                      </Checkbox>
+                    ))}
+                  </VStack>
+                </PopoverBody>
+              </PopoverContent>
+            </Popover>
             <HStack
               as="label"
               spacing={1.5}

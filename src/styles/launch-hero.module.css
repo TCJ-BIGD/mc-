@@ -149,6 +149,23 @@
   user-select: none;
 }
 
+/* "Widgets" trigger — same pill as the grid switch so the edit bar reads as
+   one row of equally-weighted controls. */
+.widgetBtn {
+  height: 1.5rem;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: rgba(7, 15, 34, 0.55);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: rgba(147, 197, 253, 0.85) !important;
+  font-size: 0.72rem !important;
+}
+
+.widgetBtn:hover {
+  color: #93c5fd !important;
+  background: rgba(30, 58, 138, 0.62) !important;
+}
+
 .resetBtn,
 .customizeBtn {
   color: rgba(147, 197, 253, 0.75) !important;

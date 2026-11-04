@@ -1666,6 +1666,24 @@
     }
   },
   "LaunchPage": {
+      "widget": {
+        "manage": "ウィジェット",
+        "hint": "ホームに表示するカードを選択",
+        "names": {
+          "clock": "時計",
+          "settings": "設定",
+          "toolbox": "ツールボックス"
+        },
+        "toolbox": {
+          "failed": "操作を完了できませんでした",
+          "items": {
+            "gameDir": "ゲームフォルダー",
+            "logDir": "ログ",
+            "downloads": "ダウンロード",
+            "dataDir": "データフォルダー"
+          }
+        }
+      },
     "button": {
       "launch": "ゲーム起動",
       "instanceSettings": "インスタンス設定",

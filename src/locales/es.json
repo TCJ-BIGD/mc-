@@ -1666,6 +1666,24 @@
     }
   },
   "LaunchPage": {
+      "widget": {
+        "manage": "Widgets",
+        "hint": "Fija tarjetas pequeñas en el inicio",
+        "names": {
+          "clock": "Reloj",
+          "settings": "Configuración",
+          "toolbox": "Caja de herramientas"
+        },
+        "toolbox": {
+          "failed": "No se pudo completar la acción",
+          "items": {
+            "gameDir": "Carpeta del juego",
+            "logDir": "Registros",
+            "downloads": "Descargas",
+            "dataDir": "Carpeta de datos"
+          }
+        }
+      },
     "button": {
       "launch": "Iniciar juego",
       "instanceSettings": "Configuración de instancia",
