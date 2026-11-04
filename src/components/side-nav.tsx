@@ -154,7 +154,11 @@ const SideNav = () => {
         zIndex={1}
         cursor="grab"
       />
-      <Flex direction="column" h="100%" w="100%" px={3} pt={6} pb={3}>
+      {/* Reserve the bottom zone the frog mascot occupies: its fixed box is
+          250px tall pinned 26px from the bottom (see grass-mascot.tsx), so the
+          nav list scrolls above it instead of sliding under the frog on short
+          windows. */}
+      <Flex direction="column" h="100%" w="100%" px={3} pt={6} pb="276px">
         <Flex
           className={styles.brand}
           align="center"
@@ -188,7 +192,16 @@ const SideNav = () => {
           </HStack>
         </Flex>
 
-        <VStack as="div" role="tablist" align="stretch" spacing={1}>
+        <VStack
+          as="div"
+          role="tablist"
+          align="stretch"
+          spacing={1}
+          flex="1 1 0"
+          minH="0"
+          overflowY="auto"
+          sx={{ scrollbarWidth: "thin" }}
+        >
           {navList.map((item, index) => {
             const isSelected = selectedIndex === index;
             return (
