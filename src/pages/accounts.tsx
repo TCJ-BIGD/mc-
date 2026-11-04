@@ -30,7 +30,6 @@ import AccountsPageNav from "@/components/accounts-page-nav";
 import NavMenu from "@/components/common/nav-menu";
 import { Section } from "@/components/common/section";
 import SegmentedControl from "@/components/common/segmented";
-import ModCrate from "@/components/mod-crate";
 import AddPlayerModal from "@/components/modals/add-player-modal";
 import PlayersView from "@/components/players-view";
 import WorldSearchRail from "@/components/world-search-rail";
@@ -247,7 +246,7 @@ const AccountsPage = () => {
       : instanceList.find((i) => i.id === selectedWorldInstance)?.name;
 
   return (
-    <Flex direction="column" h="100%" minH={0} position="relative">
+    <Flex direction="column" h="100%" minH={0}>
       {/* 一级导航：角色 / 世界 / 实例管理。前两个是本页视图，第三个进入
           `/accounts/instances`（账户内嵌的实例管理，导航条常驻）。 */}
       <AccountsPageNav
@@ -498,8 +497,6 @@ const AccountsPage = () => {
             : selectedPlayerType
         }
       />
-
-      <ModCrate />
     </Flex>
   );
 };

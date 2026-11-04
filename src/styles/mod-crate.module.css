@@ -1,12 +1,14 @@
-/* Mod crate — a floating "chest" button in the bottom-right corner of the
-   accounts page, opening a panel that lists every mod already downloaded into
-   the local instances. */
+/* Mod crate — a floating "chest" button pinned to the bottom-right corner of
+   the launcher window, shown on every account-area page (the accounts page and
+   the instance manager). It opens a panel listing every mod already downloaded
+   into the local instances, and those mods can be dragged onto an instance's
+   mod list to install them. */
 
 .crate {
-  position: absolute;
+  position: fixed;
   right: 18px;
   bottom: 18px;
-  z-index: 20;
+  z-index: 1200;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -92,7 +94,18 @@
 .modRow {
   padding: 6px 8px;
   border-radius: 8px;
-  transition: background 0.14s ease;
+  transition:
+    background 0.14s ease,
+    opacity 0.14s ease;
+  cursor: grab;
+}
+
+.modRow:active {
+  cursor: grabbing;
+}
+
+.modRow:hover {
+  background: rgba(37, 99, 235, 0.05);
 }
 
 .modRow:hover {

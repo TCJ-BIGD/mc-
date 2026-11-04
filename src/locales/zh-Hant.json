@@ -3246,7 +3246,8 @@
   "ModCrate": {
     "title": "我的模組箱",
     "loading": "正在整理模組…",
-    "empty": "還沒有下載任何模組"
+    "empty": "還沒有下載任何模組",
+    "dropHint": "拖放到此處，把模組添加到目前實例"
   },
   "MascotSettingsPage": {
     "title": "吉祥物",

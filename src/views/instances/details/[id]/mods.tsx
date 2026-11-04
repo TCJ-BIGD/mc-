@@ -19,6 +19,7 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  LuBoxes,
   LuChevronRight,
   LuCircleCheck,
   LuCircleMinus,
@@ -58,6 +59,7 @@ import { InstanceService } from "@/services/instance";
 import { ResourceService } from "@/services/resource";
 import { UtilsService } from "@/services/utils";
 import { parseModLoaderVersion } from "@/utils/instance";
+import { MOD_DRAG_MIME } from "@/utils/mod-dnd";
 import { base64ImgSrc } from "@/utils/string";
 
 const MOD_FILE_EXTENSIONS = ["jar", "zip", "litemod", "disabled"];
@@ -222,6 +224,55 @@ const InstanceModsPage = () => {
       });
     },
   });
+
+  // Allow dragging a mod out of the floating "mod crate" (shell-level) and
+  // dropping it here to copy it into this instance's mods directory. This is an
+  // in-app HTML5 drag, kept separate from the OS-file `useFileDnD` above: we
+  // only react when the payload carries our custom MIME type.
+  const [crateDragActive, setCrateDragActive] = useState(false);
+
+  const isCrateDrag = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer.types).includes(MOD_DRAG_MIME);
+
+  const handleCrateDragEnter = (e: React.DragEvent) => {
+    if (!isCrateDrag(e)) return;
+    e.preventDefault();
+    setCrateDragActive(true);
+  };
+
+  const handleCrateDragOver = (e: React.DragEvent) => {
+    if (!isCrateDrag(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
+
+  const handleCrateDragLeave = (e: React.DragEvent) => {
+    if (!isCrateDrag(e)) return;
+    // ignore transitions between child elements; only clear when the pointer
+    // actually leaves the page wrapper.
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setCrateDragActive(false);
+  };
+
+  const handleCrateDrop = (e: React.DragEvent) => {
+    if (!isCrateDrag(e)) return;
+    e.preventDefault();
+    setCrateDragActive(false);
+    const path =
+      e.dataTransfer.getData(MOD_DRAG_MIME) ||
+      e.dataTransfer.getData("text/plain");
+    if (!path) return;
+    handleImportResources({
+      filterName: t("InstanceDetailsLayout.instanceTabList.mods"),
+      filterExt: MOD_FILE_EXTENSIONS,
+      tgtDirType: InstanceSubdirType.Mods,
+      paths: [path],
+      multiple: false,
+      onSuccessCallback: () => {
+        getLocalModListWrapper(true);
+      },
+    });
+  };
 
   const handleClearSearch = () => {
     setQuery("");
@@ -411,7 +462,13 @@ const InstanceModsPage = () => {
   ];
 
   return (
-    <>
+    <Box
+      position="relative"
+      onDragEnter={handleCrateDragEnter}
+      onDragOver={handleCrateDragOver}
+      onDragLeave={handleCrateDragLeave}
+      onDrop={handleCrateDrop}
+    >
       <Section
         title={t("InstanceModsPage.modLoaderList.title")}
         isAccordion
@@ -694,7 +751,34 @@ const InstanceModsPage = () => {
           curInstanceVersion={summary?.version}
         />
       )}
-    </>
+
+      {crateDragActive && (
+        <Flex
+          position="absolute"
+          inset={0}
+          zIndex={30}
+          direction="column"
+          align="center"
+          justify="center"
+          gap={2}
+          borderRadius="12px"
+          pointerEvents="none"
+          style={{
+            backgroundColor: "rgba(59, 130, 246, 0.12)",
+            border: "2px dashed var(--sdcl-accent)",
+          }}
+        >
+          <Icon as={LuBoxes} boxSize={9} color="var(--sdcl-accent)" />
+          <Text
+            fontWeight="semibold"
+            color="var(--sdcl-accent-strong)"
+            fontSize="sm"
+          >
+            {t("ModCrate.dropHint")}
+          </Text>
+        </Flex>
+      )}
+    </Box>
   );
 };
 

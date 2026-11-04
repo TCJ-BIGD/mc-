@@ -15,6 +15,7 @@ import { useGlobalData } from "@/contexts/global-data";
 import { LocalModInfo } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
 import styles from "@/styles/mod-crate.module.css";
+import { MOD_DRAG_MIME } from "@/utils/mod-dnd";
 
 /** A mod that has been downloaded/installed, tagged with the instance it lives in. */
 interface CrateMod {
@@ -107,6 +108,14 @@ const ModCrate: React.FC = () => {
                     key={`${instanceName}-${info.fileName}-${idx}`}
                     className={styles.modRow}
                     spacing={2.5}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(MOD_DRAG_MIME, info.filePath);
+                      // Fallback so the drop target can read the path even if
+                      // the custom MIME type is stripped by the browser.
+                      e.dataTransfer.setData("text/plain", info.filePath);
+                      e.dataTransfer.effectAllowed = "copy";
+                    }}
                   >
                     <Avatar
                       src={info.iconSrc}

@@ -22,6 +22,7 @@ import {
 import AdvancedCard from "@/components/common/advanced-card";
 import DevToolbar from "@/components/dev/dev-toolbar";
 import LanguageMenu from "@/components/language-menu";
+import ModCrate from "@/components/mod-crate";
 import WelcomeAndTermsModal from "@/components/modals/welcome-and-terms-modal";
 import SideNav from "@/components/side-nav";
 import BootLogo from "@/components/special/boot-logo";
@@ -369,6 +370,11 @@ const MainLayout = ({ children }: MainLayoutProps) => {
                 <DevToolbar />
               )}
             </FileDnDProvider>
+
+            {/* The mod crate floats over the account area (the accounts page and
+                the instance manager) so users can drag an already-downloaded mod
+                straight onto an instance's mod list. */}
+            {router.pathname.startsWith("/accounts") && <ModCrate />}
           </Box>
 
           {/* The grass block + frog mascot is part of the shell, not of a page:

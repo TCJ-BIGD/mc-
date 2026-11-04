@@ -3246,7 +3246,8 @@
   "ModCrate": {
     "title": "Ma caisse de mods",
     "loading": "Collecte des mods…",
-    "empty": "Aucun mod téléchargé pour le moment"
+    "empty": "Aucun mod téléchargé pour le moment",
+    "dropHint": "Déposez ici pour ajouter le mod à l'instance actuelle"
   },
   "MascotSettingsPage": {
     "title": "Mascotte",

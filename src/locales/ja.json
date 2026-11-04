@@ -3246,7 +3246,8 @@
   "ModCrate": {
     "title": "Mod ボックス",
     "loading": "Mod を集めています…",
-    "empty": "まだ Mod がダウンロードされていません"
+    "empty": "まだ Mod がダウンロードされていません",
+    "dropHint": "ここにドロップして現在のインスタンスに Mod を追加"
   },
   "MascotSettingsPage": {
     "title": "マスコット",
