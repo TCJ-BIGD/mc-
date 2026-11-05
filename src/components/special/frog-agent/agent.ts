@@ -7,11 +7,14 @@
 // must work with no API key, no network and no latency. Keeping it rule-based
 // also means every phrase it accepts is inspectable and testable.
 //
-// To add a capability: append a rule to `runQuery`. To route through a model
-// instead, point the mascot at any OpenAI-compatible endpoint in
-// Settings → 吉祥物 → AI Agent 接入: `runQueryAsync` then asks that model to pick
-// one command id from the catalogue below and still executes it *locally*, so
-// the remote model can never do more than the built-in router could.
+// To add an offline capability: append a rule to `runQuery`. To route through
+// a model instead, point the mascot at any OpenAI-compatible endpoint in
+// Settings → 吉祥物 → AI Agent 接入: `runQueryAsync` sends a live snapshot of the
+// current screen and the model answers with an ordered list of UI actions
+// (click / type / key / nav / set). The tongue performs them against real DOM
+// controls, so the remote model's ceiling is exactly "what a player could do
+// with a mouse and keyboard" — it cannot write config behind the UI's back or
+// invoke backend commands, but it is no longer limited to a curated catalogue.
 // ---------------------------------------------------------------------------
 import { invoke } from "@tauri-apps/api/core";
 import { isTauri } from "@/utils/env";
@@ -43,19 +46,39 @@ export interface AgentContext {
  * window mid-run never breaks the aim.
  */
 export interface FrogStep {
-  /** "click" | "nav" | "set" — defaults to "click" for backward compatibility */
-  act?: "click" | "nav" | "set";
-  /** the `data-frog-target` id of the control to press (act == "click") */
+  /**
+   * "click" | "nav" | "set" | "type" | "key" — defaults to "click" for
+   * backward compatibility. `type` fills a text control, `key` presses a
+   * single key on it; together they let the remote model do everything a
+   * human could with a mouse and keyboard.
+   */
+  act?: "click" | "nav" | "set" | "type" | "key";
+  /** the `data-frog-target` id of the control (act == "click" | "type" | "key") */
   target?: string;
   /** route to open (act == "nav") */
   path?: string;
   /** config key to write (act == "set") */
   key?: string;
-  /** config value to write (act == "set") */
+  /**
+   * act == "set": the enumerated config value.
+   * act == "type": the text to type into the control.
+   * act == "key":  the key to press, e.g. "Enter" / "Escape" / "ArrowDown".
+   */
   value?: string;
   /** narration shown while the tongue is heading there */
   say?: string;
 }
+
+/** What a control accepts, so the model knows whether to click or to type. */
+export type FrogControlKind =
+  | "button"
+  | "switch"
+  | "tab"
+  | "link"
+  | "option"
+  | "input"
+  | "select"
+  | "other";
 
 /** A control the user can actually see and press right now. */
 export interface FrogPageControl {
@@ -63,6 +86,10 @@ export interface FrogPageControl {
   id: string;
   /** the text the user reads on it, so the model can tell what it does */
   label: string;
+  /** how the control is operated; "button" when unknown */
+  kind?: FrogControlKind;
+  /** hints at an irreversible action — the model should confirm before pressing */
+  destructive?: boolean;
 }
 
 /**
@@ -97,16 +124,37 @@ export const resolveFrogTarget = (id: string): HTMLElement | null => {
   );
 };
 
-/** Controls that can be operated without a hand-placed hook. Switches are
- *  always reversible; plain buttons / tabs / menu items make every visible
- *  on-screen control clickable — that is what turns the frog from "nav only"
- *  into "can press anything the user can see". */
-const AUTO_SELECTOR =
-  '[role="switch"], input[type="checkbox"], [role="checkbox"], button, [role="button"], [role="tab"], [role="menuitem"]';
+/** Controls that can be operated without a hand-placed hook. This is the whole
+ *  point of the "live screen" snapshot: the remote model should see (and be
+ *  able to operate) *everything a human can* on the current page — buttons,
+ *  switches, tabs, links, cards, but also text inputs, textareas, native
+ *  selects and contenteditable boxes. Inputs matter most: without them the
+ *  frog could never search, name an instance, paste a server URL or fill a
+ *  form, no matter how smart the model is. */
+const AUTO_SELECTOR = [
+  '[role="switch"]',
+  'input[type="checkbox"]',
+  '[role="checkbox"]',
+  "button",
+  '[role="button"]',
+  '[role="tab"]',
+  '[role="menuitem"]',
+  '[role="combobox"]',
+  '[role="option"]',
+  "[contenteditable='true']",
+  "input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='file']):not([type='range']):not([type='color'])",
+  "textarea",
+  "select",
+  "a[href]",
+  "[data-frog-clickable]",
+  "[data-frog-input]",
+].join(", ");
 
-/** Never auto-click these: labels that hint at destructive / sign-out actions.
- *  A hallucinating model can only ever press what a human could — but the frog
- *  should not be one accidental mis-parse away from deleting an instance. */
+/** Labels that hint at destructive / sign-out actions. These controls stay
+ *  *visible* to the model (a human can press them too), but are tagged so the
+ *  system prompt can require an explicit confirmation first. Note that most
+ *  destructive flows in the launcher already open a confirmation dialog, so
+ *  clicking the button alone never deletes anything by itself. */
 const DESTRUCTIVE_LABEL =
   /删除|卸载|清除|清空|重置|格式化|注销|登出|退出登录|移除|delete|uninstall|remove|reset|format|wipe|logout|signout/i;
 
@@ -114,10 +162,20 @@ const DESTRUCTIVE_LABEL =
 const isOwnUi = (el: HTMLElement) =>
   Boolean(el.closest("[data-frog-agent-ui]"));
 
-/** The row text around a bare switch, so the model knows what it turns on. */
+/** A human-readable name for a bare control. Inputs rarely carry visible text
+ *  of their own, so their placeholder / aria-label / associated <label> is the
+ *  best description — without it the model cannot tell a search box from a
+ *  server-URL field. */
 const labelOf = (el: HTMLElement): string => {
   const hook = el.getAttribute("data-frog-label");
   if (hook) return hook.trim().slice(0, 48);
+  for (const attr of ["aria-label", "placeholder", "title"]) {
+    const v = el.getAttribute(attr);
+    if (v?.trim()) return v.trim().slice(0, 48);
+  }
+  // native <label for> / wrapping <label>
+  const labelled = (el as HTMLInputElement).labels?.[0]?.innerText?.trim();
+  if (labelled) return labelled.slice(0, 48);
   let node: HTMLElement | null = el;
   for (let depth = 0; node && depth < 5; depth++) {
     const text = (node.innerText || "").replace(/\s+/g, " ").trim();
@@ -125,6 +183,39 @@ const labelOf = (el: HTMLElement): string => {
     node = node.parentElement;
   }
   return "";
+};
+
+/** Classify a control so the model knows whether to click it or type into it. */
+const kindOf = (el: HTMLElement): FrogControlKind => {
+  const role = el.getAttribute("role");
+  const tag = el.tagName;
+  if (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    el.isContentEditable ||
+    el.hasAttribute("data-frog-input")
+  ) {
+    const type = (el as HTMLInputElement).type;
+    if (type === "checkbox" || type === "radio" || role === "switch") {
+      return "switch";
+    }
+    return tag === "SELECT" || role === "combobox" ? "select" : "input";
+  }
+  if (role === "combobox") return "select";
+  if (role === "switch" || role === "checkbox") return "switch";
+  if (role === "tab") return "tab";
+  if (tag === "A" || role === "link") return "link";
+  if (role === "option") return "option";
+  if (
+    tag === "BUTTON" ||
+    role === "button" ||
+    role === "menuitem" ||
+    el.hasAttribute("data-frog-clickable")
+  ) {
+    return "button";
+  }
+  return "other";
 };
 
 /**
@@ -163,6 +254,7 @@ export const collectPageContext = (
     const label = (
       el.getAttribute("data-frog-label") ??
       el.getAttribute("aria-label") ??
+      el.getAttribute("placeholder") ??
       el.innerText ??
       el.textContent ??
       ""
@@ -172,31 +264,34 @@ export const collectPageContext = (
       .slice(0, 48);
 
     seen.add(id);
-    controls.push({ id, label });
+    controls.push({
+      id,
+      label,
+      kind: kindOf(el),
+      destructive: DESTRUCTIVE_LABEL.test(label),
+    });
   });
 
   // `label` + `input` + `[role=switch]` can all describe the *same* switch, so
   // dedupe by the visible wrapper and cap the list to keep the prompt small.
-  // Buttons / tabs / menu items are collected as themselves.
+  // Everything else — including text inputs — is collected as itself: the
+  // tongue has to aim at the real input node for `type` to land.
   const autoHosts = new Set<HTMLElement>();
   let n = 0;
   document.querySelectorAll<HTMLElement>(AUTO_SELECTOR).forEach((el) => {
-    if (n >= 80) return;
+    if (n >= 120) return;
     // already reachable through a hook above — do not list it twice
     if (el.closest("[data-frog-target]")) return;
     if (isOwnUi(el)) return;
     if (
       el.hasAttribute("disabled") ||
-      el.getAttribute("aria-disabled") === "true"
+      el.getAttribute("aria-disabled") === "true" ||
+      (el as HTMLInputElement).readOnly === true
     )
       return;
-    // Chakra hides the real <input> (1px, clipped) and styles a sibling track,
-    // so aim at the visible wrapper: clicking a <label> toggles the input.
-    // Everything else is pressed directly.
-    const isSwitchLike =
-      el.getAttribute("role") === "switch" ||
-      el.getAttribute("role") === "checkbox" ||
-      el.tagName === "INPUT";
+
+    const kind = kindOf(el);
+    const isSwitchLike = kind === "switch";
     const host = isSwitchLike
       ? (el.closest<HTMLElement>('label, [role="switch"], [role="checkbox"]') ??
         el)
@@ -204,13 +299,28 @@ export const collectPageContext = (
     if (autoHosts.has(host)) return;
     const probe = visible(host) ? host : visible(el) ? el : null;
     if (!probe) return;
-    const label = labelOf(probe);
-    if (!label) return;
-    if (DESTRUCTIVE_LABEL.test(label)) return;
+
+    let label = labelOf(probe);
+    if (!label) {
+      // An unlabelled input is still operable — give the model a generic name
+      // rather than dropping it, otherwise search/name fields would vanish.
+      if (kind === "input" || kind === "select") {
+        const type =
+          (probe as HTMLInputElement).type || probe.tagName.toLowerCase();
+        label = `${kind === "select" ? "下拉框" : "输入框"} (${type})`;
+      } else {
+        return;
+      }
+    }
     autoHosts.add(host);
     const id = `auto:${n++}`;
     autoRegistry.set(id, probe);
-    controls.push({ id, label });
+    controls.push({
+      id,
+      label,
+      kind,
+      destructive: DESTRUCTIVE_LABEL.test(label),
+    });
   });
 
   return { route, controls, state };
@@ -825,12 +935,13 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
 // Optional remote routing.
 //
 // When the user configures an external chat API (Settings → 吉祥物 → AI Agent
-// 接入), the sentence is sent to the Rust command `route_frog_query`, which asks
-// the model to pick ONE id from the catalogue in `intelligence/agent/mod.rs`.
-// This side then executes that id with the very same launcher actions the local
-// router uses — and falls back to the local router whenever the endpoint is off,
-// unreachable, slow or answers garbage. The mascot therefore never depends on
-// the network to stay useful.
+// 接入), the sentence plus a live snapshot of the current screen is sent to the
+// Rust command `route_frog_query`. The model answers with an ordered list of UI
+// actions (click / type / key / nav / set) that the tongue performs against real
+// DOM controls — so its ceiling is exactly what a player could do, while the
+// backend still validates every step. Any failure (off, unreachable, slow, bad
+// JSON) silently degrades to the local router: the frog never needs the network
+// to stay useful.
 // ---------------------------------------------------------------------------
 
 export interface FrogAgentApi {
@@ -907,7 +1018,14 @@ export const runQueryAsync = async (
         value: s.value,
         say: s.say,
       }))
-      .filter((s) => s.act === "nav" || s.act === "set" || s.target);
+      .filter(
+        (s) =>
+          s.act === "nav" ||
+          s.act === "set" ||
+          s.act === "type" ||
+          s.act === "key" ||
+          Boolean(s.target)
+      );
 
     // The model asked a clarifying question instead of acting: surface it (with
     // its tappable options) before any local fallback, so ambiguity becomes a

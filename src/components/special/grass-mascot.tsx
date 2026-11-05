@@ -90,6 +90,50 @@ const pressable = (el: Element): HTMLElement => {
   return inner ?? self;
 };
 
+/** Fill a text control the way a human typing would.
+ *  React installs a *value tracker* on every controlled input, so assigning
+ *  `el.value = x` directly is silently swallowed: onChange never fires and the
+ *  next render puts the old value back. Calling the prototype's native setter
+ *  bypasses that tracker, then a bubbling `input` event makes React commit the
+ *  change. Search boxes, instance-name fields and API-key inputs all depend on
+ *  this — without it the frog could click a field but never fill it. */
+const fillControl = (el: HTMLElement, value: string): void => {
+  el.focus?.();
+  if (el.isContentEditable) {
+    el.textContent = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return;
+  }
+  const tag = el.tagName;
+  const proto =
+    tag === "TEXTAREA"
+      ? HTMLTextAreaElement.prototype
+      : tag === "SELECT"
+        ? HTMLSelectElement.prototype
+        : HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+  if (setter) setter.call(el, value);
+  else (el as HTMLInputElement).value = value;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
+/** Press a single key on a focused control (Enter to search/submit, Escape to
+ *  close a dialog, arrows to walk a list). React listens for keydown at its
+ *  root, so a bubbling KeyboardEvent reaches every onKeyDown handler. */
+const pressKey = (el: HTMLElement, key: string): void => {
+  el.focus?.();
+  const init: KeyboardEventInit = {
+    key,
+    code: key === " " ? "Space" : key,
+    bubbles: true,
+    cancelable: true,
+  };
+  el.dispatchEvent(new KeyboardEvent("keydown", init));
+  el.dispatchEvent(new KeyboardEvent("keyup", init));
+};
+
 /** fly the tongue to an element and resolve once it makes contact.
  *  `shootTongueAt` reads the element's rect at fire time, so the aim is always
  *  live — shrinking the window mid-flight does not matter.
@@ -404,6 +448,31 @@ const GrassMascot = () => {
                     : step.value;
               update(step.key, value);
               await settle(350);
+              continue;
+            }
+
+            // --- type / key: fill a text control or press a key on it --------
+            // These are what make the remote agent able to search, name an
+            // instance, paste a server URL or submit a form — everything a
+            // player does with a keyboard that clicking alone cannot cover.
+            if (act === "type" || act === "key") {
+              const input = await waitForTarget(step.target ?? "");
+              if (!input) {
+                report?.(`⚠ 这一步没找到输入控件：${step.say || step.target}`);
+                await flick(stage);
+                continue;
+              }
+              report?.(note);
+              const field = pressable(input);
+              if (stage && tongueRef.current) {
+                await shootTongueTo(stage, field);
+              }
+              rippleAt(field);
+              if (act === "type") fillControl(field, step.value ?? "");
+              else pressKey(field, step.value || "Enter");
+              landed += 1;
+              lastNote = step.say ?? "";
+              await settle(430);
               continue;
             }
 

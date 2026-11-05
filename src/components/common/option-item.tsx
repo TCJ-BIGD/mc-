@@ -60,6 +60,20 @@ export const OptionItem: React.FC<OptionItemProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
+  // A full-click-zone row is a clickable control rendered as a plain <div>.
+  // Give it button semantics so it is keyboard-operable *and* discoverable by
+  // the frog agent's live screen scan (which looks for [role="button"]).
+  // This one place covers resource cards, instance rows, player cards and
+  // version pickers across a dozen pages.
+  const clickable = isFullClickZone && typeof boxProps.onClick === "function";
+  const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
+    boxProps.onKeyDown?.(e);
+    if (!e.defaultPrevented && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      e.currentTarget.click();
+    }
+  };
+
   const palettes = useColorModeValue([100, 200, 300], [900, 800, 700]);
 
   const titleLineClampProps: TextProps = {
@@ -132,6 +146,13 @@ export const OptionItem: React.FC<OptionItemProps> = ({
         cursor={isFullClickZone ? "pointer" : "default"}
         p={0.5}
         {...boxProps}
+        {...(clickable
+          ? {
+              role: boxProps.role ?? "button",
+              tabIndex: boxProps.tabIndex ?? 0,
+              onKeyDown: handleKeyDown,
+            }
+          : {})}
       >
         <HStack spacing={2.5} overflow="hidden">
           {prefixElement && (

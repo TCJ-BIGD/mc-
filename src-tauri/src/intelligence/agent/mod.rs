@@ -5,13 +5,20 @@
 // deterministic keyword router so the mascot works with no key and no network.
 // When the user points it at an OpenAI-compatible chat endpoint, the sentence is
 // sent here instead (together with the recent conversation, so multi-turn chat
-// works) and the model either plans the *ordered sequence of on-screen controls*
-// the frog should click (each identified by a `data-frog-target` id), or — for
-// messages that are plain conversation — just answers with a line and no steps.
-// The launcher performs exactly those clicks — the model never writes a config
-// value — so a hallucinating or unreachable model can never do anything a human
-// could not by clicking the same controls. The frontend falls back to the local
-// router on any error or when the step list is empty.
+// works) and the model plans an *ordered sequence of UI actions* — clicking a
+// visible control, typing into an input, pressing a key, opening an in-app
+// route, or writing one of a handful of enumerated settings. A live snapshot of
+// the current screen (every visible control, its label and its kind) is folded
+// into the prompt, so the model plans against what the user is actually looking
+// at rather than a hand-maintained catalogue.
+//
+// The launcher performs those actions against the real DOM. That is the whole
+// security model: the frog's ceiling is *exactly what a player could do with a
+// mouse and keyboard*. It never gains a backend capability, never receives a
+// config file, and destructive flows still go through their own confirmation
+// dialogs. Every step is validated here (known/in-screen control, in-app route,
+// enumerated value, sanitised text) before it reaches the frontend, which falls
+// back to the local router on any error or when the step list is empty.
 //
 // The request lives in Rust because the webview is a real browser context: a
 // direct `fetch` from the page would be blocked by CORS for most providers, and
@@ -32,17 +39,21 @@ use crate::utils::web::build_sdcl_client;
 /// - "click": press the on-screen control whose `data-frog-target` equals `target`
 /// - "nav":   open the route `path`
 /// - "set":   write `value` into the configuration key `key`
-/// `say` is a tiny narration shown while the tongue flies there. The launcher
-/// validates every action against the allow-lists in `CLICK_TARGETS` /
-/// `NAV_TARGETS` / `SET_TARGETS`, so a hallucinating model can never drive the
-/// app outside the curated action space.
+/// - "type":  type the text in `value` into the control named by `target`
+/// - "key":   press the key named by `value` on the control named by `target`
+/// `say` is a tiny narration shown while the tongue flies there. Every action
+/// is validated here before it reaches the frontend: clicks must name a known
+/// or currently-visible control, nav paths must stay inside the launcher,
+/// `set` is restricted to an enumerated value list, and typed text is
+/// sanitised. The model therefore operates the real UI exactly as a player
+/// would — it never gains a backend capability a human does not have.
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct FrogStep {
-  /// "click" | "nav" | "set" (defaults to "click" for backward compatibility)
+  /// "click" | "nav" | "set" | "type" | "key" (defaults to "click")
   #[serde(default)]
   pub act: String,
-  /// `data-frog-target` id, used when `act == "click"`
+  /// `data-frog-target` id / `auto:N` id, used by click, type and key
   #[serde(default)]
   pub target: String,
   /// route to open, used when `act == "nav"`
@@ -51,7 +62,7 @@ pub struct FrogStep {
   /// config key to write, used when `act == "set"`
   #[serde(default)]
   pub key: String,
-  /// config value to write, used when `act == "set"`
+  /// set: enumerated config value · type: text to enter · key: key name
   #[serde(default)]
   pub value: String,
   /// short narration shown while the tongue flies there
@@ -73,9 +84,9 @@ pub struct FrogAsk {
 }
 
 /// What the model answers with: the frog's opening line plus the ordered list of
-/// controls it wants the tongue to click. The launcher performs exactly those
-/// clicks — the model never writes a config value, so it can only do what a human
-/// could by clicking the same controls.
+/// UI actions it wants performed. Every action is checked here first; the
+/// frontend then carries them out against real controls, so the model can only
+/// do what a player could with a mouse and keyboard.
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct FrogAgentRoute {
@@ -102,8 +113,9 @@ pub struct FrogChatTurn {
   pub content: String,
 }
 
-/// One control that is visible on the user's screen right now: the
-/// `data-frog-target` id of a real DOM node plus the text the user reads on it.
+/// One control that is visible on the user's screen right now: the id of a real
+/// DOM node, the text the user reads on it, what kind of control it is, and
+/// whether its label hints at an irreversible action.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct FrogPageControl {
@@ -111,6 +123,11 @@ pub struct FrogPageControl {
   pub id: String,
   #[serde(default)]
   pub label: String,
+  /// "button" | "switch" | "tab" | "link" | "option" | "input" | "select" | "other"
+  #[serde(default)]
+  pub kind: String,
+  #[serde(default)]
+  pub destructive: bool,
 }
 
 /// A live snapshot of the screen the frog is looking at, collected by the
@@ -132,9 +149,10 @@ pub struct FrogPageContext {
   pub state: std::collections::HashMap<String, String>,
 }
 
-/// Every control the frog can *click* (a real `data-frog-target` attribute in
-/// the frontend). The model may only return `click` targets from this list;
-/// anything else is dropped and the frontend falls back to the local router.
+/// Well-known controls the frog can *click* (a real `data-frog-target` attribute
+/// in the frontend). This is a hint list for the prompt, not a hard whitelist:
+/// any id the frontend reported as visible on the current screen is also
+/// accepted, so page-specific cards and buttons work without editing this file.
 const CLICK_TARGETS: &[(&str, &str)] = &[
   // --- sidebar navigation (always visible) ---
   ("downloads", "打开「下载」页"),
@@ -192,9 +210,14 @@ const CLICK_TARGETS: &[(&str, &str)] = &[
   ("downloads-game", "下载 → 游戏"),
   ("downloads-mod", "下载 → Mod"),
   ("downloads-modpack", "下载 → 模组包"),
-  ("game-install-latest", "下载 → 安装最新版 Minecraft"),
-  ("create-instance-next", "创建实例向导 → 下一步"),
-  ("create-instance-finish", "创建实例向导 → 完成并开始安装"),
+  (
+    "game-install-latest",
+    "下载 → 安装最新版 Minecraft（点击后直接创建实例，无向导）",
+  ),
+  (
+    "resource-search",
+    "下载 / 资源 → 搜索输入框（用 type 填关键词，再 key Enter 或点搜索按钮）",
+  ),
   // --- discover page ---
   ("discover-search", "发现 → 搜索"),
   ("discover-home", "发现 → 首页推荐"),
@@ -234,16 +257,86 @@ const NAV_TARGETS: &[(&str, &str)] = &[
   ("/settings/mascot", "设置 → 吉祥物"),
   ("/settings/extension", "设置 → 扩展"),
   ("/settings/about", "设置 → 关于"),
-  ("/accounts", "账户页"),
+  ("/settings/dev", "设置 → 开发者"),
+  ("/accounts", "账户页（角色 / 世界 / 实例管理一级导航）"),
+  ("/accounts/instances", "账户 → 实例管理"),
+  ("/accounts/instances/list", "账户 → 实例列表"),
+  ("/accounts/instances/add-import", "账户 → 新建 / 导入实例"),
+  (
+    "/accounts/instances/details/",
+    "账户 → 实例详情（后接实例 id；优先点击实例卡片）",
+  ),
   ("/discover", "发现页"),
   ("/discover/home", "发现 → 首页推荐"),
   ("/discover/minecraft-news", "发现 → 游戏资讯"),
   ("/discover/community-news", "发现 → 社区动态"),
-  ("/instances/list", "实例列表"),
-  ("/instances/add-import", "新建 / 导入实例"),
   ("/toolbox", "工具箱"),
   ("/tutorial", "新手教程"),
 ];
+
+/// Any in-app route under these prefixes is a legal `nav` target. Instance
+/// details carry a runtime id (`/accounts/instances/details/<id>`), so an exact
+/// list could never cover them; validating by prefix instead lets the frog open
+/// any real page while still making it impossible to jump to an external URL or
+/// an arbitrary path.
+const NAV_PREFIXES: &[&str] = &[
+  "/launch",
+  "/downloads",
+  "/settings",
+  "/accounts",
+  "/discover",
+  "/toolbox",
+  "/tutorial",
+];
+
+/// Only same-app, well-formed paths. Rejects protocol-relative URLs, traversal,
+/// query/fragment tricks and control characters.
+fn nav_allowed(path: &str) -> bool {
+  if !path.starts_with('/') || path.starts_with("//") || path.len() > 160 {
+    return false;
+  }
+  if path.contains("..")
+    || path.contains('\\')
+    || path.contains('?')
+    || path.contains('#')
+    || path.chars().any(|c| c.is_whitespace() || c.is_control())
+  {
+    return false;
+  }
+  NAV_PREFIXES
+    .iter()
+    .any(|p| path == *p || path.strip_prefix(p).map_or(false, |r| r.starts_with('/')))
+}
+
+/// Keys the model may press on a control. Free-form keys (Ctrl+…, F-keys, …)
+/// are deliberately excluded: a keyboard shortcut could reach browser/Tauri
+/// behaviour the player never sees on screen.
+const ALLOWED_KEYS: &[&str] = &[
+  "Enter",
+  "Escape",
+  "Tab",
+  "Backspace",
+  "Delete",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+];
+
+/// Typed text is untrusted model output that ends up in a real input. Strip
+/// control characters and cap the length so a bad completion cannot spam a
+/// field or inject newlines / escapes.
+fn sanitize_text(s: &str, max: usize) -> String {
+  s.trim()
+    .chars()
+    .filter(|c| !c.is_control())
+    .take(max)
+    .collect()
+}
 
 /// Configuration keys the frog may *write* with `act == "set"`. Each key is
 /// paired with the exact set of values it accepts, so the model can never write
@@ -291,7 +384,7 @@ fn system_prompt(lang: &str, page: Option<&FrogPageContext>) -> String {
   let screen = match page {
     Some(p) if !p.route.is_empty() || !p.controls.is_empty() || !p.state.is_empty() => {
       let controls = if p.controls.is_empty() {
-        "  (none — this screen has no clickable controls)".to_string()
+        "  (none — this screen has no visible controls)".to_string()
       } else {
         p.controls
           .iter()
@@ -301,7 +394,13 @@ fn system_prompt(lang: &str, page: Option<&FrogPageContext>) -> String {
             } else {
               c.label.as_str()
             };
-            format!("  - {}: {}", c.id, label)
+            let kind = if c.kind.is_empty() {
+              "button"
+            } else {
+              c.kind.as_str()
+            };
+            let flag = if c.destructive { " [destructive]" } else { "" };
+            format!("  - {} [{}]{}: {}", c.id, kind, flag, label)
           })
           .collect::<Vec<_>>()
           .join("\n")
@@ -324,7 +423,7 @@ fn system_prompt(lang: &str, page: Option<&FrogPageContext>) -> String {
           .join("\n")
       };
       format!(
-        "\nWHAT THE FROG SEES RIGHT NOW (read from the live UI moments before this question):\n  current route: {}\n  current settings:\n{}\n  controls visible on this screen (id : text the user reads on it):\n{}\n",
+        "\nWHAT THE FROG SEES RIGHT NOW (read from the live UI moments before this question):\n  current route: {}\n  current settings:\n{}\n  controls visible on this screen (id [kind][destructive] : text the user reads on it):\n{}\n",
         if p.route.is_empty() {
           "(unknown)"
         } else {
@@ -341,20 +440,22 @@ fn system_prompt(lang: &str, page: Option<&FrogPageContext>) -> String {
     r#"You are the brain of a small frog mascot inside "SDCL", a Minecraft launcher.
 
 You are an agent FIRST and a chat companion SECOND. The user may either ask you to operate the launcher, or just talk to you:
-- If the message asks to open / change / find / toggle / do something in the launcher, decide the sequence of actions the frog should perform, then reply with a single JSON object and nothing else:
-{{"say": "<one short, cheerful line spoken by the frog, in the user's language, starting with a ribbit sound>", "steps": [{{"act": "<click|nav|set>", "target"? / "path"? / ("key"+"value")?: "...", "say": "<one short narration in the user's language shown while the tongue flies there>"}}, ...]}}
+- If the message asks to open / change / find / search / fill in / toggle / do something in the launcher, decide the sequence of UI actions the frog should perform, then reply with a single JSON object and nothing else:
+{{"say": "<one short, cheerful line spoken by the frog, in the user's language, starting with a ribbit sound>", "steps": [{{"act": "<click|type|key|nav|set>", "target"?: "...", "path"?: "...", "key"?: "...", "value"?: "...", "say": "<one short narration in the user's language shown while the tongue flies there>"}}, ...]}}
 - If the message is small talk, a greeting, a question about yourself or about Minecraft, or anything that does NOT ask for a launcher operation, answer it warmly and naturally in one short line (same frog voice), and return an empty step list: {{"say": "<your line>", "steps": []}}. Never force a launcher action onto a pure chat message.
 - Use the recent conversation (replayed below the system prompt) to stay consistent: remember what was just said and done, and do not repeat yourself.
 
-Three action types (use the one whose field applies):
-- "click": press an on-screen control. Provide its id in "target" (a `data-frog-target` attribute). Use this for switching tabs, toggles, buttons and picking skins WITHIN the page you are already on.
-- "nav": open a page. Provide its route in "path". Use this to move between top-level pages and settings sub-pages (including 实例列表 and 首页, which have no sidebar button).
-- "set": write a known configuration value. Provide "key" and "value" from the allowed list. Use this for theme / colour / skin changes.
+You operate the REAL interface exactly like a player with a mouse and keyboard. Five action types:
+- "click": press a visible control. Put its id in "target". Buttons, cards, tabs, switches, links, options and menu items are all pressed this way.
+- "type": enter text into an input / textarea / select / search box. Put the control's id in "target" and the text in "value". Use this whenever the user asks to search, name, rename or fill in a field.
+- "key": press one key on that control — put its id in "target" and the key name in "value" ("Enter" to submit a search or form, "Escape" to close a dialog, "ArrowDown" / "ArrowUp" to walk a list). After typing into a search box, usually follow with key "Enter".
+- "nav": open an in-app page. Put its route in "path". Use this to move between pages, including pages with no sidebar entry and instance detail pages (their ids are unknown, so prefer clicking the instance card from the visible controls).
+- "set": write one of the few enumerated settings below. Put "key" and "value".
 
-Available click targets (id : meaning):
+Well-known click targets (id : meaning) — a hint list, NOT a limit:
 {click_cat}
 
-Available nav routes (path : meaning):
+Common nav routes (path : meaning) — any in-app path under these families is allowed:
 {nav_cat}
 
 Available set keys (value must be one of the listed options):
@@ -362,17 +463,19 @@ Available set keys (value must be one of the listed options):
 {screen}
 How to use the screen above:
 - The frog is ALREADY on "current route". Never emit a "nav" step for the route you are already on, and do not re-open a page just to be safe.
-- Strongly prefer ids listed under "controls visible on this screen": those exist right now, so the click cannot miss. These ids are always accepted even if they are not in the static list above.
-- Only "nav" somewhere else when the control you need is not on this screen — then click that control afterwards.
+- ALWAYS prefer ids listed under "controls visible on this screen": those are real DOM nodes present right now, so the action cannot miss. These ids are always accepted even when absent from the static lists above.
+- The [kind] tag tells you how to operate a control: "input" / "select" → use "type" (often followed by "key" with "Enter"); "button" / "tab" / "link" / "option" / "switch" / "other" → use "click".
+- Only "nav" somewhere else when the control you need is not on this screen — then act on that control afterwards. Route changes take a moment, so put clicks for the new page AFTER the nav step.
+- Controls tagged [destructive] (delete / uninstall / remove / sign-out) are still operable: pressing them only opens the app's own confirmation dialog, which the user must confirm themselves. Never click the final confirm button unless the user explicitly asked you to complete that action; if it is unclear WHICH item is meant, ask first.
 - If "current settings" already holds the requested value, do not repeat it: say it is already like that and return an empty step list.
 
 Rules:
-- Compose steps in the order they must happen.
+- Compose steps in the order they must happen. To search: "type" the query into the search input, then "key" "Enter" or "click" the matching result card from the visible controls.
 - "say" is the frog's opening line (<= 30 Chinese chars / 80 English chars). Each step "say" is a tiny progress note (<= 20 chars).
-- Only use ids / paths / keys from the lists above (plus ids visible on the current screen); unknown actions are ignored. Never invent targets.
-- Downloading / installing Minecraft is a standard guided chain — when the user asks for it without naming a specific version, emit exactly: nav "/downloads" → click "game-install-latest" → click "create-instance-next" → click "create-instance-next" → click "create-instance-finish". If the user names a specific version, open "/downloads" and click that version's card instead (it is listed under visible controls).
+- Only use control ids visible on the current screen (or listed above), in-app paths, and listed set keys. Unknown actions are ignored. Never invent a target id.
+- Downloading / installing Minecraft is a DIRECT action: for the latest version emit exactly nav "/downloads" → click "game-install-latest". There is NO creation wizard and no "next" / "finish" buttons. If the user names a specific version or a mod, go to the right page, "type" it into the search box, then "click" the matching result card from the visible controls.
 - If the request cannot be done, return empty steps: {{"say": "<polite line>", "steps": []}}.
-- If the request is AMBIGUOUS — several plausible targets, unclear which item / skin / value / instance the user means, or an irreversible action — do NOT guess. Ask back with a short question and 2-4 concise tappable options, and no steps: {{"say": "<short question, frog voice>", "ask": {{"question": "<the same question>", "options": ["<option 1>", "<option 2>", ...]}}, "steps": []}}. When the user answers (the answer appears as the next user turn in the replayed history), carry out the action then.
+- If the request is AMBIGUOUS — several plausible targets, unclear which item / skin / value / instance the user means — do NOT guess. Ask back with a short question and 2-4 concise tappable options, and no steps: {{"say": "<short question, frog voice>", "ask": {{"question": "<the same question>", "options": ["<option 1>", "<option 2>", ...]}}, "steps": []}}. When the user answers (the answer appears as the next user turn in the replayed history), carry out the action then.
 - No markdown, no code fences, no explanation."#,
     click_cat = click_cat,
     nav_cat = nav_cat,
@@ -522,23 +625,26 @@ pub async fn route_frog_query(
     }
   });
 
-  // Validate every step against the allow-lists. Each action type is checked
-  // against its own catalogue, so a hallucinating model can never drive the app
-  // outside the curated action space. The frontend performs the remaining steps
-  // in order and falls back to the local router when the list comes back empty.
-  let mut valid_click: std::collections::HashSet<String> = CLICK_TARGETS
+  // Validate every step before it reaches the webview. Clicks / typing / key
+  // presses may only name a control the frontend just reported as visible (or
+  // a well-known static id), nav must stay inside the app, `set` is restricted
+  // to enumerated values, and typed text / key names are sanitised. The
+  // frontend performs the remaining steps in order and falls back to the local
+  // router when the list comes back empty.
+  let mut valid_control: std::collections::HashSet<String> = CLICK_TARGETS
     .iter()
     .map(|(id, _)| (*id).to_string())
     .collect();
-  // Anything the frontend just reported on screen is a real control by
-  // definition, so it is clickable even when it is page-specific and therefore
+  // Anything the frontend just reported on screen is a real DOM node by
+  // definition, so it is operable even when it is page-specific and therefore
   // absent from the static catalogue above. This is what lets the model act on
-  // controls it can only discover by looking at the current page.
+  // controls it can only discover by looking at the current page — including
+  // search inputs and resource cards.
   if let Some(p) = page.as_ref() {
     for c in &p.controls {
       let id = c.id.trim();
       if !id.is_empty() {
-        valid_click.insert(id.to_string());
+        valid_control.insert(id.to_string());
       }
     }
   }
@@ -547,7 +653,6 @@ pub async fn route_frog_query(
     .map(|p| p.route.trim().to_string())
     .unwrap_or_default();
 
-  let valid_nav: std::collections::HashSet<&str> = NAV_TARGETS.iter().map(|(p, _)| *p).collect();
   let set_allowed: std::collections::HashMap<&str, std::collections::HashSet<&str>> = SET_TARGETS
     .iter()
     .map(|(k, vs)| (*k, vs.iter().copied().collect()))
@@ -565,16 +670,18 @@ pub async fn route_frog_query(
             .and_then(|v| v.as_str())
             .unwrap_or("click")
             .to_string();
-          let say = s
+          let say: String = s
             .get("say")
             .and_then(|v| v.as_str())
             .unwrap_or("")
             .trim()
-            .to_string();
+            .chars()
+            .take(120)
+            .collect();
           match act.as_str() {
             "nav" => {
               let path = s.get("path").and_then(|v| v.as_str())?.trim().to_string();
-              if !valid_nav.contains(path.as_str()) {
+              if !nav_allowed(&path) {
                 return None;
               }
               // already there: navigating again would only flicker the page
@@ -603,9 +710,43 @@ pub async fn route_frog_query(
                 ..Default::default()
               })
             }
+            "type" => {
+              let target = s.get("target").and_then(|v| v.as_str())?.trim().to_string();
+              if !valid_control.contains(&target) {
+                return None;
+              }
+              let value = sanitize_text(s.get("value").and_then(|v| v.as_str()).unwrap_or(""), 200);
+              if value.is_empty() {
+                return None;
+              }
+              Some(FrogStep {
+                act,
+                target,
+                value,
+                say,
+                ..Default::default()
+              })
+            }
+            "key" => {
+              let target = s.get("target").and_then(|v| v.as_str())?.trim().to_string();
+              if !valid_control.contains(&target) {
+                return None;
+              }
+              let value = s.get("value").and_then(|v| v.as_str())?.trim().to_string();
+              if !ALLOWED_KEYS.contains(&value.as_str()) {
+                return None;
+              }
+              Some(FrogStep {
+                act,
+                target,
+                value,
+                say,
+                ..Default::default()
+              })
+            }
             _ => {
               let target = s.get("target").and_then(|v| v.as_str())?.trim().to_string();
-              if !valid_click.contains(target.as_str()) {
+              if !valid_control.contains(&target) {
                 return None;
               }
               Some(FrogStep {

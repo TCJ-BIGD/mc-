@@ -907,6 +907,8 @@ const ResourceDownloader: React.FC<ResourceDownloaderProps> = ({
       <HStack gap={3}>
         <Text whiteSpace="nowrap">{t("ResourceDownloader.label.name")}</Text>
         <Input
+          data-frog-target="resource-search"
+          data-frog-label={t("ResourceDownloader.label.name")}
           placeholder={t("ResourceDownloader.label.name")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
