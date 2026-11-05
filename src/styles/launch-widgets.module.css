@@ -92,13 +92,21 @@
 /* Deliberately chrome-free. The old frosted card put a blurred pane behind
    white type and made the whole widget read as "smudged"; this clock sits
    straight on the artwork like a lock-screen clock: no fill, no border, no
-   backdrop-filter, just crisp white type. A tight dark shadow (not a glow) is
-   the only concession, so it stays legible when a bright patch of blue drifts
-   underneath. */
+   backdrop-filter. The time is a 16x16 dot-matrix (see pixel-font.ts): every
+   cell is a visible dot — lit ones solid white, unlit ones a faint pinprick.
+   A tight dark shadow on the date line is the only concession, so it stays
+   legible when a bright patch of blue drifts underneath.
+
+   min-height keeps the panel at the same 78px the old clock occupied, so the
+   fixed widget slots (see .slotHidden) keep their exact geometry and saved
+   offsets stay valid. The shorter dot-matrix content is centred inside it. */
 .clockBare {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 78px;
+  box-sizing: border-box;
   padding: 2px 4px;
   color: #ffffff;
   text-align: center;
@@ -106,13 +114,21 @@
   user-select: none;
 }
 
-.clockBareTime {
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: #ffffff;
+.pixelRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+/* SVG keeps every dot sharp at any panel zoom (Ctrl+wheel can scale this
+   widget up to 200%). All glyphs share one box so the dots stay square; the
+   colon only lights its middle columns and therefore reads narrower. */
+.glyph {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
 }
 
 .clockBareDate {
