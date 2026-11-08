@@ -1,5 +1,7 @@
+use hex;
 use sdcl_types::error::{SJMCLError, SJMCLResult};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -15,29 +17,23 @@ use crate::tasks::download::DownloadParam;
 
 type SourceTuple = (&'static str, &'static str, fn(&str, &str) -> String);
 
-// SDCL: 启动器自动更新检查已禁用。
-// 上游的发布源指向 SJMCL 官方渠道（mc.sjtu.cn/api-sjmcl、UNIkeEN/SJMCL），
-// 直接沿用会导致 SDCL 被提示更新并被替换为 SJMCL。
-// 待 SDCL 拥有自己的发布源后，再改为 SDCL 的地址并置为 true。
-pub const UPDATE_CHECK_ENABLED: bool = false;
+// SDCL: 启动器自动更新检查已启用，指向 SDCL 自有 GitHub 仓库（TCJ-BIGD/mc-）。
+// 此前该开关关闭，是因为上游发布源指向 SJMCL 官方渠道，SDCL 沿用会被提示更新
+// 并被替换为 SJMCL。现 SDCL 已拥有独立发布源（GitHub Releases），开启检查并指向自有仓库。
+//
+// 注：SDCL 暂无境内的镜像下载源（上游的 mc.sjtu.cn SJTU 镜像属于 SJMCL，不复用）。
+// 若日后在境内自建镜像，可在 SOURCES 中追加一项并按 IP 归属切换，与下方 reverse() 逻辑一致。
+pub const UPDATE_CHECK_ENABLED: bool = true;
 
-const SOURCES: [SourceTuple; 2] = [
-  (
-    "https://mc.sjtu.cn/api-sjmcl/releases/latest",
-    "version",
-    |_, fname| format!("https://mc.sjtu.cn/sjmcl/releases/{}", fname),
-  ),
-  (
-    "https://api.github.com/repos/UNIkeEN/SJMCL/releases/latest",
-    "tag_name",
-    |ver, fname| {
-      format!(
-        "https://github.com/UNIkeEN/SJMCL/releases/download/v{}/{}",
-        ver, fname
-      )
-    },
-  ),
-];
+// SDCL 自有 GitHub 发布物的下载基址（releases/download）。下载链接与校验和清单
+// 都基于此拼接，集中在此避免多处硬编码仓库地址导致漂移。
+const RELEASE_BASE: &str = "https://github.com/TCJ-BIGD/mc-/releases/download";
+
+const SOURCES: [SourceTuple; 1] = [(
+  "https://api.github.com/repos/TCJ-BIGD/mc-/releases/latest",
+  "tag_name",
+  |ver, fname| format!("{}/v{}/{}", RELEASE_BASE, ver, fname),
+)];
 
 // Generate the new version filename on remote origin according to the current os, arch and is_portable
 fn build_resource_filename(ver: &str, os: &str, arch: &str, is_portable: bool) -> String {
@@ -54,7 +50,7 @@ fn build_resource_filename(ver: &str, os: &str, arch: &str, is_portable: bool) -
     "macos" => ".app.tar.gz",
     _ => "",
   };
-  format!("SJMCL_{}_{}_{}{}", ver, os, arch, suffix)
+  format!("SDCL_{}_{}_{}{}", ver, os, arch, suffix)
 }
 
 // Generate the new filename on the local disk.
@@ -174,6 +170,75 @@ pub async fn download_target_version(
   }
 
   Err(LauncherConfigError::FetchError.into())
+}
+
+// 计算本地文件的 SHA256（hex 字符串）。
+fn compute_file_sha256(path: &PathBuf) -> SJMCLResult<String> {
+  use std::io::Read;
+  let mut file = std::fs::File::open(path)
+    .map_err(|e| SJMCLError(format!("无法打开已下载的更新文件以校验：{}", e)))?;
+  let mut hasher = Sha256::new();
+  let mut buf = [0u8; 8192];
+  loop {
+    let n = file
+      .read(&mut buf)
+      .map_err(|e| SJMCLError(format!("读取更新文件失败：{}", e)))?;
+    if n == 0 {
+      break;
+    }
+    hasher.update(&buf[..n]);
+  }
+  Ok(hex::encode(hasher.finalize()))
+}
+
+// 安装前校验：把已下载文件与发布中的 SHA256SUMS_<version>.txt 比对。
+// 只要本地产出的哈希出现在清单中即视为通过；清单缺失或哈希不匹配则报错，
+// 阻止安装被篡改/损坏的安装包。
+pub async fn verify_update_hash(app: &AppHandle, fname: &str) -> SJMCLResult<()> {
+  let ver = fname
+    .split('_')
+    .nth(1)
+    .ok_or_else(|| SJMCLError(format!("无法从文件名解析版本号：{}", fname)))?;
+
+  let config_binding = app.state::<Mutex<LauncherConfig>>();
+  let download_cache_dir = {
+    let config_state = config_binding.lock()?;
+    config_state.download.cache.directory.clone()
+  };
+  let local_path = download_cache_dir.join(fname);
+
+  let local_hash = compute_file_sha256(&local_path)?;
+
+  let url = format!("{}/v{}/SHA256SUMS_{}.txt", RELEASE_BASE, ver, ver);
+  let client = app.state::<reqwest::Client>();
+  let resp = client
+    .get(&url)
+    .send()
+    .await
+    .map_err(|_| SJMCLError("无法获取更新校验和清单".to_string()))?;
+  if !resp.status().is_success() {
+    return Err(SJMCLError(format!(
+      "更新校验和清单不存在（HTTP {}），无法校验更新文件",
+      resp.status()
+    )));
+  }
+  let text = resp
+    .text()
+    .await
+    .map_err(|_| SJMCLError("无法读取更新校验和清单".to_string()))?;
+
+  let found = text
+    .lines()
+    .filter_map(|l| l.split_whitespace().next())
+    .any(|h| h.eq_ignore_ascii_case(&local_hash));
+
+  if found {
+    Ok(())
+  } else {
+    Err(SJMCLError(
+      "更新文件校验失败：SHA256 与发布清单不匹配，已中止安装".to_string(),
+    ))
+  }
 }
 
 #[cfg(target_os = "windows")]

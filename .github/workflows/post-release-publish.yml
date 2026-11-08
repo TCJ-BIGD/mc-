@@ -40,8 +40,8 @@ jobs:
           echo "is_prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
 
           assets=(
-            "SJMCL_${VERSION}_linux_x86_64.deb"
-            "SJMCL_${VERSION}_linux_aarch64.deb"
+            "SDCL_${VERSION}_linux_x86_64.deb"
+            "SDCL_${VERSION}_linux_aarch64.deb"
           )
 
           echo "Checking release assets for ${RELEASE_TAG}"

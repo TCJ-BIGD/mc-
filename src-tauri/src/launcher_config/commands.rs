@@ -382,6 +382,9 @@ pub async fn install_launcher_update(
   downloaded_filename: String,
   restart: bool,
 ) -> SJMCLResult<()> {
+  // 安装前先校验下载文件的完整性，哈希不匹配则中止，避免执行被篡改的安装包。
+  updater::verify_update_hash(&app, &downloaded_filename).await?;
+
   #[cfg(target_os = "windows")]
   {
     updater::install_update_windows(&app, downloaded_filename, restart).await
