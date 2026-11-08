@@ -83,6 +83,14 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     setClientEnv(isTauri() ? "tauri" : "browser");
   }, []);
 
+  // Hard ceiling for the cold-boot splash. `config.mocked` only clears when the
+  // backend config arrives; if that invoke fails (first install, backend not
+  // ready yet) it stays true forever and the full-screen BootLogo would trap
+  // the UI. BootLogo already fires onComplete after its animation, so use it to
+  // hand off to the app with the built-in defaultConfig instead.
+  const [bootFinished, setBootFinished] = useState(false);
+  const handleBootComplete = useCallback(() => setBootFinished(true), []);
+
   const {
     isOpen: isWelcomeAndTermsModalOpen,
     onOpen: onWelcomeAndTermsModalOpen,
@@ -276,7 +284,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   // First pass (server + hydration) always renders the splash so both sides
   // agree. The real environment is resolved in an effect, after hydration.
   if (clientEnv === "ssr") return <BootLogo />;
-  if (clientEnv === "tauri" && config.mocked) return <BootLogo />;
+  if (clientEnv === "tauri" && config.mocked && !bootFinished)
+    return <BootLogo onComplete={handleBootComplete} />;
   if (devSplashPreview) return <BootLogo />;
 
   return (

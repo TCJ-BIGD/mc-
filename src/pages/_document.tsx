@@ -12,6 +12,15 @@ export default function Document() {
     <Html lang="zh-Hans" suppressHydrationWarning>
       <Head>
         <ColorModeScript initialColorMode="light" />
+        {/* Statically exported pages load their CSS through <link>; until it
+            arrives `body` is transparent and the WebView's native dark
+            background shows through as a black cover on cold start. An inline
+            <html> background is painted before any stylesheet is fetched. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: "html{background-color:#eef2f7}",
+          }}
+        />
       </Head>
       <body>
         <Main />
