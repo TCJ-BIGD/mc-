@@ -402,21 +402,51 @@ impl TaskMonitor {
     self.ths.read().unwrap().get(&task_id).cloned()
   }
 
+  /// Cancel every task in a group.
+  ///
+  /// Emits the group-level `Cancelled` event first and suppresses the
+  /// per-task events. A game client install has thousands of tasks (libraries
+  /// + assets), so emitting one IPC event per task froze the WebView: the
+  /// group event was queued behind thousands of progress events and the
+  /// frontend recomputed the whole group once per event. The frontend now
+  /// folds the entire group into `Cancelled` from that single event.
+  ///
+  /// Also idempotent: the group is removed from `group_map` on the first
+  /// call, so a repeated click used to be a silent no-op that left the ×
+  /// button on screen forever.
   pub fn cancel_progressive_task_group(&self, task_group: String) {
-    if let Some(group) = self.group_map.write().unwrap().remove(&task_group) {
-      for handle in group.phs.values() {
-        handle.write().unwrap().mark_cancelled();
-        if let Some(join_handle) = self
-          .tasks
-          .lock()
-          .unwrap()
-          .remove(&handle.read().unwrap().desc.task_id)
-        {
-          join_handle.abort();
-        }
-      }
-      GEvent::emit_group_cancelled(&self.app_handle, &task_group);
+    // Always emit, even when the group is already gone, so a repeated click
+    // still drives the UI to its final state.
+    GEvent::emit_group_cancelled(&self.app_handle, &task_group);
+
+    // Drop the group_map write lock before touching individual handles;
+    // holding it across the loop used to block background_process.
+    let group = { self.group_map.write().unwrap().remove(&task_group) };
+    let Some(group) = group else {
+      return;
+    };
+
+    let task_ids: Vec<u32> = group.phs.keys().copied().collect();
+    for handle in group.phs.values() {
+      handle.write().unwrap().mark_cancelled_silent();
     }
+
+    // Drop futures parked while the group was paused.
+    self
+      .stopped_futures
+      .lock()
+      .unwrap()
+      .retain(|f| f.task_group.as_deref() != Some(task_group.as_str()));
+
+    let mut tasks = self.tasks.lock().unwrap();
+    for task_id in task_ids {
+      if let Some(join_handle) = tasks.remove(&task_id) {
+        join_handle.abort();
+      }
+    }
+    // NOTE: handles are intentionally kept in `phs`. Queued futures in `rx`
+    // are skipped by `background_process` by reading that handle's status;
+    // removing them here would panic its `.unwrap()` lookup.
   }
 
   pub fn stop_progressive_task_group(&self, task_group: String) {

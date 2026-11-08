@@ -510,17 +510,18 @@ const DownloadTasksView = () => {
                       </HStack>
                     </Flex>
 
-                    {group.status !== GTaskEventStatusEnums.Completed && (
-                      <Progress
-                        size="xs"
-                        value={group.progress}
-                        colorScheme={primaryColor}
-                        borderRadius="sm"
-                        mb={1}
-                        aria-label={parseGroupTitle(group.taskGroup)}
-                        aria-valuetext={`${Math.round(group.progress ?? 0)}%`}
-                      />
-                    )}
+                    {group.status !== GTaskEventStatusEnums.Completed &&
+                      group.status !== GTaskEventStatusEnums.Cancelled && (
+                        <Progress
+                          size="xs"
+                          value={group.progress}
+                          colorScheme={primaryColor}
+                          borderRadius="sm"
+                          mb={1}
+                          aria-label={parseGroupTitle(group.taskGroup)}
+                          aria-valuetext={`${Math.round(group.progress ?? 0)}%`}
+                        />
+                      )}
                   </VStack>,
 
                   ...(expanded
@@ -541,7 +542,8 @@ const DownloadTasksView = () => {
                           }
                         >
                           {task.status !== TaskDescStatusEnums.Completed &&
-                            task.status !== TaskDescStatusEnums.Failed && (
+                            task.status !== TaskDescStatusEnums.Failed &&
+                            task.status !== TaskDescStatusEnums.Cancelled && (
                               <Progress
                                 w={36}
                                 size="xs"

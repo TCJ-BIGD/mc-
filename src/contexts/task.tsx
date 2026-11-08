@@ -297,6 +297,8 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
 
       let changed = false;
       const nextTasks = prevTasks.map((group) => {
+        // Never revive a cancelled group with a late progress tick.
+        if (group.status === GTaskEventStatusEnums.Cancelled) return group;
         const updates = byGroup.get(group.taskGroup);
         if (!updates) return group;
 
@@ -340,6 +342,15 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     const applyTaskEvent = (payload: PTaskEventPayload) => {
       setTasks((prevTasks) => {
         const group = prevTasks?.find((t) => t.taskGroup === payload.taskGroup);
+
+        // Once a group is cancelled, discard leftover per-task events. Late
+        // InProgress / Completed ticks would otherwise resurrect the row.
+        if (
+          payload.event.status !== PTaskEventStatusEnums.Created &&
+          group?.status === GTaskEventStatusEnums.Cancelled
+        ) {
+          return prevTasks;
+        }
 
         switch (payload.event.status) {
           case PTaskEventStatusEnums.Created: {
@@ -502,9 +513,33 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     const unlisten = TaskService.onTaskGroupUpdate(
       (payload: GTaskEventPayload) => {
         logger.info(`Received task group update: ${payload.event}`);
+        if (payload.event === GTaskEventStatusEnums.Cancelled) {
+          // The backend now emits only one group event for a cancel. Drop
+          // anything still queued for this group so late per-task events
+          // cannot flip rows back to "downloading".
+          for (const [id, queued] of pendingProgressRef.current) {
+            if (queued.taskGroup === payload.taskGroup)
+              pendingProgressRef.current.delete(id);
+          }
+          pendingStatusRef.current = pendingStatusRef.current.filter(
+            (queued) => queued.taskGroup !== payload.taskGroup
+          );
+        }
         setTasks((prevTasks) => {
           let newTasks = prevTasks.map((task) => {
             if (task.taskGroup === payload.taskGroup) {
+              if (payload.event === GTaskEventStatusEnums.Cancelled) {
+                // Fold the whole group in one pass instead of waiting for
+                // thousands of per-task Cancelled events.
+                task.taskDescs = task.taskDescs.map((t) =>
+                  t.status === TaskDescStatusEnums.Completed ||
+                  t.status === TaskDescStatusEnums.Failed ||
+                  t.status === TaskDescStatusEnums.Cancelled
+                    ? t
+                    : { ...t, status: TaskDescStatusEnums.Cancelled }
+                );
+                updateGroupInfo(task, false);
+              }
               task.status = payload.event;
               if (payload.event === GTaskEventStatusEnums.Completed) {
                 task.taskDescs.forEach((t) => {
@@ -526,17 +561,22 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
 
           const { name, params } = parseTaskGroup(payload.taskGroup);
 
-          toast({
-            status:
-              payload.event === GTaskEventStatusEnums.Failed
-                ? "error"
-                : "success",
-            title: t(
-              `Services.task.onTaskGroupUpdate.status.${payload.event}`,
-              {
-                param: t(`DownloadTasksPage.task.${name}`, params),
-              }
-            ),
+          // `toast()` inside a setState updater runs during the render phase;
+          // React warns and schedules an extra render (visible when cancelling
+          // large groups). Defer it to a microtask instead.
+          queueMicrotask(() => {
+            toast({
+              status:
+                payload.event === GTaskEventStatusEnums.Failed
+                  ? "error"
+                  : "success",
+              title: t(
+                `Services.task.onTaskGroupUpdate.status.${payload.event}`,
+                {
+                  param: t(`DownloadTasksPage.task.${name}`, params),
+                }
+              ),
+            });
           });
 
           if (payload.event === GTaskEventStatusEnums.Completed) {

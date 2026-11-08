@@ -71,7 +71,9 @@ where
       let mut h = p.handle.write().unwrap();
       if let Some(item) = &opt {
         h.report_progress(item.unit_size());
-      } else {
+      } else if !h.status().is_terminated() {
+        // A stream that ended right after a group cancel must not overwrite
+        // `Cancelled` with `Completed` (and emit a completion event).
         h.mark_completed();
       }
       opt

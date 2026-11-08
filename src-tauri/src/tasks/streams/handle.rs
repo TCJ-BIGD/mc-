@@ -81,13 +81,30 @@ where
   }
 
   pub fn mark_cancelled(&mut self) {
-    self.desc.cancel();
-    // Deliberately not persisted: a cancelled task is never resumed, so flushing
-    // its descriptor only bought one synchronous disk write per task — the
-    // reason cancelling a group with hundreds of files took hundreds of ms.
+    self.mark_cancelled_silent();
     self
       .reporter
       .report_cancelled(self.desc.task_id, self.desc.task_group.as_deref());
+  }
+
+  /// Cancel without emitting a per-task event.
+  ///
+  /// Cancelling a whole group used to emit one IPC event per task. A game
+  /// client install has thousands of tasks (libraries + assets), so the group
+  /// `Cancelled` event was queued behind thousands of progress events and the
+  /// WebView froze while draining them — the cancel looked like it had failed.
+  /// Group cancellation now emits a single group event instead and uses this
+  /// silent variant for every child task.
+  ///
+  /// Deliberately not persisted: a cancelled task is never resumed, so flushing
+  /// its descriptor only buys one synchronous disk write per task.
+  pub fn mark_cancelled_silent(&mut self) {
+    self.desc.cancel();
+    // Wake a download that is parked on `ProgressStream` (e.g. a paused task),
+    // otherwise it would never observe the new state.
+    if let Some(waker) = self.waker.take() {
+      waker.wake();
+    }
   }
 
   pub fn mark_completed(&mut self) {
@@ -135,6 +152,12 @@ where
   /// Account for `incr` transferred bytes and, at most once per report
   /// interval, forward the aggregate to the UI.
   pub fn report_progress(&mut self, incr: i64) {
+    // A cancelled (or already completed) task must not emit InProgress ticks.
+    // Those late ticks used to flip the row back to "downloading" in the UI
+    // after a cancel, making the cancellation look like it had been ignored.
+    if !self.desc.status.is_in_progress() {
+      return;
+    }
     self.desc.increment_progress(incr);
     if self.last_report.elapsed() < self.report_interval {
       return;
