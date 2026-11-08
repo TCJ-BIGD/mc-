@@ -68,13 +68,14 @@ where
     let p = self.project();
 
     p.stream.poll_next(cx).map(|opt| {
-      let mut h = p.handle.write().unwrap();
+      // Completion is owned by the download task now. A transport error used to
+      // be swallowed as an empty chunk, so `None` here could mean "the peer
+      // died mid-file"; marking the task Completed at that point silently left
+      // a truncated file behind. `DownloadTask` verifies the transfer (and the
+      // checksum) before calling `mark_completed`.
       if let Some(item) = &opt {
+        let mut h = p.handle.write().unwrap();
         h.report_progress(item.unit_size());
-      } else if !h.status().is_terminated() {
-        // A stream that ended right after a group cancel must not overwrite
-        // `Cancelled` with `Completed` (and emit a completion event).
-        h.mark_completed();
       }
       opt
     })

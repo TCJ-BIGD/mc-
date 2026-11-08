@@ -103,7 +103,11 @@ impl RetryableStrategy for SJMCLRetryableStrategy {
 pub fn with_retry(client: Client) -> ClientWithMiddleware {
   ClientWithMiddlewareBuilder::new(client)
     .with(RetryTransientMiddleware::new_with_policy_and_strategy(
-      ExponentialBackoff::builder().build_with_total_retry_duration(Duration::from_secs(3600)),
+      // A failed request used to be retried for up to an hour, which made a
+      // dead mirror look like a download that "just stopped". Two minutes is
+      // plenty for a transient error; downloads then fail visibly (and can be
+      // resumed) instead of hanging with a spinner.
+      ExponentialBackoff::builder().build_with_total_retry_duration(Duration::from_secs(120)),
       SJMCLRetryableStrategy {},
     ))
     .build()
