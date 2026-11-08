@@ -16,8 +16,7 @@
         },
         "contributors": {
           "title": "開発チーム",
-          "sdcl": "SDCL コントリビューター",
-          "sjmcl": "SJMCL コントリビューター"
+          "sdcl": "SDCL コントリビューター"
         },
         "sourceCode": {
           "title": "GitHub でソースコードを見る"

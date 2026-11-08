@@ -1,9 +1,8 @@
 // 从 git 历史生成「关于 → 开发者名单」的静态贡献者数据。
 //
-// 以 fork 起点提交（"initialize SDCL fork based on SJMCL ..."）为界，把贡献者
-// 切成两组：
-//   SDCL_CONTRIBUTORS  —— fork 之后为 SDCL 提交过的人
-//   SJMCL_CONTRIBUTORS —— fork 之前的历史（上游 SJMCL 原作者）
+// 以 fork 起点提交（"initialize SDCL fork based on SJMCL ..."）为界，只统计它之后
+// 的提交，即真正为 SDCL 做过贡献的人。上游 SJMCL 作者不列入名单（GPLv3 与
+// LICENSE.EXTRA 只要求在关于页保留「基于 SJMCL」声明与原仓库链接）。
 //
 // 去重口径：同一人多个邮箱/昵称合并为一个 GitHub 身份；排除机器人（[bot]）
 // 与 AI 助手（Copilot / Codex / Claude）。
@@ -154,27 +153,19 @@ if (!forkBase) {
   console.warn("未找到 fork 起点提交，全部提交将计入 SDCL");
 }
 
-const sdclRows = collect(forkBase ? `${forkBase}..HEAD` : "HEAD");
-const sjmclRows = forkBase ? collect(forkBase) : [];
+const rows = collect(forkBase ? `${forkBase}..HEAD` : "HEAD");
 
-const dump = (rows) => {
-  console.log(`总计 ${rows.length} 位贡献者`);
-  for (const r of rows) {
-    console.log(
-      `${String(r.commits).padStart(4)}  ${r.label}${r.github ? `  (@${r.github})` : ""}`
-    );
-  }
-};
-
-console.log(`fork 起点：${forkBase ?? "(未找到)"}\n`);
-console.log("—— SDCL 贡献者 ——");
-dump(sdclRows);
-console.log("\n—— SJMCL 上游贡献者 ——");
-dump(sjmclRows);
+console.log(`fork 起点：${forkBase ?? "(未找到)"}\n—— SDCL 贡献者 ——`);
+console.log(`总计 ${rows.length} 位贡献者`);
+for (const r of rows) {
+  console.log(
+    `${String(r.commits).padStart(4)}  ${r.label}${r.github ? `  (@${r.github})` : ""}`
+  );
+}
 
 const ts = `// 本文件由 scripts/generate-contributors.mjs 从 git 历史生成，请勿手改。
 // 展示名优先用 GitHub 用户名，没有 GitHub 身份时用提交者名字。
-// 以 fork 起点（"initialize SDCL fork based on SJMCL"）为界切成两组。
+// 仅统计 fork 起点之后的提交（SDCL 自有贡献者），不含上游 SJMCL 作者。
 
 export interface Contributor {
   /** 展示名（GitHub 用户名或提交者名字） */
@@ -185,11 +176,7 @@ export interface Contributor {
   commits: number;
 }
 
-/** fork 之后为 SDCL 提交过的人 */
-export const SDCL_CONTRIBUTORS: Contributor[] = ${JSON.stringify(sdclRows, null, 2)};
-
-/** fork 之前的上游 SJMCL 作者（当前界面不展示，保留以备恢复分组显示） */
-export const SJMCL_CONTRIBUTORS: Contributor[] = ${JSON.stringify(sjmclRows, null, 2)};
+export const SDCL_CONTRIBUTORS: Contributor[] = ${JSON.stringify(rows, null, 2)};
 `;
 
 const outDir = join(process.cwd(), "src", "data");

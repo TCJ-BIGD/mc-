@@ -205,47 +205,6 @@ const AboutSettingsPage = () => {
       }),
     },
     {
-      // 两级抽屉：一级「开发者名单」→ 二级按来源分组的贡献者
-      title: t("AboutSettingsPage.about.settings.contributors.title"),
-      isAccordion: true,
-      initialIsOpen: false,
-      items: [
-        <OptionItemGroup
-          key="sdcl"
-          title={t("AboutSettingsPage.about.settings.contributors.sdcl")}
-          isAccordion
-          pl={3}
-          withInCard={false}
-          withDivider={false}
-          items={[
-            <ContributorTags
-              key="sdcl-tags"
-              contributors={SDCL_CONTRIBUTORS}
-              colorScheme={primaryColor}
-            />,
-          ]}
-        />,
-        // 上游 SJMCL 作者（SJMCL_CONTRIBUTORS）当前不在界面展示：GPLv3 与
-        // LICENSE.EXTRA 只要求「关于 → 法律信息」保留基于 SJMCL 的声明与原仓库
-        // 链接，不要求逐人署名。若要恢复该分组，解注释下面一项并从
-        // "@/data/contributors" 一并导入 SJMCL_CONTRIBUTORS。
-        // <OptionItemGroup
-        //   key="sjmcl"
-        //   title={t("AboutSettingsPage.about.settings.contributors.sjmcl")}
-        //   isAccordion
-        //   withInCard={false}
-        //   withDivider={false}
-        //   items={[
-        //     <ContributorTags
-        //       key="sjmcl-tags"
-        //       contributors={SJMCL_CONTRIBUTORS}
-        //       colorScheme={primaryColor}
-        //     />,
-        //   ]}
-        // />,
-      ],
-    },
-    {
       title: t("AboutSettingsPage.legalInfo.title"),
       items: [
         {
@@ -294,6 +253,22 @@ const AboutSettingsPage = () => {
             />
           ),
         },
+      ],
+    },
+    {
+      // 名单放最后一级抽屉。只列 SDCL 自有贡献者：GPLv3 与 LICENSE.EXTRA 只要求
+      // 关于页保留「基于 SJMCL」声明与原仓库链接（见上方法律信息），不要求逐人
+      // 署名上游作者，故不再列 SJMCL 贡献者。
+      title: t("AboutSettingsPage.about.settings.contributors.title"),
+      description: t("AboutSettingsPage.about.settings.contributors.sdcl"),
+      isAccordion: true,
+      initialIsOpen: false,
+      items: [
+        <ContributorTags
+          key="contributors"
+          contributors={SDCL_CONTRIBUTORS}
+          colorScheme={primaryColor}
+        />,
       ],
     },
   ];

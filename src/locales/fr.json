@@ -16,8 +16,7 @@
         },
         "contributors": {
           "title": "Liste des développeurs",
-          "sdcl": "Contributeurs de SDCL",
-          "sjmcl": "Contributeurs de SJMCL"
+          "sdcl": "Contributeurs de SDCL"
         },
         "sourceCode": {
           "title": "Voir le code source sur GitHub"
