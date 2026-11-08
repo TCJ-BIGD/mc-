@@ -46,6 +46,20 @@ interface MainLayoutProps {
 // is that settings rows drop their own card frames (see card.module.css).
 const isSettingsRoute = (pathname: string) => pathname.startsWith("/settings");
 
+// The cold-boot logo is an introduction, not a loading screen: it is shown
+// once on the very first launch and never again. The flag is written only after
+// `onComplete` fires, so closing the window mid-animation still lets the user
+// watch the full sequence next time.
+const BOOT_ANIMATION_PLAYED_KEY = "sdcl.bootAnimationPlayed";
+
+// Dev-only escape hatch (?splash=1) to inspect the intro in a browser. It must
+// not consume the first-launch flag, otherwise a release build sharing the
+// same WebView profile would skip its own introduction.
+const isSplashPreview = () =>
+  isDev &&
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).has("splash");
+
 const MainLayout = ({ children }: MainLayoutProps) => {
   const router = useRouter();
   const isStandAlone = router.pathname.startsWith("/standalone");
@@ -79,17 +93,41 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     "ssr"
   );
 
+  // "pending" is the shared server/hydration state (a plain light screen, no
+  // animation). After hydration it becomes "play" (first launch) or "done"
+  // (already seen). "play" is left ONLY through BootLogo's onComplete, so the
+  // 4.2s choreography always finishes — backend config arriving early no
+  // longer cuts the intro short, and a config that never arrives no longer
+  // traps the UI behind the splash.
+  const [bootPhase, setBootPhase] = useState<"pending" | "play" | "done">(
+    "pending"
+  );
+
   useEffect(() => {
     setClientEnv(isTauri() ? "tauri" : "browser");
+    if (isSplashPreview()) {
+      setBootPhase("play");
+      return;
+    }
+    let played = false;
+    try {
+      played = window.localStorage.getItem(BOOT_ANIMATION_PLAYED_KEY) === "1";
+    } catch {
+      // storage unavailable → show the introduction once more
+    }
+    setBootPhase(played ? "done" : "play");
   }, []);
 
-  // Hard ceiling for the cold-boot splash. `config.mocked` only clears when the
-  // backend config arrives; if that invoke fails (first install, backend not
-  // ready yet) it stays true forever and the full-screen BootLogo would trap
-  // the UI. BootLogo already fires onComplete after its animation, so use it to
-  // hand off to the app with the built-in defaultConfig instead.
-  const [bootFinished, setBootFinished] = useState(false);
-  const handleBootComplete = useCallback(() => setBootFinished(true), []);
+  const handleBootComplete = useCallback(() => {
+    if (!isSplashPreview()) {
+      try {
+        window.localStorage.setItem(BOOT_ANIMATION_PLAYED_KEY, "1");
+      } catch {
+        // ignore: the intro may replay if storage stays unavailable
+      }
+    }
+    setBootPhase("done");
+  }, []);
 
   const {
     isOpen: isWelcomeAndTermsModalOpen,
@@ -158,6 +196,10 @@ const MainLayout = ({ children }: MainLayoutProps) => {
 
   useEffect(() => {
     if (config.mocked || isStandAlone || isStartupFlowStarted.current) return;
+    // On the first launch let the intro finish before the welcome/terms modal
+    // (or the abnormal-exit prompt) pops on top of the animation. The effect
+    // re-runs when bootPhase flips to "done" and then starts the flow once.
+    if (bootPhase === "play") return;
     isStartupFlowStarted.current = true;
 
     // update `last_run_exited_normally` to false, will be updated when this run ends with normal exit.
@@ -190,6 +232,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     handleStartup();
   }, [
     config.mocked,
+    bootPhase,
     config.runCount,
     config.lastRunExitedNormally,
     config.basicInfo.isExePathAvailable,
@@ -269,24 +312,28 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     );
   }
 
-  // In the real Tauri shell, `config.mocked` stays true only until the backend
-  // config arrives; show the branded splash meanwhile. In a plain-browser
-  // preview there is no backend to load config from, so we render the full UI
-  // with the built-in `defaultConfig` instead of spinning forever.
-  // The first pass (server + hydration) renders the same splash on both sides.
-  // `devSplashPreview` is a dev-only escape hatch (?splash=1) so the splash can
-  // be inspected in a browser where the gate below would never fire.
-  const devSplashPreview =
-    isDev &&
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).has("splash");
+  // Server + hydration: both sides render the same plain light screen (the
+  // inline <html> background in _document.tsx already paints it before any CSS
+  // arrives). Repeat launches therefore never show the intro — not even for a
+  // single frame — and there is no hydration mismatch.
+  if (clientEnv === "ssr" || bootPhase === "pending") {
+    return (
+      <div
+        aria-hidden="true"
+        data-sdcl-boot-placeholder=""
+        style={{
+          position: "fixed",
+          inset: 0,
+          backgroundColor: "#eef2f7",
+        }}
+      />
+    );
+  }
 
-  // First pass (server + hydration) always renders the splash so both sides
-  // agree. The real environment is resolved in an effect, after hydration.
-  if (clientEnv === "ssr") return <BootLogo />;
-  if (clientEnv === "tauri" && config.mocked && !bootFinished)
-    return <BootLogo onComplete={handleBootComplete} />;
-  if (devSplashPreview) return <BootLogo />;
+  // First launch only (or ?splash=1 in dev): play the FULL 4.2s sequence.
+  // onComplete is the sole exit, so an early backend config cannot cut the
+  // intro short and a config that never arrives cannot trap the UI behind it.
+  if (bootPhase === "play") return <BootLogo onComplete={handleBootComplete} />;
 
   return (
     <Flex
