@@ -32,7 +32,6 @@ import {
   LuSettings,
   LuSquareLibrary,
   LuTrash2,
-  LuX,
 } from "react-icons/lu";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import Empty from "@/components/common/empty";
@@ -102,7 +101,7 @@ const DownloadTasksView = () => {
   const {
     tasks,
     handleScheduleProgressiveTaskGroup,
-    handleCancelProgressiveTaskGroup,
+    handleDeleteProgressiveTaskGroup,
     handleStopProgressiveTaskGroup,
     handleResumeProgressiveTaskGroup,
     handleClearHistoryTaskGroups,
@@ -476,24 +475,19 @@ const DownloadTasksView = () => {
                           </Tooltip>
                         )}
 
-                        {group.status !== GTaskEventStatusEnums.Cancelled &&
-                          group.status !== GTaskEventStatusEnums.Completed && (
-                            <Tooltip label={t("General.cancel")}>
-                              <IconButton
-                                aria-label={t("General.cancel")}
-                                icon={<LuX />}
-                                size="xs"
-                                fontSize="sm"
-                                h={21}
-                                variant="ghost"
-                                onClick={() =>
-                                  handleCancelProgressiveTaskGroup(
-                                    group.taskGroup
-                                  )
-                                }
-                              />
-                            </Tooltip>
-                          )}
+                        <Tooltip label={t("General.delete")}>
+                          <IconButton
+                            aria-label={t("General.delete")}
+                            icon={<LuTrash2 />}
+                            size="xs"
+                            fontSize="sm"
+                            h={21}
+                            variant="ghost"
+                            onClick={() =>
+                              handleDeleteProgressiveTaskGroup(group.taskGroup)
+                            }
+                          />
+                        </Tooltip>
 
                         <IconButton
                           aria-label={t("DownloadTasksPage.button.expand")}

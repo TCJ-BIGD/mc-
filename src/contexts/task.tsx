@@ -49,6 +49,7 @@ interface TaskContextType {
     params: TaskParam[]
   ) => void;
   handleCancelProgressiveTaskGroup: (taskGroup: string) => void;
+  handleDeleteProgressiveTaskGroup: (taskGroup: string) => void;
   handleStopProgressiveTaskGroup: (taskGroup: string) => void;
   handleResumeProgressiveTaskGroup: (taskGroup: string) => void;
   handleClearHistoryTaskGroups: () => void;
@@ -270,6 +271,9 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
   // single tick so N events cost one render.
   const pendingStatusRef = useRef<PTaskEventPayload[]>([]);
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Groups the user explicitly deleted. Late IPC events (progress ticks, the
+  // trailing group-level Cancelled notification) must not recreate the row.
+  const removedGroupsRef = useRef<Set<string>>(new Set());
 
   const flushProgress = useCallback(() => {
     if (flushTimerRef.current !== null) {
@@ -335,12 +339,56 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     }, PROGRESS_FLUSH_MS);
   }, [flushProgress]);
 
+  // Remove one task group from the list. A running/paused group has to be
+  // cancelled first: `delete_progressive_task_group` deliberately refuses
+  // active groups, and cancelling aborts all pending downloads at the backend.
+  // Cancelled / completed / failed groups are already inactive, so only their
+  // backend record needs to be dropped. Neither path touches files on disk.
+  const handleDeleteProgressiveTaskGroup = useCallback(
+    (taskGroup: string) => {
+      const group = tasks.find((g) => g.taskGroup === taskGroup);
+      const isActive =
+        group?.status === GTaskEventStatusEnums.Started ||
+        group?.status === GTaskEventStatusEnums.Stopped;
+
+      removedGroupsRef.current.add(taskGroup);
+      for (const [id, queued] of pendingProgressRef.current) {
+        if (queued.taskGroup === taskGroup)
+          pendingProgressRef.current.delete(id);
+      }
+      pendingStatusRef.current = pendingStatusRef.current.filter(
+        (queued) => queued.taskGroup !== taskGroup
+      );
+      setTasks((prev) => prev.filter((g) => g.taskGroup !== taskGroup));
+
+      const request = isActive
+        ? TaskService.cancelProgressiveTaskGroup(taskGroup)
+        : TaskService.deleteProgressiveTaskGroup(taskGroup);
+      request.then((response) => {
+        if (response.status !== "success") {
+          toast({
+            title: response.message,
+            description: response.details,
+            status: "error",
+          });
+        }
+      });
+
+      // A cancelled group emits at most one trailing event; the guard can then
+      // go away so the set does not grow with every deleted history entry.
+      setTimeout(() => removedGroupsRef.current.delete(taskGroup), 2000);
+    },
+    [tasks, toast]
+  );
+
   useEffect(() => {
     // Applies a single status event. Kept as its own function so a burst of them
     // (cancelling a group with hundreds of tasks) can be drained inside one
     // timer tick, where React batches the updates into a single render.
     const applyTaskEvent = (payload: PTaskEventPayload) => {
       setTasks((prevTasks) => {
+        // A deleted group must not be revived by a queued per-task event.
+        if (removedGroupsRef.current.has(payload.taskGroup)) return prevTasks;
         const group = prevTasks?.find((t) => t.taskGroup === payload.taskGroup);
 
         // Once a group is cancelled, discard leftover per-task events. Late
@@ -513,6 +561,13 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     const unlisten = TaskService.onTaskGroupUpdate(
       (payload: GTaskEventPayload) => {
         logger.info(`Received task group update: ${payload.event}`);
+        // Swallow the trailing Cancelled notification for a deleted group,
+        // including its toast, so "delete" never reports "cancelled".
+        if (removedGroupsRef.current.has(payload.taskGroup)) {
+          if (payload.event === GTaskEventStatusEnums.Cancelled)
+            removedGroupsRef.current.delete(payload.taskGroup);
+          return;
+        }
         if (payload.event === GTaskEventStatusEnums.Cancelled) {
           // The backend now emits only one group event for a cancel. Drop
           // anything still queued for this group so late per-task events
@@ -831,6 +886,7 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
       generalPercent,
       handleScheduleProgressiveTaskGroup,
       handleCancelProgressiveTaskGroup,
+      handleDeleteProgressiveTaskGroup,
       handleStopProgressiveTaskGroup,
       handleResumeProgressiveTaskGroup,
       handleClearHistoryTaskGroups,
@@ -840,6 +896,7 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
       generalPercent,
       handleScheduleProgressiveTaskGroup,
       handleCancelProgressiveTaskGroup,
+      handleDeleteProgressiveTaskGroup,
       handleStopProgressiveTaskGroup,
       handleResumeProgressiveTaskGroup,
       handleClearHistoryTaskGroups,
