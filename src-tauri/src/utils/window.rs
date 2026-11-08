@@ -110,32 +110,39 @@ pub async fn create_webview_window(
 /// # Errors
 ///
 /// Returns an error if the window cannot be created.
+/// Applies the full-bleed (custom overlaid titlebar) settings to a window
+/// config. Split out of the constructor so the platform decisions can be
+/// asserted by unit tests without starting a Tauri runtime.
+fn apply_custom_overlaid(config: &mut WindowConfig) {
+  config.min_width.get_or_insert(800.0);
+  config.min_height.get_or_insert(550.0);
+
+  #[cfg(not(target_os = "macos"))]
+  {
+    config.decorations = false;
+  }
+
+  #[cfg(target_os = "linux")]
+  {
+    config.transparent = true;
+  }
+
+  #[cfg(target_os = "macos")]
+  {
+    config.decorations = true;
+    config.title_bar_style = TitleBarStyle::Overlay;
+    config.hidden_title = true;
+    config.traffic_light_position = Some(LogicalPosition { x: 10.0, y: 12.0 });
+  }
+}
+
 pub async fn create_webview_window_with_config(
   app: &AppHandle,
   mut config: WindowConfig,
   custom_overlaid: bool,
 ) -> SJMCLResult<WebviewWindow> {
   if custom_overlaid {
-    config.min_width.get_or_insert(800.0);
-    config.min_height.get_or_insert(550.0);
-
-    #[cfg(not(target_os = "macos"))]
-    {
-      config.decorations = false;
-    }
-
-    #[cfg(target_os = "linux")]
-    {
-      config.transparent = true;
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-      config.decorations = true;
-      config.title_bar_style = TitleBarStyle::Overlay;
-      config.hidden_title = true;
-      config.traffic_light_position = Some(LogicalPosition { x: 10.0, y: 12.0 });
-    }
+    apply_custom_overlaid(&mut config);
   }
 
   #[allow(unused_variables)]
@@ -157,26 +164,40 @@ pub async fn create_webview_window_with_config(
 /// translucent taskbar showing through them. Ask DWM to keep the window square
 /// instead. The attribute is ignored on pre-Windows-11 builds, so this is a
 /// no-op there.
+/// DWMWA_WINDOW_CORNER_PREFERENCE — only honoured on Windows 11 build 22000+.
+#[cfg(target_os = "windows")]
+const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
+/// DWMWCP_DONOTROUND — keep the window square instead of rounding it.
+#[cfg(target_os = "windows")]
+const DWMWCP_DONOTROUND: u32 = 1;
+
+/// The exact (attribute, value, byte-length) triple handed to
+/// `DwmSetWindowAttribute`. Kept pure so the square-corner contract is
+/// testable without creating a real window / HWND.
+#[cfg(target_os = "windows")]
+fn corner_preference_payload() -> (u32, u32, u32) {
+  (
+    DWMWA_WINDOW_CORNER_PREFERENCE,
+    DWMWCP_DONOTROUND,
+    std::mem::size_of::<u32>() as u32,
+  )
+}
+
 #[cfg(target_os = "windows")]
 pub fn disable_rounded_corners(window: &WebviewWindow) {
   use winapi::shared::minwindef::DWORD;
   use winapi::shared::windef::HWND;
   use winapi::um::dwmapi::DwmSetWindowAttribute;
 
-  // DWMWA_WINDOW_CORNER_PREFERENCE = 33 (Windows 11 build 22000+)
-  // DWMWCP_DONOTROUND = 1
-  const DWMWA_WINDOW_CORNER_PREFERENCE: DWORD = 33;
-  const DWMWCP_DONOTROUND: DWORD = 1;
-
+  let (attribute, preference, size) = corner_preference_payload();
   if let Ok(hwnd) = window.hwnd() {
     let hwnd = hwnd.0 as HWND;
-    let preference: DWORD = DWMWCP_DONOTROUND;
     unsafe {
       DwmSetWindowAttribute(
         hwnd,
-        DWMWA_WINDOW_CORNER_PREFERENCE,
+        attribute as DWORD,
         &preference as *const DWORD as *const winapi::ctypes::c_void,
-        std::mem::size_of::<DWORD>() as DWORD,
+        size as DWORD,
       );
     }
   }
@@ -202,3 +223,43 @@ pub fn disable_rounded_corners(window: &WebviewWindow) {
 
 //   Ok(window)
 // }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn custom_overlaid_fills_minimum_size_but_keeps_explicit_values() {
+    let mut cfg = WindowConfig::default();
+    apply_custom_overlaid(&mut cfg);
+    assert_eq!(cfg.min_width, Some(800.0));
+    assert_eq!(cfg.min_height, Some(550.0));
+
+    let mut explicit = WindowConfig::default();
+    explicit.min_width = Some(1024.0);
+    explicit.min_height = Some(768.0);
+    apply_custom_overlaid(&mut explicit);
+    assert_eq!(explicit.min_width, Some(1024.0));
+    assert_eq!(explicit.min_height, Some(768.0));
+  }
+
+  #[cfg(not(target_os = "macos"))]
+  #[test]
+  fn full_bleed_window_has_no_native_decorations() {
+    let mut cfg = WindowConfig::default();
+    apply_custom_overlaid(&mut cfg);
+    assert!(
+      !cfg.decorations,
+      "rounded corners only show through on undecorated full-bleed windows"
+    );
+  }
+
+  #[cfg(target_os = "windows")]
+  #[test]
+  fn dwm_payload_requests_square_corners() {
+    let (attribute, preference, size) = corner_preference_payload();
+    assert_eq!(attribute, 33, "DWMWA_WINDOW_CORNER_PREFERENCE");
+    assert_eq!(preference, 1, "DWMWCP_DONOTROUND");
+    assert_eq!(size, 4, "a DWORD is 4 bytes");
+  }
+}

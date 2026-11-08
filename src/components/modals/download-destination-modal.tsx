@@ -27,6 +27,12 @@ import { InstanceSubdirType } from "@/enums/instance";
 import { OtherResourceType } from "@/enums/resource";
 import { InstanceSummary } from "@/models/instance/misc";
 import { InstanceService } from "@/services/instance";
+import {
+  canConfirm as canConfirmDest,
+  destinationForConfirm,
+  readStored,
+  writeStored,
+} from "@/utils/download-destination";
 import { addModLibraryFolder } from "@/utils/mod-library";
 
 interface DownloadDestinationModalProps {
@@ -39,37 +45,6 @@ interface DownloadDestinationModalProps {
   fileName: string;
   instances: InstanceSummary[];
 }
-
-interface StoredDest {
-  kind: "instance" | "custom";
-  id?: string;
-  path: string;
-}
-
-const storageKey = (resourceType: OtherResourceType) =>
-  `sdcl.downloadDest.${resourceType}`;
-
-const readStored = (resourceType: OtherResourceType): StoredDest | null => {
-  try {
-    const raw = localStorage.getItem(storageKey(resourceType));
-    return raw ? (JSON.parse(raw) as StoredDest) : null;
-  } catch {
-    return null;
-  }
-};
-
-const writeStored = (
-  resourceType: OtherResourceType,
-  dest: StoredDest | null
-) => {
-  try {
-    if (dest)
-      localStorage.setItem(storageKey(resourceType), JSON.stringify(dest));
-    else localStorage.removeItem(storageKey(resourceType));
-  } catch {
-    /* 隐私模式下 localStorage 可能不可用，忽略 */
-  }
-};
 
 const DownloadDestinationModal: React.FC<DownloadDestinationModalProps> = ({
   isOpen,
@@ -152,28 +127,29 @@ const DownloadDestinationModal: React.FC<DownloadDestinationModalProps> = ({
     }
   };
 
-  const canConfirm =
-    mode === "instance"
-      ? !!selectedInstanceId && !!instanceSubdir
-      : !!customDir;
+  const canConfirm = canConfirmDest(
+    mode,
+    selectedInstanceId,
+    instanceSubdir,
+    customDir
+  );
 
   const handleConfirm = () => {
-    const dir = mode === "instance" ? instanceSubdir : customDir;
-    if (!dir) return;
-    if (remember) {
-      writeStored(resourceType, {
-        kind: mode,
-        id: mode === "instance" ? selectedInstanceId : undefined,
-        path: dir,
-      });
-    } else {
-      writeStored(resourceType, null);
-    }
+    const decision = destinationForConfirm(
+      mode,
+      selectedInstanceId,
+      instanceSubdir,
+      customDir,
+      remember,
+      resourceType
+    );
+    if (!decision) return;
+    writeStored(resourceType, decision.stored);
     // 记录用户下载 mod 的自定义文件夹，让模组箱能持续追踪这些 mod
-    if (mode === "custom" && resourceType === OtherResourceType.Mod) {
-      addModLibraryFolder(dir);
+    if (decision.trackModLibrary) {
+      addModLibraryFolder(decision.dir);
     }
-    onConfirm(dir);
+    onConfirm(decision.dir);
   };
 
   return (

@@ -144,6 +144,9 @@ importers:
       lint-staged:
         specifier: ^15.2.10
         version: 15.5.2(supports-color@7.2.0)
+      playwright-core:
+        specifier: ^1.65.0
+        version: 1.65.0
       prettier:
         specifier: ^3.4.1
         version: 3.8.4
@@ -2656,6 +2659,11 @@ packages:
   pidtree@0.6.1:
     resolution: {integrity: sha512-e0F9AOF1JMrCfBsyJOwU9lNvQ0WtXTq0j/4jk0BQ5JSI9VAybPXmDpPRw/2FQ3e5d3ZFN1mLh7jW99m/jjaptw==}
     engines: {node: '>=0.10'}
+    hasBin: true
+
+  playwright-core@1.65.0:
+    resolution: {integrity: sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA==}
+    engines: {node: '>=20'}
     hasBin: true
 
   possible-typed-array-names@1.1.0:
@@ -6077,6 +6085,8 @@ snapshots:
   picomatch@4.0.4: {}
 
   pidtree@0.6.1: {}
+
+  playwright-core@1.65.0: {}
 
   possible-typed-array-names@1.1.0: {}
 

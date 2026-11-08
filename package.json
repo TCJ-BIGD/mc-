@@ -18,7 +18,10 @@
     "locale": "node scripts/locale/index.js",
     "clean": "node scripts/clean/index.js",
     "clean:all": "node scripts/clean/index.js --all",
-    "clean:dry": "node scripts/clean/index.js --dry-run"
+    "clean:dry": "node scripts/clean/index.js --dry-run",
+    "test": "node scripts/test/run.mjs",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
+    "test:e2e": "node scripts/e2e/smoke.mjs"
   },
   "lint-staged": {
     "src/**/*.{js,jsx,ts,tsx}": [
@@ -82,6 +85,7 @@
     "eslint-plugin-unused-imports": "^4.1.4",
     "husky": "^9.1.7",
     "lint-staged": "^15.2.10",
+    "playwright-core": "^1.65.0",
     "prettier": "^3.4.1",
     "typescript": "^5"
   },
