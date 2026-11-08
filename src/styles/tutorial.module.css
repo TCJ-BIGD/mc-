@@ -470,20 +470,6 @@
   margin-bottom: 14px;
 }
 
-/* 正文标题与段落 */
-.mcHeading {
-  font-size: 15px;
-  font-weight: 700;
-  color: #8c3b25;
-  margin-bottom: 6px;
-  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
-}
-.mcParagraph {
-  font-size: 13.5px;
-  line-height: 1.78;
-  margin-bottom: 13px;
-}
-
 /* 翻页控件：仿 MC 灰石按钮 */
 .mcControls {
   display: flex;
@@ -634,106 +620,12 @@
   object-fit: cover;
   border-radius: 2px;
 }
-.mcFigCaption {
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: #6b5233;
-  text-align: center;
-  padding: 5px 2px 1px;
-}
-
-/* ---------- 图文手册：红圈标注 / 编号附注 / 点图放大 ---------- */
-/* 截图统一是 16:10，与 .mcFigureImg 的 aspect-ratio 一致；圈注坐标按图片
-   宽高的百分比定位，缩略图与放大图共用一份数据，永远对准同一个控件。 */
+/* ---------- 纯图片手册：截图已烘焙好红圈与附注，前端只负责点图放大 ---------- */
+/* 截图统一是 16:10，与 .mcFigureImg 的 aspect-ratio 一致。 */
 .figureWrap {
   position: relative;
   cursor: zoom-in;
   line-height: 0;
-}
-
-.markGroup {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  /* 书页缩略图只有约 300px 宽，小控件圈会缩到二十几像素，给个下限 */
-  min-width: 26px;
-  min-height: 22px;
-}
-
-.redMark {
-  position: absolute;
-  inset: 0;
-  border: 2.5px solid #e0342b;
-  border-radius: 48% 52% 50% 47% / 52% 47% 53% 48%;
-  transform: rotate(-1.5deg);
-  box-shadow:
-    0 0 0 2px rgba(255, 255, 255, 0.62),
-    0 1px 4px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.3);
-}
-
-.markBadge {
-  position: absolute;
-  top: -9px;
-  left: -9px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 3px;
-  border-radius: 999px;
-  background: #c62a20;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 17px;
-  text-align: center;
-  box-shadow:
-    0 0 0 2px #ffffff,
-    0 1px 3px rgba(0, 0, 0, 0.4);
-}
-
-.markGroupLarge .redMark {
-  border-width: 4px;
-}
-
-.markGroupLarge .markBadge {
-  min-width: 26px;
-  height: 26px;
-  line-height: 26px;
-  font-size: 15px;
-  top: -14px;
-  left: -14px;
-}
-
-.noteList {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-top: 5px;
-}
-
-.noteItem {
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.noteNum {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  border-radius: 50%;
-  background: #8c3b25;
-  color: #fff8e7;
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 16px;
-  text-align: center;
-}
-
-.noteText {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: #4a3520;
 }
 
 .zoomOverlay {

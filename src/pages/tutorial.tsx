@@ -27,9 +27,7 @@ import { useToast as useAppToast } from "@/contexts/toast";
 import {
   BOOKS_REPO_URL,
   BookContent,
-  BookMark,
   BookMeta,
-  BookNote,
   isBookUpdated,
   loadBookContent,
   loadLibrary,
@@ -39,14 +37,9 @@ import {
 } from "@/services/tutorial";
 import styles from "@/styles/tutorial.module.css";
 
-/** 一「纸」内容：可选小节标题 + 正文段落 + 可选插图 */
+/** 一「纸」内容：纯图片手册，每页就是一张已烘焙好红圈与附注的截图 */
 interface BookBlock {
-  h?: string;
-  p: string;
   img?: string;
-  imgCaption?: string;
-  marks?: BookMark[];
-  notes?: BookNote[];
 }
 
 /** 目录条目：章节名 + 起始页码（1 起算，含目录页自身） */
@@ -57,33 +50,17 @@ interface TocEntry {
 
 /**
  * 把一本书的内容拆成 MC 书页，并在最前面插入目录页：
- * 目录 → 导语 → 每个小节（含插图）→ 结语，一页只讲一件事，
- * 双页展开时左右各呈现一页。
+ * 目录 → 每个小节（整张烘焙好的截图）→ 双页展开时左右各呈现一页。
+ * 截图上的红圈与附注已烘焙进图片本身，前端不再做任何矢量叠加。
  */
 const buildPages = (
   book: BookMeta,
   content: BookContent
 ): { blocks?: BookBlock[]; toc?: TocEntry[] }[] => {
   const sections: { blocks: BookBlock[]; name?: string }[] = [];
-  if (content.intro)
-    sections.push({ blocks: [{ p: content.intro }], name: "写在前面" });
   (content.steps ?? []).forEach((s) =>
-    sections.push({
-      blocks: [
-        {
-          h: s.h,
-          p: s.p,
-          img: s.img,
-          imgCaption: s.imgCaption,
-          marks: s.marks,
-          notes: s.notes,
-        },
-      ],
-      name: s.h,
-    })
+    sections.push({ blocks: [{ img: s.img }], name: s.h })
   );
-  if (content.outro)
-    sections.push({ blocks: [{ p: content.outro }], name: "结语" });
 
   // 目录页自己占第 1 页，正文从第 2 页开始
   const toc: TocEntry[] = sections.map((s, i) => ({
@@ -93,36 +70,6 @@ const buildPages = (
 
   return [{ toc }, ...sections.map((s) => ({ blocks: s.blocks }))];
 };
-
-/**
- * 截图上的手绘红圈 + 编号徽章。坐标全部是图片宽/高的百分比，所以书页里的
- * 缩略图与点开后的大图共用同一份数据，缩放时永远对准同一个控件。
- */
-const MarkLayer = ({
-  marks,
-  large,
-}: {
-  marks?: BookMark[];
-  large?: boolean;
-}) => (
-  <>
-    {(marks ?? []).map((m) => (
-      <Box
-        key={m.n}
-        className={`${styles.markGroup} ${large ? styles.markGroupLarge : ""}`}
-        style={{
-          left: `${m.x - m.w / 2}%`,
-          top: `${m.y - m.h / 2}%`,
-          width: `${m.w}%`,
-          height: `${m.h}%`,
-        }}
-      >
-        <Box className={styles.redMark} />
-        <Text className={styles.markBadge}>{m.n}</Text>
-      </Box>
-    ))}
-  </>
-);
 
 /** 一页羊皮纸：缝线 / 花纹角饰、右上角页码、目录或正文 */
 const BookPage = ({
@@ -140,7 +87,7 @@ const BookPage = ({
   bookTitle?: string;
   right?: boolean;
   onJump?: (page: number) => void;
-  onZoom?: (src: string, marks?: BookMark[], caption?: string) => void;
+  onZoom?: (src: string) => void;
 }) => (
   <Box className={`${styles.mcPage} ${right ? styles.mcPageRight : ""}`}>
     {/* 左缘缝线：只有左页缝，右页留出装订位 */}
@@ -182,11 +129,9 @@ const BookPage = ({
       </>
     )}
 
-    {/* 正文页 */}
+    {/* 正文页：纯图片，红圈与附注已烘焙在图里 */}
     {page?.blocks?.map((b, i) => (
       <Box key={i}>
-        {b.h && <Text className={styles.mcChapterTitle}>{b.h}</Text>}
-        <Text className={styles.mcParagraph}>{b.p}</Text>
         {b.img && (
           <Box className={styles.mcFigure}>
             <Box
@@ -194,35 +139,17 @@ const BookPage = ({
               role="button"
               tabIndex={0}
               aria-label="放大查看插图"
-              onClick={() => b.img && onZoom?.(b.img, b.marks, b.imgCaption)}
+              onClick={() => b.img && onZoom?.(b.img)}
               onKeyDown={(e) => {
                 if ((e.key === "Enter" || e.key === " ") && b.img) {
                   e.preventDefault();
-                  onZoom?.(b.img, b.marks, b.imgCaption);
+                  onZoom?.(b.img);
                 }
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={b.img}
-                alt={b.imgCaption ?? b.h ?? ""}
-                className={styles.mcFigureImg}
-              />
-              <MarkLayer marks={b.marks} />
+              <img src={b.img} alt="" className={styles.mcFigureImg} />
             </Box>
-          </Box>
-        )}
-        {b.imgCaption && (
-          <Text className={styles.mcFigCaption}>{b.imgCaption}</Text>
-        )}
-        {!!b.notes?.length && (
-          <Box className={styles.noteList}>
-            {b.notes.map((n) => (
-              <Flex key={n.n} className={styles.noteItem}>
-                <Box className={styles.noteNum}>{n.n}</Box>
-                <Text className={styles.noteText}>{n.text}</Text>
-              </Flex>
-            ))}
           </Box>
         )}
       </Box>
@@ -243,12 +170,8 @@ const TutorialPage = () => {
   const [activeContent, setActiveContent] = useState<BookContent | null>(null);
   /** 当前展开的是第几个「跨页」（一个跨页 = 左右两页） */
   const [spread, setSpread] = useState(0);
-  /** 点插图看大图：书页缩略图只有约 300px 宽，不放大看不清界面文字 */
-  const [zoom, setZoom] = useState<{
-    src: string;
-    marks?: BookMark[];
-    caption?: string;
-  } | null>(null);
+  /** 点插图看大图：书页缩略图较窄，点开才能看清界面文字与红圈 */
+  const [zoom, setZoom] = useState<{ src: string } | null>(null);
   const autoOpenedRef = useRef<string | null>(null);
 
   // 书架两级加载：先用本地（缓存/内置）即时渲染，零等待；
@@ -504,18 +427,14 @@ const TutorialPage = () => {
                   total={pages.length}
                   bookTitle={activeBook?.title}
                   onJump={jumpToPage}
-                  onZoom={(src, marks, caption) =>
-                    setZoom({ src, marks, caption })
-                  }
+                  onZoom={(src) => setZoom({ src })}
                 />
                 <BookPage
                   page={rightPage}
                   num={rightNum}
                   total={pages.length}
                   right
-                  onZoom={(src, marks, caption) =>
-                    setZoom({ src, marks, caption })
-                  }
+                  onZoom={(src) => setZoom({ src })}
                 />
               </Box>
               <Flex className={styles.mcControls}>
@@ -549,7 +468,7 @@ const TutorialPage = () => {
         </ModalContent>
       </Modal>
 
-      {/* 插图放大：书页缩略图太窄，点开才能看清界面文字与红圈 */}
+      {/* 插图放大：书页缩略图较窄，点开才能看清界面文字与红圈 */}
       {zoom && (
         <Portal>
           <Box className={styles.zoomOverlay} onClick={() => setZoom(null)}>
@@ -559,16 +478,9 @@ const TutorialPage = () => {
             >
               <Box className={styles.zoomFigure}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={zoom.src}
-                  alt={zoom.caption ?? "插图"}
-                  className={styles.zoomImg}
-                />
-                <MarkLayer marks={zoom.marks} large />
+                <img src={zoom.src} alt="插图" className={styles.zoomImg} />
               </Box>
-              <Text className={styles.zoomHint}>
-                {zoom.caption ? `${zoom.caption} · ` : ""}点击空白处关闭
-              </Text>
+              <Text className={styles.zoomHint}>点击空白处关闭</Text>
             </Box>
           </Box>
         </Portal>
