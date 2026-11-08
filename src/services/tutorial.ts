@@ -30,11 +30,35 @@ export interface BookManifest {
   books: BookMeta[];
 }
 
+/** 插图上的红色圈注：x/y 是圈心，w/h 是圈大小，单位都是图片宽/高的百分比 */
+export interface BookMark {
+  n: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** 与圈注编号一一对应的附注 */
+export interface BookNote {
+  n: number;
+  text: string;
+}
+
+export interface BookStep {
+  h: string;
+  p: string;
+  img?: string;
+  imgCaption?: string;
+  marks?: BookMark[];
+  notes?: BookNote[];
+}
+
 /** 一本书的正文（与内置 first-day.json 的结构一致） */
 export interface BookContent {
   id: string;
   intro?: string;
-  steps?: { h: string; p: string; img?: string; imgCaption?: string }[];
+  steps?: BookStep[];
   outro?: string;
 }
 
@@ -60,6 +84,26 @@ const fetchJson = async <T>(url: string, timeoutMs = 6000): Promise<T> => {
 };
 
 /**
+ * 远端仓库的 manifest 往往落后于启动器内置书库（新书随版本打包，但仓库
+ * 还没合入 PR）。用内置 manifest 补齐远端/缓存里缺的 id，保证《如何使用
+ * SDCL》这类内置书在任何网络状态下都出现在书架上。
+ */
+const mergeWithBundled = async (
+  manifest: BookManifest
+): Promise<BookManifest> => {
+  try {
+    const bundled = await fetchJson<BookManifest>("/books/manifest.json");
+    const ids = new Set(manifest.books.map((b) => b.id));
+    const extra = (bundled.books ?? []).filter((b) => !ids.has(b.id));
+    if (!extra.length) return manifest;
+    return { ...manifest, books: [...manifest.books, ...extra] };
+  } catch {
+    /* 内置 manifest 读不到就原样返回 */
+    return manifest;
+  }
+};
+
+/**
  * 拉取书籍目录：远端 manifest 优先（成功后写入本地缓存），
  * 失败时依次回退到上次缓存的 manifest、随启动器打包的内置 manifest。
  */
@@ -72,12 +116,13 @@ export const loadLibrary = async (): Promise<{
       `${REMOTE_BASE}/manifest.json`
     );
     if (remote?.books?.length) {
+      const manifest = await mergeWithBundled(remote);
       try {
-        localStorage.setItem(MANIFEST_CACHE_KEY, JSON.stringify(remote));
+        localStorage.setItem(MANIFEST_CACHE_KEY, JSON.stringify(manifest));
       } catch {
         /* 存储不可用不影响阅读 */
       }
-      return { manifest: remote, source: "remote" };
+      return { manifest, source: "remote" };
     }
   } catch {
     /* 离线或仓库未就绪，走回退 */
@@ -87,7 +132,11 @@ export const loadLibrary = async (): Promise<{
     const cached = localStorage.getItem(MANIFEST_CACHE_KEY);
     if (cached) {
       const parsed = JSON.parse(cached) as BookManifest;
-      if (parsed?.books?.length) return { manifest: parsed, source: "cache" };
+      if (parsed?.books?.length)
+        return {
+          manifest: await mergeWithBundled(parsed),
+          source: "cache",
+        };
     }
   } catch {
     /* 缓存损坏，当作没有 */
@@ -106,7 +155,7 @@ export const loadLocalLibrary = async (): Promise<BookManifest> => {
     const cached = localStorage.getItem(MANIFEST_CACHE_KEY);
     if (cached) {
       const parsed = JSON.parse(cached) as BookManifest;
-      if (parsed?.books?.length) return parsed;
+      if (parsed?.books?.length) return mergeWithBundled(parsed);
     }
   } catch {
     /* 缓存损坏，当作没有 */

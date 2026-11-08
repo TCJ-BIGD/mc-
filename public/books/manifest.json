@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "generatedAt": "2026-11-01T00:00:00+08:00",
+  "version": 2,
+  "generatedAt": "2026-11-08T00:00:00+08:00",
   "books": [
     {
       "id": "first-day",
@@ -14,14 +14,14 @@
       "author": "SDCL"
     },
     {
-      "id": "gather-craft",
-      "title": "采集与合成",
-      "color": "#b9742f",
-      "height": 177,
-      "status": "writing",
-      "progress": 40,
-      "version": 0,
-      "updatedAt": "2026-10-28",
+      "id": "sdcl-guide",
+      "title": "如何使用 SDCL",
+      "color": "#2f6fb5",
+      "height": 196,
+      "status": "available",
+      "progress": 100,
+      "version": 1,
+      "updatedAt": "2026-11-08",
       "author": "SDCL"
     },
     {

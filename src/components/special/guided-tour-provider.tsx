@@ -107,10 +107,12 @@ export const GuidedTourProvider: React.FC<TourProviderProps> = ({
 
   const STEPS: TourStep[] = [
     {
-      id: "head-navbar-tab-instances",
-      title: t("GuidedTourProvider.step1.title"),
+      // The old `head-navbar-tab-instances` id disappeared when the top tab
+      // bar became a side rail. Home is where you add your first instance.
+      id: "head-navbar-tab-home",
+      title: t("HeadNavBar.navList.home"),
       content: t("GuidedTourProvider.step1.content"),
-      placement: "bottom",
+      placement: "right",
     },
     {
       id: "head-navbar-tab-accounts",
@@ -189,6 +191,15 @@ export const GuidedTourProvider: React.FC<TourProviderProps> = ({
     const t = getTarget();
     if (!t) {
       if (holeRect !== null) setHoleRect(null);
+      // A stale target id must never trap the user under a bare dark mask with
+      // no card to click. Centre the guide card so skip/next stay reachable.
+      const modalW = contentRef.current?.offsetWidth ?? maxModalWidth;
+      const modalH = contentRef.current?.offsetHeight ?? 180;
+      setContentPos({
+        top: Math.max(8, (window.innerHeight - modalH) / 2),
+        left: Math.max(8, (window.innerWidth - modalW) / 2),
+        p: "bottom",
+      });
       return;
     }
 
@@ -345,7 +356,9 @@ export const GuidedTourProvider: React.FC<TourProviderProps> = ({
     [start, next, prev, close, isOpen, index]
   );
 
-  const showModal = Boolean(isOpen && current && holeRect);
+  // Render the card even when the target is missing — computeLayout() now
+  // centres it in that case, so the tour can always be dismissed.
+  const showModal = Boolean(isOpen && current);
 
   return (
     <TourContext.Provider value={ctx}>

@@ -17,8 +17,9 @@ import {
 } from "@chakra-ui/react";
 import { exit } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { useRouter } from "next/router";
 import { Trans, useTranslation } from "react-i18next";
-import { LuLanguages } from "react-icons/lu";
+import { LuBookOpen, LuLanguages } from "react-icons/lu";
 import LanguageMenu from "@/components/language-menu";
 import { useGuidedTour } from "@/components/special/guided-tour-provider";
 import { useLauncherConfig } from "@/contexts/config";
@@ -27,6 +28,7 @@ import { BuildType } from "@/enums/misc";
 const WelcomeAndTermsModal: React.FC<Omit<ModalProps, "children">> = ({
   ...props
 }) => {
+  const router = useRouter();
   const { t } = useTranslation();
   const { config, update } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
@@ -36,6 +38,13 @@ const WelcomeAndTermsModal: React.FC<Omit<ModalProps, "children">> = ({
     update("runCount", config.runCount + 1);
     props.onClose();
     startGuidedTour();
+  };
+
+  // Reading the illustrated guide is not accepting the terms, so runCount is
+  // intentionally left alone — the welcome dialog will show again next launch.
+  const handleOpenGuideBook = () => {
+    props.onClose();
+    void router.push("/tutorial?book=sdcl-guide");
   };
 
   // For non-release builds, use the build type as the version label for the warning alert.
@@ -137,9 +146,16 @@ const WelcomeAndTermsModal: React.FC<Omit<ModalProps, "children">> = ({
             <LuLanguages />
             <LanguageMenu placement="top" />
           </HStack>
-          <HStack spacing={3} ml="auto">
+          <HStack spacing={2} ml="auto">
             <Button variant="ghost" onClick={() => exit(0)}>
               {t("General.exit")}
+            </Button>
+            <Button
+              variant="outline"
+              leftIcon={<LuBookOpen />}
+              onClick={handleOpenGuideBook}
+            >
+              {t("WelcomeAndTermsModal.button.guideBook")}
             </Button>
             <Button colorScheme={primaryColor} onClick={handleAgree}>
               {t("WelcomeAndTermsModal.button.agree")}

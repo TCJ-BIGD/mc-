@@ -3207,7 +3207,8 @@
       "winArm64Notice": "SDCL は Windows on Arm プラットフォームに対応しました。<br/> <b>Qualcomm</b> プラットフォームをご利用の場合、ゲームを起動する前に <glpack>OpenGL 互換パック</glpack> のインストールが必要な場合があります。"
     },
     "button": {
-      "agree": "同意して続ける"
+      "agree": "同意して続ける",
+      "guideBook": "ガイドを読む"
     }
   },
   "WindowTitlebar": {

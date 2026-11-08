@@ -8,11 +8,13 @@ import {
   ModalCloseButton,
   ModalContent,
   ModalOverlay,
+  Portal,
   Text,
   Tooltip,
   useDisclosure,
 } from "@chakra-ui/react";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LuChevronLeft,
@@ -25,7 +27,9 @@ import { useToast as useAppToast } from "@/contexts/toast";
 import {
   BOOKS_REPO_URL,
   BookContent,
+  BookMark,
   BookMeta,
+  BookNote,
   isBookUpdated,
   loadBookContent,
   loadLibrary,
@@ -41,6 +45,8 @@ interface BookBlock {
   p: string;
   img?: string;
   imgCaption?: string;
+  marks?: BookMark[];
+  notes?: BookNote[];
 }
 
 /** 目录条目：章节名 + 起始页码（1 起算，含目录页自身） */
@@ -63,7 +69,16 @@ const buildPages = (
     sections.push({ blocks: [{ p: content.intro }], name: "写在前面" });
   (content.steps ?? []).forEach((s) =>
     sections.push({
-      blocks: [{ h: s.h, p: s.p, img: s.img, imgCaption: s.imgCaption }],
+      blocks: [
+        {
+          h: s.h,
+          p: s.p,
+          img: s.img,
+          imgCaption: s.imgCaption,
+          marks: s.marks,
+          notes: s.notes,
+        },
+      ],
       name: s.h,
     })
   );
@@ -79,6 +94,36 @@ const buildPages = (
   return [{ toc }, ...sections.map((s) => ({ blocks: s.blocks }))];
 };
 
+/**
+ * 截图上的手绘红圈 + 编号徽章。坐标全部是图片宽/高的百分比，所以书页里的
+ * 缩略图与点开后的大图共用同一份数据，缩放时永远对准同一个控件。
+ */
+const MarkLayer = ({
+  marks,
+  large,
+}: {
+  marks?: BookMark[];
+  large?: boolean;
+}) => (
+  <>
+    {(marks ?? []).map((m) => (
+      <Box
+        key={m.n}
+        className={`${styles.markGroup} ${large ? styles.markGroupLarge : ""}`}
+        style={{
+          left: `${m.x - m.w / 2}%`,
+          top: `${m.y - m.h / 2}%`,
+          width: `${m.w}%`,
+          height: `${m.h}%`,
+        }}
+      >
+        <Box className={styles.redMark} />
+        <Text className={styles.markBadge}>{m.n}</Text>
+      </Box>
+    ))}
+  </>
+);
+
 /** 一页羊皮纸：缝线 / 花纹角饰、右上角页码、目录或正文 */
 const BookPage = ({
   page,
@@ -87,6 +132,7 @@ const BookPage = ({
   bookTitle,
   right,
   onJump,
+  onZoom,
 }: {
   page: { blocks?: BookBlock[]; toc?: TocEntry[] } | undefined;
   num: number;
@@ -94,6 +140,7 @@ const BookPage = ({
   bookTitle?: string;
   right?: boolean;
   onJump?: (page: number) => void;
+  onZoom?: (src: string, marks?: BookMark[], caption?: string) => void;
 }) => (
   <Box className={`${styles.mcPage} ${right ? styles.mcPageRight : ""}`}>
     {/* 左缘缝线：只有左页缝，右页留出装订位 */}
@@ -142,16 +189,41 @@ const BookPage = ({
         <Text className={styles.mcParagraph}>{b.p}</Text>
         {b.img && (
           <Box className={styles.mcFigure}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={b.img}
-              alt={b.imgCaption ?? b.h ?? ""}
-              className={styles.mcFigureImg}
-            />
+            <Box
+              className={styles.figureWrap}
+              role="button"
+              tabIndex={0}
+              aria-label="放大查看插图"
+              onClick={() => b.img && onZoom?.(b.img, b.marks, b.imgCaption)}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && b.img) {
+                  e.preventDefault();
+                  onZoom?.(b.img, b.marks, b.imgCaption);
+                }
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={b.img}
+                alt={b.imgCaption ?? b.h ?? ""}
+                className={styles.mcFigureImg}
+              />
+              <MarkLayer marks={b.marks} />
+            </Box>
           </Box>
         )}
         {b.imgCaption && (
           <Text className={styles.mcFigCaption}>{b.imgCaption}</Text>
+        )}
+        {!!b.notes?.length && (
+          <Box className={styles.noteList}>
+            {b.notes.map((n) => (
+              <Flex key={n.n} className={styles.noteItem}>
+                <Box className={styles.noteNum}>{n.n}</Box>
+                <Text className={styles.noteText}>{n.text}</Text>
+              </Flex>
+            ))}
+          </Box>
         )}
       </Box>
     ))}
@@ -159,6 +231,7 @@ const BookPage = ({
 );
 
 const TutorialPage = () => {
+  const router = useRouter();
   const { t } = useTranslation();
   const toast = useAppToast();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -170,6 +243,13 @@ const TutorialPage = () => {
   const [activeContent, setActiveContent] = useState<BookContent | null>(null);
   /** 当前展开的是第几个「跨页」（一个跨页 = 左右两页） */
   const [spread, setSpread] = useState(0);
+  /** 点插图看大图：书页缩略图只有约 300px 宽，不放大看不清界面文字 */
+  const [zoom, setZoom] = useState<{
+    src: string;
+    marks?: BookMark[];
+    caption?: string;
+  } | null>(null);
+  const autoOpenedRef = useRef<string | null>(null);
 
   // 书架两级加载：先用本地（缓存/内置）即时渲染，零等待；
   // 远端 manifest 随后静默覆盖。远端失败时保持现状，绝不清空书架。
@@ -230,6 +310,19 @@ const TutorialPage = () => {
     }
   };
 
+  // 欢迎弹窗的「打开使用手册」会带 ?book=<id> 跳进来，书架就绪后自动翻书。
+  // 远端 manifest 随后覆盖 books 时不重复打开（用户可能已经手动合上了书）。
+  useEffect(() => {
+    const id = router.query.book;
+    if (typeof id !== "string" || !books?.length) return;
+    if (autoOpenedRef.current === id) return;
+    const book = books.find((b) => b.id === id && b.status === "available");
+    if (!book) return;
+    autoOpenedRef.current = id;
+    void openBook(book);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.query.book, books]);
+
   /** 从目录跳转：page 是 1 起算的页码 */
   const jumpToPage = (page: number) => {
     const idx = Math.min(Math.max(page - 1, 0), pages.length - 1);
@@ -243,13 +336,18 @@ const TutorialPage = () => {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      // 放大看图时 ←/→ 不该顺带翻页
+      if (zoom) {
+        if (e.key === "Escape") setZoom(null);
+        return;
+      }
       if (e.key === "ArrowLeft") prevSpread();
       if (e.key === "ArrowRight") nextSpread();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, spreadCount]);
+  }, [isOpen, spreadCount, zoom]);
 
   const leftNum = spread * 2 + 1;
   const rightNum = spread * 2 + 2;
@@ -379,7 +477,14 @@ const TutorialPage = () => {
       </Box>
 
       {/* 「书与笔」式阅读弹窗：深红棕封面框 + 羊皮纸双页 */}
-      <Modal isOpen={isOpen} onClose={onClose} scrollBehavior="inside">
+      <Modal
+        isOpen={isOpen}
+        onClose={() => {
+          setZoom(null);
+          onClose();
+        }}
+        scrollBehavior="inside"
+      >
         <ModalOverlay bg="blackAlpha.700" />
         <ModalContent
           bg="transparent"
@@ -399,12 +504,18 @@ const TutorialPage = () => {
                   total={pages.length}
                   bookTitle={activeBook?.title}
                   onJump={jumpToPage}
+                  onZoom={(src, marks, caption) =>
+                    setZoom({ src, marks, caption })
+                  }
                 />
                 <BookPage
                   page={rightPage}
                   num={rightNum}
                   total={pages.length}
                   right
+                  onZoom={(src, marks, caption) =>
+                    setZoom({ src, marks, caption })
+                  }
                 />
               </Box>
               <Flex className={styles.mcControls}>
@@ -437,6 +548,31 @@ const TutorialPage = () => {
           </ModalBody>
         </ModalContent>
       </Modal>
+
+      {/* 插图放大：书页缩略图太窄，点开才能看清界面文字与红圈 */}
+      {zoom && (
+        <Portal>
+          <Box className={styles.zoomOverlay} onClick={() => setZoom(null)}>
+            <Box
+              className={styles.zoomCard}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Box className={styles.zoomFigure}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={zoom.src}
+                  alt={zoom.caption ?? "插图"}
+                  className={styles.zoomImg}
+                />
+                <MarkLayer marks={zoom.marks} large />
+              </Box>
+              <Text className={styles.zoomHint}>
+                {zoom.caption ? `${zoom.caption} · ` : ""}点击空白处关闭
+              </Text>
+            </Box>
+          </Box>
+        </Portal>
+      )}
     </Flex>
   );
 };

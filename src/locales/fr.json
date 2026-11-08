@@ -3207,7 +3207,8 @@
       "winArm64Notice": "SDCL prend désormais en charge la plateforme Windows on Arm. Si vous utilisez un appareil basé sur une plateforme <b>Qualcomm</b>, vous devrez peut-être installer le <glpack>Pack de compatibilité OpenGL</glpack> pour pouvoir jouer."
     },
     "button": {
-      "agree": "Accepter"
+      "agree": "Accepter",
+      "guideBook": "Lire le guide"
     }
   },
   "WindowTitlebar": {

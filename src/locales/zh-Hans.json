@@ -3207,7 +3207,8 @@
       "winArm64Notice": "SDCL 现已支持 Windows on Arm 平台。<br/>如您正在使用 <b>高通</b> 平台，您可能需要安装 <glpack>OpenGL 兼容包</glpack> 后才能进行游戏。"
     },
     "button": {
-      "agree": "同意并继续"
+      "agree": "同意并继续",
+      "guideBook": "先读使用手册"
     }
   },
   "WindowTitlebar": {

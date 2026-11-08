@@ -3207,7 +3207,8 @@
       "winArm64Notice": "SDCL ahora es compatible con Windows en Arm. Si estás usando una plataforma <b>QUALCOMM</b>, es posible que necesites instalar el <glpack>OpenGL Compatibility Pack</glpack> antes de iniciar el juego."
     },
     "button": {
-      "agree": "Aceptar"
+      "agree": "Aceptar",
+      "guideBook": "Leer la guía"
     }
   },
   "WindowTitlebar": {
