@@ -686,6 +686,39 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
     };
   }
 
+  // --- appearance: accent colour ----------------------------------------
+  // Kept *before* the skin rules on purpose: colour words such as "红" are also
+  // frog-skin keywords, so a sentence like "把主题色换成红色" would otherwise
+  // reskin the frog. An explicit accent request always wins over a bare colour.
+  if (hasAny(q, "主题色", "强调色", "accentcolor", "themecolor")) {
+    const hit = match(q, THEME_COLORS);
+    if (hit) {
+      const [id, name] = hit;
+      return {
+        say: pick(L, {
+          zh: `呱！主色换成${name.zh}色了。`,
+          hant: `呱！主色換成${name.zh}色了。`,
+          en: `Ribbit! Accent colour is now ${name.en}.`,
+        }),
+        done: `appearance.theme.primaryColor = ${id}`,
+        run: () => ctx.update("appearance.theme.primaryColor", id),
+      };
+    }
+    return {
+      say: pick(L, {
+        zh: `呱…想换哪个颜色？`,
+        en: `Which colour?`,
+      }),
+      ask: {
+        question: pick(L, {
+          zh: "想换哪个颜色？",
+          en: "Which colour?",
+        }),
+        options: KEY_COLOR_NAMES.slice(0, 9),
+      },
+    };
+  }
+
   // --- appearance: skins --------------------------------------------------
   const wantsFrog = hasAny(q, "青蛙", "蛙", "我", "frog", "mascot");
   const wantsBlock = hasAny(q, "方块", "草", "地形", "block");
@@ -769,36 +802,6 @@ export const runQuery = (raw: string, ctx: AgentContext): AgentReply => {
       }),
       steps: colorModeSteps("system"),
       run: () => ctx.update("appearance.theme.colorMode", "system"),
-    };
-  }
-
-  // --- appearance: accent colour ----------------------------------------
-  if (hasAny(q, "主题色", "强调色", "accentcolor", "themecolor")) {
-    const hit = match(q, THEME_COLORS);
-    if (hit) {
-      const [id, name] = hit;
-      return {
-        say: pick(L, {
-          zh: `呱！主色换成${name.zh}色了。`,
-          hant: `呱！主色換成${name.zh}色了。`,
-          en: `Ribbit! Accent colour is now ${name.en}.`,
-        }),
-        done: `appearance.theme.primaryColor = ${id}`,
-        run: () => ctx.update("appearance.theme.primaryColor", id),
-      };
-    }
-    return {
-      say: pick(L, {
-        zh: `呱…想换哪个颜色？`,
-        en: `Which colour?`,
-      }),
-      ask: {
-        question: pick(L, {
-          zh: "想换哪个颜色？",
-          en: "Which colour?",
-        }),
-        options: KEY_COLOR_NAMES.slice(0, 9),
-      },
     };
   }
 

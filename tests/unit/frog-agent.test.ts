@@ -192,21 +192,24 @@ test("accent colour without a colour asks, with a colour writes", () => {
   assert.equal(vagueCalls.length, 0);
 
   const { ctx: precise, calls: preciseCalls } = makeCtx();
-  // "紫" is not a frog-skin keyword, so this reaches the accent-colour rule.
   runQuery("把主题色换成紫色", precise).run?.();
   assert.equal(preciseCalls[0]?.path, "appearance.theme.primaryColor");
   assert.equal(preciseCalls[0]?.value, "purple");
 });
 
-/**
- * CHARACTERIZATION of a real precedence defect, not a desired behaviour.
- * "红" is in FROG_SKIN_WORDS and the skin branch runs before the accent
- * branch, so "把主题色换成红色" reskins the frog instead of changing the
- * accent colour. Flip these two assertions when the precedence is fixed.
- */
-test("KNOWN ISSUE: colour words in an accent request are captured by the skin rule", () => {
+test("an explicit accent request wins over a colour word that is also a frog skin", () => {
   const { ctx, calls } = makeCtx();
-  runQuery("把主题色换成红色", ctx).run?.();
+  const reply = runQuery("把主题色换成红色", ctx);
+  assert.match(reply.done ?? "", /primaryColor = red/);
+  reply.run?.();
+  assert.deepEqual(calls, [
+    { kind: "update", path: "appearance.theme.primaryColor", value: "red" },
+  ]);
+});
+
+test("without an accent word, the same colour still reskins the frog", () => {
+  const { ctx, calls } = makeCtx();
+  runQuery("换成红色的我", ctx).run?.();
   assert.equal(calls[0]?.path, "appearance.mascot.frogSkin");
   assert.equal(calls[0]?.value, "lava");
 });
