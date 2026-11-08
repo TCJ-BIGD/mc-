@@ -1,5 +1,7 @@
-use sdcl_types::error::SJMCLResult;
+use futures::stream::{FuturesUnordered, StreamExt};
+use sdcl_types::error::{SJMCLError, SJMCLResult};
 use std::sync::Mutex;
+use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_http::reqwest;
 
@@ -27,6 +29,7 @@ use crate::resource::models::{
   GameClientResourceInfo, ModLoaderResourceInfo, ModUpdateQuery, OptiFineResourceInfo,
   OtherResourceFileInfo, OtherResourceInfo, OtherResourceSearchQuery, OtherResourceSearchRes,
   OtherResourceSource, OtherResourceVersionPack, OtherResourceVersionPackQuery, ResourceError,
+  SourceType,
 };
 use crate::tasks::PTaskParam;
 use crate::tasks::commands::schedule_progressive_task_group;
@@ -55,6 +58,37 @@ pub async fn fetch_game_version_specific(
     .ok_or_else(|| ResourceError::ClientVersionNotFound.into())
 }
 
+/// Hard deadline for one metadata source. These calls only fetch small JSON
+/// documents (unlike file downloads, which must NOT have a total timeout), so
+/// a stalled mirror can be dropped instead of leaving the UI spinning forever.
+const META_SOURCE_TIMEOUT: Duration = Duration::from_secs(8);
+/// Head start given to the higher-priority source before the fallback starts.
+const META_FALLBACK_DELAY: Duration = Duration::from_millis(600);
+
+async fn fetch_mod_loader_versions_from_source(
+  app: &AppHandle,
+  game_version: &str,
+  mod_loader_type: ModLoaderType,
+  source: SourceType,
+) -> SJMCLResult<Vec<ModLoaderResourceInfo>> {
+  let priority_list = [source];
+  match mod_loader_type {
+    ModLoaderType::Forge | ModLoaderType::LegacyForge => {
+      get_forge_meta_by_game_version(app, &priority_list, game_version).await
+    }
+    // Cleanroom has a single official endpoint and ignores the priority list.
+    ModLoaderType::Cleanroom => get_cleanroom_meta_by_game_version(app, game_version).await,
+    ModLoaderType::Fabric => {
+      get_fabric_meta_by_game_version(app, &priority_list, game_version).await
+    }
+    ModLoaderType::NeoForge => {
+      get_neoforge_meta_by_game_version(app, &priority_list, game_version).await
+    }
+    ModLoaderType::Quilt => get_quilt_meta_by_game_version(app, &priority_list, game_version).await,
+    _ => Err(ResourceError::NoDownloadApi.into()),
+  }
+}
+
 #[tauri::command]
 pub async fn fetch_mod_loader_version_list(
   app: AppHandle,
@@ -66,23 +100,47 @@ pub async fn fetch_mod_loader_version_list(
     let launcher_config = launcher_config_state.lock()?;
     get_source_priority_list(&launcher_config)
   };
-  match mod_loader_type {
-    ModLoaderType::Forge | ModLoaderType::LegacyForge => {
-      Ok(get_forge_meta_by_game_version(&app, &priority_list, &game_version).await?)
-    }
-    ModLoaderType::Cleanroom => Ok(get_cleanroom_meta_by_game_version(&app, &game_version).await?),
-    ModLoaderType::Fabric => {
-      Ok(get_fabric_meta_by_game_version(&app, &priority_list, &game_version).await?)
-    }
-    ModLoaderType::NeoForge => {
-      Ok(get_neoforge_meta_by_game_version(&app, &priority_list, &game_version).await?)
-    }
-    ModLoaderType::Quilt => {
-      Ok(get_quilt_meta_by_game_version(&app, &priority_list, &game_version).await?)
-    }
-    // TODO here
-    _ => Err(ResourceError::NoDownloadApi.into()),
+  // Cleanroom only has one endpoint; racing it twice would just duplicate the
+  // same request. Every other loader has a genuine official/mirror pair.
+  let sources: Vec<SourceType> = match mod_loader_type {
+    ModLoaderType::Cleanroom => vec![SourceType::Official],
+    _ => priority_list,
+  };
+
+  // Happy-eyeballs style fallback: the preferred source gets a short head
+  // start, then the mirror joins the race. Previously the sources were tried
+  // serially and the global client has no overall timeout, so an unreachable
+  // official endpoint blocked the version list for 10-60 s (or forever).
+  let mut pending = FuturesUnordered::new();
+  for (index, source) in sources.into_iter().enumerate() {
+    let app = app.clone();
+    let game_version = game_version.clone();
+    let delay = META_FALLBACK_DELAY * index as u32;
+    pending.push(async move {
+      if !delay.is_zero() {
+        tokio::time::sleep(delay).await;
+      }
+      match tokio::time::timeout(
+        META_SOURCE_TIMEOUT,
+        fetch_mod_loader_versions_from_source(&app, &game_version, mod_loader_type, source),
+      )
+      .await
+      {
+        Ok(Ok(list)) => Ok(list),
+        Ok(Err(err)) => Err(err.0),
+        Err(_) => Err(ResourceError::NetworkError.to_string()),
+      }
+    });
   }
+
+  let mut last_error = ResourceError::NetworkError.to_string();
+  while let Some(result) = pending.next().await {
+    match result {
+      Ok(list) => return Ok(list),
+      Err(err) => last_error = err,
+    }
+  }
+  Err(SJMCLError(last_error))
 }
 
 #[tauri::command]
@@ -95,7 +153,15 @@ pub async fn fetch_optifine_version_list(
     let launcher_config = launcher_config_state.lock()?;
     get_source_priority_list(&launcher_config)
   };
-  get_optifine_meta_by_game_version(&app, &priority_list, &game_version).await
+  match tokio::time::timeout(
+    META_SOURCE_TIMEOUT,
+    get_optifine_meta_by_game_version(&app, &priority_list, &game_version),
+  )
+  .await
+  {
+    Ok(result) => result,
+    Err(_) => Err(ResourceError::NetworkError.into()),
+  }
 }
 
 #[tauri::command]

@@ -1,14 +1,17 @@
 import {
+  Button,
   Center,
   HStack,
   Image,
   Radio,
   RadioGroup,
   Tag,
+  Text,
   VStack,
 } from "@chakra-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LuRotateCcw } from "react-icons/lu";
 import Empty from "@/components/common/empty";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import {
@@ -28,8 +31,16 @@ import {
   OptiFineResourceInfo,
   defaultModLoaderResourceInfo,
 } from "@/models/resource";
+import { InvokeResponse } from "@/models/response";
 import { ResourceService } from "@/services/resource";
 import { ISOToDatetime } from "@/utils/datetime";
+
+/** The spinner must never outlive a stalled IPC call. */
+const LOAD_TIMEOUT_MS = 15000;
+/** Re-selecting a loader within a minute should not refetch the same list. */
+const CACHE_TTL_MS = 60000;
+
+type LoaderVersionData = ModLoaderResourceInfo[] | OptiFineResourceInfo[];
 
 export const modLoaderTypes: ModLoaderType[] = [
   ModLoaderType.Forge,
@@ -72,12 +83,18 @@ export const LoaderSelector: React.FC<LoaderSelectorProps> = ({
   const primaryColor = config.appearance.theme.primaryColor;
   const [versionList, setVersionList] = useState<OptionItemProps[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<ModLoaderType | "OptiFine">(
     ModLoaderType.Unknown
   );
   const [selectedId, setSelectedId] = useState("");
 
   const selectableCardListRef = useRef<HTMLDivElement>(null);
+  const requestIdRef = useRef(0);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cacheRef = useRef(
+    new Map<string, { data: LoaderVersionData; ts: number }>()
+  );
 
   useEffect(() => {
     if (mode === "optifine") {
@@ -151,26 +168,81 @@ export const LoaderSelector: React.FC<LoaderSelectorProps> = ({
     [primaryColor, t, onSelectModLoader, onSelectOptiFine]
   );
 
-  const handleFetchModLoaderVersionList = useCallback(
-    (type: ModLoaderType) => {
+  const buildVersionList = useCallback(
+    (data: LoaderVersionData, type: ModLoaderType | "OptiFine") => {
+      if (type === "OptiFine") {
+        return (data as OptiFineResourceInfo[]).map(buildOptionItems);
+      }
+      return (data as ModLoaderResourceInfo[])
+        .map((loader) => ({
+          ...loader,
+          description:
+            loader.description &&
+            t("LoaderSelector.releaseDate", {
+              date: ISOToDatetime(loader.description),
+            }),
+        }))
+        .map(buildOptionItems);
+    },
+    [buildOptionItems, t]
+  );
+
+  // A slow response for a previously selected loader must not overwrite the
+  // current selection, and a stalled IPC call must not leave the spinner up.
+  const loadVersionList = useCallback(
+    (type: ModLoaderType | "OptiFine", force = false) => {
+      const requestId = ++requestIdRef.current;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+
+      const cacheKey = `${selectedGameVersion.id}:${type}`;
+      const cached = force ? undefined : cacheRef.current.get(cacheKey);
+      if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+        setVersionList(buildVersionList(cached.data, type));
+        setIsLoading(false);
+        setLoadError(null);
+        return;
+      }
+
       setIsLoading(true);
-      ResourceService.fetchModLoaderVersionList(selectedGameVersion.id, type)
-        .then((res) => {
-          if (res.status === "success") {
-            setVersionList(
-              res.data
-                .map((loader) => ({
-                  ...loader,
-                  description:
-                    loader.description &&
-                    t("LoaderSelector.releaseDate", {
-                      date: ISOToDatetime(loader.description),
-                    }),
-                }))
-                .map(buildOptionItems)
+      setLoadError(null);
+      setVersionList([]);
+      const errorTitle = t(
+        "Services.resource.fetchModLoaderVersionList.error.title"
+      );
+      timeoutRef.current = setTimeout(() => {
+        if (requestIdRef.current !== requestId) return;
+        timeoutRef.current = null;
+        setIsLoading(false);
+        setLoadError(errorTitle);
+      }, LOAD_TIMEOUT_MS);
+
+      const request: Promise<InvokeResponse<LoaderVersionData>> =
+        type === "OptiFine"
+          ? ResourceService.fetchOptiFineVersionList(selectedGameVersion.id)
+          : ResourceService.fetchModLoaderVersionList(
+              selectedGameVersion.id,
+              type
             );
+
+      request
+        .then((res) => {
+          if (requestIdRef.current !== requestId) return;
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+          }
+          setIsLoading(false);
+          if (res.status === "success") {
+            const data = res.data ?? [];
+            cacheRef.current.set(cacheKey, { data, ts: Date.now() });
+            setVersionList(buildVersionList(data, type));
+            setLoadError(null);
           } else {
             setVersionList([]);
+            setLoadError(res.details || res.message || errorTitle);
             toast({
               status: "error",
               title: res.message,
@@ -178,28 +250,23 @@ export const LoaderSelector: React.FC<LoaderSelectorProps> = ({
             });
           }
         })
-        .finally(() => setIsLoading(false));
+        .catch(() => {
+          if (requestIdRef.current !== requestId) return;
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+          }
+          setIsLoading(false);
+          setLoadError(errorTitle);
+        });
     },
-    [selectedGameVersion.id, buildOptionItems, t, toast]
+    [selectedGameVersion.id, buildVersionList, t, toast]
   );
 
-  const handleFetchOptiFineVersionList = useCallback(() => {
-    setIsLoading(true);
-    ResourceService.fetchOptiFineVersionList(selectedGameVersion.id)
-      .then((res) => {
-        if (res.status === "success") {
-          setVersionList(res.data.map(buildOptionItems));
-        } else {
-          setVersionList([]);
-          toast({
-            status: "error",
-            title: res.message,
-            description: res.details,
-          });
-        }
-      })
-      .finally(() => setIsLoading(false));
-  }, [selectedGameVersion.id, buildOptionItems, toast]);
+  // `loadVersionList` changes whenever a parent passes new callbacks, but the
+  // fetch should only restart when the selected loader or game version does.
+  const loadVersionListRef = useRef(loadVersionList);
+  loadVersionListRef.current = loadVersionList;
 
   let selectableCardItems = modLoaderTypes
     .filter(
@@ -315,14 +382,28 @@ export const LoaderSelector: React.FC<LoaderSelectorProps> = ({
 
   useEffect(() => {
     if (selectedType === "OptiFine") {
-      handleFetchOptiFineVersionList();
+      loadVersionListRef.current("OptiFine");
     } else if (selectedType !== ModLoaderType.Unknown) {
-      handleFetchModLoaderVersionList(selectedType);
+      loadVersionListRef.current(selectedType);
     } else {
+      ++requestIdRef.current;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
       setVersionList([]);
+      setLoadError(null);
+      setIsLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedType]);
+  }, [selectedType, selectedGameVersion.id]);
+
+  useEffect(
+    () => () => {
+      ++requestIdRef.current;
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    },
+    []
+  );
 
   // Scroll selected item into view when version list changes or selected item changes
   useEffect(() => {
@@ -369,6 +450,27 @@ export const LoaderSelector: React.FC<LoaderSelectorProps> = ({
         {isLoading ? (
           <Center h="100%">
             <LoadingSpinner size={16} color="gray" />
+          </Center>
+        ) : loadError ? (
+          <Center h="100%">
+            <VStack spacing={3}>
+              <Text fontSize="sm" className="secondary-text" textAlign="center">
+                {loadError}
+              </Text>
+              <Button
+                size="sm"
+                variant="outline"
+                leftIcon={<LuRotateCcw />}
+                onClick={() =>
+                  loadVersionListRef.current(
+                    selectedType === "OptiFine" ? "OptiFine" : selectedType,
+                    true
+                  )
+                }
+              >
+                {t("General.refresh")}
+              </Button>
+            </VStack>
           </Center>
         ) : versionList.length === 0 ? (
           <Center h="100%">
