@@ -339,17 +339,23 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     }, PROGRESS_FLUSH_MS);
   }, [flushProgress]);
 
-  // Remove one task group from the list. A running/paused group has to be
-  // cancelled first: `delete_progressive_task_group` deliberately refuses
-  // active groups, and cancelling aborts all pending downloads at the backend.
-  // Cancelled / completed / failed groups are already inactive, so only their
-  // backend record needs to be dropped. Neither path touches files on disk.
+  // Remove one task group AND the files it downloaded. A running/paused group
+  // has to be cancelled first (`delete_progressive_task_group` refuses active
+  // groups); finished groups just drop their backend record. Files are removed
+  // afterwards, once the aborted writers have released their handles.
   const handleDeleteProgressiveTaskGroup = useCallback(
     (taskGroup: string) => {
       const group = tasks.find((g) => g.taskGroup === taskGroup);
       const isActive =
         group?.status === GTaskEventStatusEnums.Started ||
         group?.status === GTaskEventStatusEnums.Stopped;
+      const paths = Array.from(
+        new Set(
+          (group?.taskDescs ?? [])
+            .map((desc) => desc.payload.dest)
+            .filter((p): p is string => typeof p === "string" && p.length > 0)
+        )
+      );
 
       removedGroupsRef.current.add(taskGroup);
       for (const [id, queued] of pendingProgressRef.current) {
@@ -361,24 +367,54 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
       );
       setTasks((prev) => prev.filter((g) => g.taskGroup !== taskGroup));
 
-      const request = isActive
+      const stopGroup = isActive
         ? TaskService.cancelProgressiveTaskGroup(taskGroup)
         : TaskService.deleteProgressiveTaskGroup(taskGroup);
-      request.then((response) => {
-        if (response.status !== "success") {
-          toast({
-            title: response.message,
-            description: response.details,
-            status: "error",
-          });
-        }
-      });
+      stopGroup
+        .then((response) => {
+          if (response.status !== "success") {
+            toast({
+              title: response.message,
+              description: response.details,
+              status: "error",
+            });
+          }
+          return paths.length
+            ? TaskService.deleteDownloadTaskFiles(paths)
+            : null;
+        })
+        .then((res) => {
+          if (!res) return;
+          if (res.status !== "success") {
+            toast({
+              title: res.message,
+              description: res.details,
+              status: "error",
+            });
+            return;
+          }
+          if (res.data.failed.length > 0) {
+            toast({
+              title: t("DownloadTasksPage.label.deleteFilesFailed", {
+                count: res.data.failed.length,
+              }),
+              status: "error",
+            });
+          } else if (res.data.deleted > 0) {
+            toast({
+              title: t("DownloadTasksPage.label.deletedFiles", {
+                count: res.data.deleted,
+              }),
+              status: "success",
+            });
+          }
+        });
 
       // A cancelled group emits at most one trailing event; the guard can then
       // go away so the set does not grow with every deleted history entry.
       setTimeout(() => removedGroupsRef.current.delete(taskGroup), 2000);
     },
-    [tasks, toast]
+    [tasks, t, toast]
   );
 
   useEffect(() => {

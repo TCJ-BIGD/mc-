@@ -627,6 +627,7 @@
       "begin": "始",
       "retry": "復試",
       "clearHistory": "清其舊錄",
+      "delete": "刪其務及所下之檔",
       "expand": "展其細目"
     },
     "label": {
@@ -634,7 +635,9 @@
       "paused": "已暫止",
       "completed": "已畢",
       "error": "未成",
-      "cancelled": "已罷"
+      "cancelled": "已罷",
+      "deletedFiles": "已刪 {{count}} 檔",
+      "deleteFilesFailed": "{{count}} 檔未能刪"
     },
     "task": {
       "game-client": "戲客戶端 {{param}}",

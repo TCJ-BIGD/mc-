@@ -196,6 +196,7 @@ pub async fn run() {
         tasks::commands::stop_progressive_task_group,
         tasks::commands::resume_progressive_task_group,
         tasks::commands::delete_progressive_task_group,
+        tasks::commands::delete_download_task_files,
         utils::commands::retrieve_memory_info,
         utils::commands::retrieve_resolution_upbound,
         utils::commands::retrieve_truetype_font_list,

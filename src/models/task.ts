@@ -46,6 +46,11 @@ export interface TaskDesc {
   speed?: number; // speed in bytes per second
 }
 
+export interface DeletedDownloadFiles {
+  deleted: number;
+  failed: string[];
+}
+
 export interface TaskGroupDesc {
   taskDescs: TaskDesc[];
   taskGroup: string;

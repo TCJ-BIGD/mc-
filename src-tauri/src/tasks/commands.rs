@@ -161,6 +161,62 @@ pub async fn delete_progressive_task_group(app: AppHandle, task_group: String) -
   Ok(())
 }
 
+/// Outcome of deleting the on-disk files produced by a download task group.
+#[derive(serde::Serialize)]
+pub struct DeletedDownloadFiles {
+  deleted: usize,
+  failed: Vec<String>,
+}
+
+/// Delete every file downloaded by a task group, in ONE IPC call.
+///
+/// A game client install has thousands of assets, so doing this from the web
+/// view one `delete_file` invoke at a time would flood the bridge. Paths come
+/// from the task descriptors but are still validated: only absolute, regular
+/// files are removed — never a directory, and never through a symlink.
+/// A just-cancelled writer may still hold the handle on Windows, so each
+/// removal is retried briefly before being reported as failed.
+#[tauri::command]
+pub async fn delete_download_task_files(paths: Vec<String>) -> SJMCLResult<DeletedDownloadFiles> {
+  let mut result = DeletedDownloadFiles {
+    deleted: 0,
+    failed: Vec::new(),
+  };
+  for path in paths {
+    let file = std::path::PathBuf::from(&path);
+    if !file.is_absolute() {
+      continue;
+    }
+    let Ok(meta) = tokio::fs::symlink_metadata(&file).await else {
+      // Already gone — the cancelled writer may have cleaned it up itself.
+      continue;
+    };
+    if !meta.is_file() {
+      continue;
+    }
+
+    let mut removed = false;
+    for attempt in 0..5 {
+      match tokio::fs::remove_file(&file).await {
+        Ok(_) => {
+          removed = true;
+          break;
+        }
+        Err(_) if attempt < 4 => {
+          tokio::time::sleep(Duration::from_millis(40)).await;
+        }
+        Err(e) => log::error!("Failed to remove downloaded file {path}: {e}"),
+      }
+    }
+    if removed {
+      result.deleted += 1;
+    } else {
+      result.failed.push(path);
+    }
+  }
+  Ok(result)
+}
+
 #[tauri::command]
 pub async fn retrieve_progressive_task_list(app: AppHandle) -> Vec<PTaskGroupDesc> {
   let monitor = app.state::<Pin<Box<TaskMonitor>>>();

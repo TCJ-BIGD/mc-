@@ -627,6 +627,7 @@
       "begin": "開始",
       "retry": "重試",
       "clearHistory": "清空歷史記錄",
+      "delete": "刪除任務及已下載檔案",
       "expand": "展開或收合明細"
     },
     "label": {
@@ -634,7 +635,9 @@
       "paused": "已暫停",
       "completed": "已完成",
       "error": "失敗",
-      "cancelled": "已取消"
+      "cancelled": "已取消",
+      "deletedFiles": "已刪除 {{count}} 個下載檔案",
+      "deleteFilesFailed": "{{count}} 個檔案刪除失敗"
     },
     "task": {
       "game-client": "遊戲用戶端 {{param}}",

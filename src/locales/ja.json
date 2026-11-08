@@ -627,6 +627,7 @@
       "begin": "開始",
       "retry": "再試行",
       "clearHistory": "履歴をクリア",
+      "delete": "タスクとダウンロード済みファイルを削除",
       "expand": "詳細の表示切替"
     },
     "label": {
@@ -634,7 +635,9 @@
       "paused": "一時停止中",
       "completed": "完了",
       "error": "エラー",
-      "cancelled": "キャンセル済み"
+      "cancelled": "キャンセル済み",
+      "deletedFiles": "ダウンロード済みファイルを {{count}} 件削除しました",
+      "deleteFilesFailed": "{{count}} 件のファイルを削除できませんでした"
     },
     "task": {
       "game-client": "ゲームクライアント {{param}}",

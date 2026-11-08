@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { InvokeResponse } from "@/models/response";
 import {
+  DeletedDownloadFiles,
   GTaskEventPayload,
   PTaskEventPayload,
   TaskGroupDesc,
@@ -123,6 +124,19 @@ export class TaskService {
     taskGroup: string
   ): Promise<InvokeResponse<null>> {
     return await invoke("delete_progressive_task_group", { taskGroup });
+  }
+
+  /**
+   * DELETE the files downloaded by a task group in a single backend call.
+   * Only absolute, regular files are removed; missing files are skipped.
+   * @param paths - Destination paths from the group's task descriptors.
+   * @returns {Promise<InvokeResponse<DeletedDownloadFiles>>}
+   */
+  @responseHandler("task")
+  static async deleteDownloadTaskFiles(
+    paths: string[]
+  ): Promise<InvokeResponse<DeletedDownloadFiles>> {
+    return await invoke("delete_download_task_files", { paths });
   }
 
   /**

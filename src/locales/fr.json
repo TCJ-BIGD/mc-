@@ -627,6 +627,7 @@
       "begin": "Démarrer",
       "retry": "Réessayer",
       "clearHistory": "Effacer l'historique",
+      "delete": "Supprimer la tâche et les fichiers téléchargés",
       "expand": "Afficher ou masquer le détail"
     },
     "label": {
@@ -634,7 +635,9 @@
       "paused": "En pause",
       "completed": "Terminé.",
       "error": "Erreur",
-      "cancelled": "Annulé."
+      "cancelled": "Annulé.",
+      "deletedFiles": "{{count}} fichiers téléchargés supprimés",
+      "deleteFilesFailed": "Échec de la suppression de {{count}} fichiers"
     },
     "task": {
       "game-client": "Client {{param}}",

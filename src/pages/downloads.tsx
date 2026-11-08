@@ -475,9 +475,9 @@ const DownloadTasksView = () => {
                           </Tooltip>
                         )}
 
-                        <Tooltip label={t("General.delete")}>
+                        <Tooltip label={t("DownloadTasksPage.button.delete")}>
                           <IconButton
-                            aria-label={t("General.delete")}
+                            aria-label={t("DownloadTasksPage.button.delete")}
                             icon={<LuTrash2 />}
                             size="xs"
                             fontSize="sm"

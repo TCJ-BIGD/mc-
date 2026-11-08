@@ -627,6 +627,7 @@
       "begin": "Iniciar",
       "retry": "Reintentar",
       "clearHistory": "Limpiar Registros de Historial",
+      "delete": "Eliminar tarea y archivos descargados",
       "expand": "Mostrar u ocultar detalles"
     },
     "label": {
@@ -634,7 +635,9 @@
       "paused": "Pausado",
       "completed": "Completado",
       "error": "Fallido",
-      "cancelled": "Cancelado"
+      "cancelled": "Cancelado",
+      "deletedFiles": "Se eliminaron {{count}} archivos descargados",
+      "deleteFilesFailed": "No se pudieron eliminar {{count}} archivos"
     },
     "task": {
       "game-client": "Cliente del Juego {{param}}",
