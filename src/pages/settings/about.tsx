@@ -2,7 +2,11 @@ import {
   Button,
   Flex,
   HStack,
+  Tag,
+  TagLabel,
   Text,
+  Tooltip,
+  Wrap,
   useToast as useChakraToast,
 } from "@chakra-ui/react";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -18,8 +22,40 @@ import { TitleFullWithLogo } from "@/components/logo-title";
 import { useLauncherConfig } from "@/contexts/config";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { useToast } from "@/contexts/toast";
+import { CONTRIBUTORS } from "@/data/contributors";
 import { BuildType } from "@/enums/misc";
 import { displayLauncherVersion, isValidSemanticVersion } from "@/utils/string";
+
+/** 开发者名单：按提交次数排序的标签流，有 GitHub 身份的可点击跳转主页 */
+const ContributorsBlock = ({ colorScheme }: { colorScheme: string }) => (
+  <Wrap spacing={2} spacingY={2} py={0.5}>
+    {CONTRIBUTORS.map((c) => {
+      const tag = (
+        <Tag
+          size="sm"
+          borderRadius="full"
+          variant="subtle"
+          colorScheme={c.github ? colorScheme : "gray"}
+          cursor={c.github ? "pointer" : "default"}
+          onClick={
+            c.github
+              ? () => openUrl(`https://github.com/${c.github}`)
+              : undefined
+          }
+        >
+          <TagLabel>{c.label}</TagLabel>
+        </Tag>
+      );
+      return c.github ? (
+        <Tooltip key={c.label} label={`github.com/${c.github}`} hasArrow>
+          {tag}
+        </Tooltip>
+      ) : (
+        <span key={c.label}>{tag}</span>
+      );
+    })}
+  </Wrap>
+);
 
 const AboutSettingsPage = () => {
   const { t } = useTranslation();
@@ -161,6 +197,12 @@ const AboutSettingsPage = () => {
           ),
         };
       }),
+    },
+    {
+      title: t("AboutSettingsPage.about.settings.contributors.title"),
+      items: [
+        <ContributorsBlock key="contributors" colorScheme={primaryColor} />,
+      ],
     },
     {
       title: t("AboutSettingsPage.legalInfo.title"),
