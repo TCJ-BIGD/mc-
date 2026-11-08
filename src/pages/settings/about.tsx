@@ -22,14 +22,20 @@ import { TitleFullWithLogo } from "@/components/logo-title";
 import { useLauncherConfig } from "@/contexts/config";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { useToast } from "@/contexts/toast";
-import { CONTRIBUTORS } from "@/data/contributors";
+import { Contributor, SDCL_CONTRIBUTORS } from "@/data/contributors";
 import { BuildType } from "@/enums/misc";
 import { displayLauncherVersion, isValidSemanticVersion } from "@/utils/string";
 
-/** 开发者名单：按提交次数排序的标签流，有 GitHub 身份的可点击跳转主页 */
-const ContributorsBlock = ({ colorScheme }: { colorScheme: string }) => (
+/** 贡献者标签流：有 GitHub 身份的可点击跳转主页，无则灰标 */
+const ContributorTags = ({
+  contributors,
+  colorScheme,
+}: {
+  contributors: Contributor[];
+  colorScheme: string;
+}) => (
   <Wrap spacing={2} spacingY={2} py={0.5}>
-    {CONTRIBUTORS.map((c) => {
+    {contributors.map((c) => {
       const tag = (
         <Tag
           size="sm"
@@ -199,9 +205,44 @@ const AboutSettingsPage = () => {
       }),
     },
     {
+      // 两级抽屉：一级「开发者名单」→ 二级按来源分组的贡献者
       title: t("AboutSettingsPage.about.settings.contributors.title"),
+      isAccordion: true,
+      initialIsOpen: false,
       items: [
-        <ContributorsBlock key="contributors" colorScheme={primaryColor} />,
+        <OptionItemGroup
+          key="sdcl"
+          title={t("AboutSettingsPage.about.settings.contributors.sdcl")}
+          isAccordion
+          pl={3}
+          withInCard={false}
+          withDivider={false}
+          items={[
+            <ContributorTags
+              key="sdcl-tags"
+              contributors={SDCL_CONTRIBUTORS}
+              colorScheme={primaryColor}
+            />,
+          ]}
+        />,
+        // 上游 SJMCL 作者（SJMCL_CONTRIBUTORS）当前不在界面展示：GPLv3 与
+        // LICENSE.EXTRA 只要求「关于 → 法律信息」保留基于 SJMCL 的声明与原仓库
+        // 链接，不要求逐人署名。若要恢复该分组，解注释下面一项并从
+        // "@/data/contributors" 一并导入 SJMCL_CONTRIBUTORS。
+        // <OptionItemGroup
+        //   key="sjmcl"
+        //   title={t("AboutSettingsPage.about.settings.contributors.sjmcl")}
+        //   isAccordion
+        //   withInCard={false}
+        //   withDivider={false}
+        //   items={[
+        //     <ContributorTags
+        //       key="sjmcl-tags"
+        //       contributors={SJMCL_CONTRIBUTORS}
+        //       colorScheme={primaryColor}
+        //     />,
+        //   ]}
+        // />,
       ],
     },
     {
@@ -260,7 +301,7 @@ const AboutSettingsPage = () => {
   return (
     <>
       {aboutSettingGroups.map((group, index) => (
-        <OptionItemGroup title={group.title} items={group.items} key={index} />
+        <OptionItemGroup {...group} key={index} />
       ))}
       <Flex justify="center" mt={3} mb={1}>
         <Button

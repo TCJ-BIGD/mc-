@@ -1,5 +1,6 @@
 // 本文件由 scripts/generate-contributors.mjs 从 git 历史生成，请勿手改。
 // 展示名优先用 GitHub 用户名，没有 GitHub 身份时用提交者名字。
+// 以 fork 起点（"initialize SDCL fork based on SJMCL"）为界切成两组。
 
 export interface Contributor {
   /** 展示名（GitHub 用户名或提交者名字） */
@@ -10,11 +11,21 @@ export interface Contributor {
   commits: number;
 }
 
-export const CONTRIBUTORS: Contributor[] = [
+/** fork 之后为 SDCL 提交过的人 */
+export const SDCL_CONTRIBUTORS: Contributor[] = [
+  {
+    label: "TCJ-BIGD",
+    github: "TCJ-BIGD",
+    commits: 98,
+  },
+];
+
+/** fork 之前的上游 SJMCL 作者（当前界面不展示，保留以备恢复分组显示） */
+export const SJMCL_CONTRIBUTORS: Contributor[] = [
   {
     label: "UNIkeEN",
     github: "UNIkeEN",
-    commits: 951,
+    commits: 929,
   },
   {
     label: "Reqwey",
@@ -29,21 +40,11 @@ export const CONTRIBUTORS: Contributor[] = [
   {
     label: "xunying123",
     github: "xunying123",
-    commits: 126,
+    commits: 110,
   },
   {
     label: "Qihao Sun",
     commits: 109,
-  },
-  {
-    label: "TCJ-BIGD",
-    github: "TCJ-BIGD",
-    commits: 97,
-  },
-  {
-    label: "ToolmanP",
-    github: "ToolmanP",
-    commits: 84,
   },
   {
     label: "HsxMark",
@@ -53,6 +54,11 @@ export const CONTRIBUTORS: Contributor[] = [
   {
     label: "w1049",
     commits: 54,
+  },
+  {
+    label: "ToolmanP",
+    github: "ToolmanP",
+    commits: 52,
   },
   {
     label: "Minecrafter-Pythoner",
@@ -89,10 +95,6 @@ export const CONTRIBUTORS: Contributor[] = [
     commits: 16,
   },
   {
-    label: "zaixiZaixiSJTU",
-    commits: 15,
-  },
-  {
     label: "VhahahaV",
     github: "VhahahaV",
     commits: 15,
@@ -104,6 +106,10 @@ export const CONTRIBUTORS: Contributor[] = [
   {
     label: "ModistAndrew",
     github: "ModistAndrew",
+    commits: 14,
+  },
+  {
+    label: "zaixiZaixiSJTU",
     commits: 14,
   },
   {
@@ -146,11 +152,6 @@ export const CONTRIBUTORS: Contributor[] = [
     commits: 4,
   },
   {
-    label: "NoirHare",
-    github: "NoirHare",
-    commits: 4,
-  },
-  {
     label: "LAR73",
     github: "LAR73",
     commits: 3,
@@ -190,11 +191,6 @@ export const CONTRIBUTORS: Contributor[] = [
     commits: 2,
   },
   {
-    label: "66CF",
-    github: "66CF",
-    commits: 1,
-  },
-  {
     label: "郝某人BH",
     commits: 1,
   },
@@ -204,11 +200,6 @@ export const CONTRIBUTORS: Contributor[] = [
   },
   {
     label: "神奇的赵二 (OrzMiku)",
-    commits: 1,
-  },
-  {
-    label: "NopeCharon",
-    github: "NopeCharon",
     commits: 1,
   },
   {
@@ -231,11 +222,6 @@ export const CONTRIBUTORS: Contributor[] = [
     commits: 1,
   },
   {
-    label: "muqi132",
-    github: "muqi132",
-    commits: 1,
-  },
-  {
     label: "renvlers",
     github: "renvlers",
     commits: 1,
@@ -255,6 +241,11 @@ export const CONTRIBUTORS: Contributor[] = [
   },
   {
     label: "Tao Xin",
+    commits: 1,
+  },
+  {
+    label: "TCJ-BIGD",
+    github: "TCJ-BIGD",
     commits: 1,
   },
   {

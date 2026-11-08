@@ -15,7 +15,9 @@
           }
         },
         "contributors": {
-          "title": "开发者名单"
+          "title": "开发者名单",
+          "sdcl": "SDCL 贡献者",
+          "sjmcl": "SJMCL 贡献者"
         },
         "sourceCode": {
           "title": "在 GitHub 查看源代码"
