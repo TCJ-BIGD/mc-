@@ -1,11 +1,10 @@
 import {
   Box,
-  Center,
   Flex,
+  Grid,
   Icon,
   Modal,
   ModalBody,
-  ModalCloseButton,
   ModalContent,
   ModalOverlay,
   Portal,
@@ -14,14 +13,14 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  LuChevronLeft,
-  LuChevronRight,
+  LuArrowDown,
+  LuArrowUp,
+  LuImages,
   LuLock,
   LuPenLine,
-  LuSparkles,
 } from "react-icons/lu";
 import { useToast as useAppToast } from "@/contexts/toast";
 import {
@@ -32,130 +31,18 @@ import {
   loadBookContent,
   loadLibrary,
   loadLocalLibrary,
+  loadRemoteBookContent,
   loadSeenBooks,
   markBookSeen,
 } from "@/services/tutorial";
 import styles from "@/styles/tutorial.module.css";
 
-/** 一「纸」内容：纯图片手册，每页就是一张已烘焙好红圈与附注的截图 */
-interface BookBlock {
-  img?: string;
+/** 一张教程图：标题 + 图片 + 可选说明（红圈与编号已烘焙进图里） */
+interface TutorialShot {
+  src: string;
+  title: string;
+  caption?: string;
 }
-
-/** 目录条目：章节名 + 起始页码（1 起算，含目录页自身） */
-interface TocEntry {
-  name: string;
-  page: number;
-}
-
-/**
- * 把一本书的内容拆成 MC 书页，并在最前面插入目录页：
- * 目录 → 每个小节（整张烘焙好的截图）→ 双页展开时左右各呈现一页。
- * 截图上的红圈与附注已烘焙进图片本身，前端不再做任何矢量叠加。
- */
-const buildPages = (
-  book: BookMeta,
-  content: BookContent
-): { blocks?: BookBlock[]; toc?: TocEntry[] }[] => {
-  const sections: { blocks: BookBlock[]; name?: string }[] = [];
-  (content.steps ?? []).forEach((s) =>
-    sections.push({ blocks: [{ img: s.img }], name: s.h })
-  );
-
-  // 目录页自己占第 1 页，正文从第 2 页开始
-  const toc: TocEntry[] = sections.map((s, i) => ({
-    name: s.name ?? "",
-    page: i + 2,
-  }));
-
-  return [{ toc }, ...sections.map((s) => ({ blocks: s.blocks }))];
-};
-
-/** 一页羊皮纸：缝线 / 花纹角饰、右上角页码、目录或正文 */
-const BookPage = ({
-  page,
-  num,
-  total,
-  bookTitle,
-  right,
-  onJump,
-  onZoom,
-}: {
-  page: { blocks?: BookBlock[]; toc?: TocEntry[] } | undefined;
-  num: number;
-  total: number;
-  bookTitle?: string;
-  right?: boolean;
-  onJump?: (page: number) => void;
-  onZoom?: (src: string) => void;
-}) => (
-  <Box className={`${styles.mcPage} ${right ? styles.mcPageRight : ""}`}>
-    {/* 左缘缝线：只有左页缝，右页留出装订位 */}
-    {!right && (
-      <Box className={styles.mcStitches}>
-        {Array.from({ length: 9 }, (_, i) => (
-          <Box className={styles.mcStitch} key={i} />
-        ))}
-      </Box>
-    )}
-    {right && <Box className={styles.mcCurl} />}
-    <Box className={styles.mcCorners} />
-    {page && (
-      <Text className={styles.mcPageNum}>
-        第 {num} 页 / 共 {total} 页
-      </Text>
-    )}
-
-    {/* 目录页 */}
-    {page?.toc && (
-      <>
-        {bookTitle && <Text className={styles.mcBookTitle}>{bookTitle}</Text>}
-        <Text className={styles.mcChapterTitle}>目 录</Text>
-        <Box className={styles.mcTocList}>
-          {page.toc.map((e) => (
-            <Box
-              as="button"
-              type="button"
-              key={`${e.name}-${e.page}`}
-              className={styles.mcTocItem}
-              onClick={() => onJump?.(e.page)}
-            >
-              <Text className={styles.mcTocName}>{e.name}</Text>
-              <Box className={styles.mcTocDots} />
-              <Text className={styles.mcTocPage}>{e.page}</Text>
-            </Box>
-          ))}
-        </Box>
-      </>
-    )}
-
-    {/* 正文页：纯图片，红圈与附注已烘焙在图里 */}
-    {page?.blocks?.map((b, i) => (
-      <Box key={i}>
-        {b.img && (
-          <Box className={styles.mcFigure}>
-            <Box
-              className={styles.figureWrap}
-              role="button"
-              tabIndex={0}
-              aria-label="放大查看插图"
-              onClick={() => b.img && onZoom?.(b.img)}
-              onKeyDown={(e) => {
-                if ((e.key === "Enter" || e.key === " ") && b.img) {
-                  e.preventDefault();
-                  onZoom?.(b.img);
-                }
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b.img} alt="" className={styles.mcFigureImg} />
-            </Box>
-          </Box>
-        )}
-      </Box>
-    ))}
-  </Box>
-);
 
 const TutorialPage = () => {
   const router = useRouter();
@@ -168,14 +55,18 @@ const TutorialPage = () => {
   );
   const [activeBook, setActiveBook] = useState<BookMeta | null>(null);
   const [activeContent, setActiveContent] = useState<BookContent | null>(null);
-  /** 当前展开的是第几个「跨页」（一个跨页 = 左右两页） */
-  const [spread, setSpread] = useState(0);
-  /** 点插图看大图：书页缩略图较窄，点开才能看清界面文字与红圈 */
-  const [zoom, setZoom] = useState<{ src: string } | null>(null);
+  /** 当前滚动到第几张（只看作顶部计数，不影响图片排布） */
+  const [current, setCurrent] = useState(0);
+  /** 点击单张图看原图：大图不再裁切，按原始比例完整显示 */
+  const [zoom, setZoom] = useState<TutorialShot | null>(null);
+  const shotRefs = useRef<(HTMLElement | null)[]>([]);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const autoOpenedRef = useRef<string | null>(null);
+  /** 后台版本检查用：只替换用户仍停留在的那本书 */
+  const activeBookIdRef = useRef<string | null>(null);
 
-  // 书架两级加载：先用本地（缓存/内置）即时渲染，零等待；
-  // 远端 manifest 随后静默覆盖。远端失败时保持现状，绝不清空书架。
+  // 列表两级加载：先用本地（缓存/内置）即时渲染，零等待；
+  // 远端 manifest 随后静默覆盖。远端失败时保持现状，绝不清空列表。
   useEffect(() => {
     let alive = true;
     loadLocalLibrary()
@@ -183,58 +74,77 @@ const TutorialPage = () => {
         if (alive && manifest.books?.length) setBooks(manifest.books);
       })
       .catch(() => {
-        /* 本地都没有（几乎不可能）：保持空槽占位 */
+        /* 本地都没有（几乎不可能）：保持占位 */
       });
     loadLibrary()
       .then(({ manifest }) => {
         if (alive && manifest.books?.length) setBooks(manifest.books);
       })
       .catch(() => {
-        /* 远端失败：保留已渲染的本地书架 */
+        /* 远端失败：保留已渲染的本地列表 */
       });
     return () => {
       alive = false;
     };
   }, []);
 
-  const pages = useMemo(
+  /** 一本书的所有图片；`p` 只是给作者看的正文，图册里不占版面 */
+  const shots = useMemo<TutorialShot[]>(
     () =>
-      activeBook && activeContent ? buildPages(activeBook, activeContent) : [],
-    [activeBook, activeContent]
+      (activeContent?.steps ?? [])
+        .filter((s) => !!s.img)
+        .map((s) => ({
+          src: s.img as string,
+          title: s.h,
+          caption: s.imgCaption,
+        })),
+    [activeContent]
   );
-  const spreadCount = Math.max(1, Math.ceil(pages.length / 2));
 
-  const openBook = async (book: BookMeta) => {
+  const openTutorial = async (book: BookMeta) => {
     if (book.status !== "available") {
       const pct = book.progress ?? 0;
       toast({
         title: "敬请期待",
         description: pct
-          ? `《${book.title}》正在编写中（${pct}%），先看看已经上架的《生存第一天》吧～`
-          : `《${book.title}》正在编写中，先看看已经上架的《生存第一天》吧～`,
+          ? `《${book.title}》正在编写中（${pct}%），先看看已经上架的教程吧～`
+          : `《${book.title}》正在编写中，先看看已经上架的教程吧～`,
         status: "info",
       });
       return;
     }
     try {
+      // 内置正文近零延迟：点开立刻出图。远端新版本随后在后台静默替换。
       const content = await loadBookContent(book);
+      activeBookIdRef.current = book.id;
       setActiveBook(book);
       setActiveContent(content);
-      setSpread(0);
+      setCurrent(0);
+      shotRefs.current = [];
       onOpen();
       markBookSeen(book.id, book.updatedAt);
       setSeen(loadSeenBooks());
+
+      loadRemoteBookContent(book)
+        .then((remote) => {
+          if (activeBookIdRef.current !== book.id) return;
+          if ((remote.version ?? 0) > (content.version ?? 0)) {
+            setActiveContent((prev) => (prev?.id === book.id ? remote : prev));
+          }
+        })
+        .catch(() => {
+          /* 离线就用内置 */
+        });
     } catch {
       toast({
         title: "打开失败",
-        description: `《${book.title}》的内容暂时读不出来，请稍后再试～`,
+        description: `《${book.title}》的图片暂时读不出来，请稍后再试～`,
         status: "error",
       });
     }
   };
 
-  // 欢迎弹窗的「打开使用手册」会带 ?book=<id> 跳进来，书架就绪后自动翻书。
-  // 远端 manifest 随后覆盖 books 时不重复打开（用户可能已经手动合上了书）。
+  // 欢迎弹窗的「打开使用手册」会带 ?book=<id> 跳进来，列表就绪后自动展开图册。
   useEffect(() => {
     const id = router.query.book;
     if (typeof id !== "string" || !books?.length) return;
@@ -242,117 +152,126 @@ const TutorialPage = () => {
     const book = books.find((b) => b.id === id && b.status === "available");
     if (!book) return;
     autoOpenedRef.current = id;
-    void openBook(book);
+    void openTutorial(book);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.query.book, books]);
 
-  /** 从目录跳转：page 是 1 起算的页码 */
-  const jumpToPage = (page: number) => {
-    const idx = Math.min(Math.max(page - 1, 0), pages.length - 1);
-    setSpread(Math.floor(idx / 2));
-  };
+  const scrollToShot = useCallback(
+    (index: number) => {
+      const bounded = Math.min(
+        Math.max(index, 0),
+        Math.max(0, shots.length - 1)
+      );
+      const el = shotRefs.current[bounded];
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setCurrent(bounded);
+    },
+    [shots.length]
+  );
 
-  const prevSpread = () => setSpread((s) => Math.max(0, s - 1));
-  const nextSpread = () => setSpread((s) => Math.min(spreadCount - 1, s + 1));
+  /** 滚动时把「第 x / N 张」更新成离视口顶部最近的那张 */
+  const handleScroll = useCallback(() => {
+    const container = bodyRef.current;
+    if (!container || !shots.length) return;
+    const top = container.getBoundingClientRect().top;
+    let nearest = 0;
+    let best = Number.POSITIVE_INFINITY;
+    shotRefs.current.forEach((el, i) => {
+      if (!el) return;
+      const distance = Math.abs(el.getBoundingClientRect().top - top);
+      if (distance < best) {
+        best = distance;
+        nearest = i;
+      }
+    });
+    setCurrent(nearest);
+  }, [shots.length]);
 
-  // 键盘翻页：← → 与 MC 书的翻页习惯一致
+  // 键盘：Esc 分层关闭（先原图后图册）；↑/← 上一张，↓/→ 下一张
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      // 放大看图时 ←/→ 不该顺带翻页
-      if (zoom) {
-        if (e.key === "Escape") setZoom(null);
+      if (e.key === "Escape") {
+        // Modal 关掉了自带 Esc（closeOnEsc=false），这里手动分层。
+        if (zoom) setZoom(null);
+        else {
+          setZoom(null);
+          onClose();
+        }
         return;
       }
-      if (e.key === "ArrowLeft") prevSpread();
-      if (e.key === "ArrowRight") nextSpread();
+      if (zoom) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        scrollToShot(current + 1);
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        scrollToShot(current - 1);
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, spreadCount, zoom]);
+    // 捕获阶段监听：Modal 的焦点锁会在容器上拦截冒泡的 keydown，
+    // 冒泡监听收不到真实按键；capture 在锁之前触发，不受影响。
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [isOpen, zoom, current, scrollToShot, onClose]);
 
-  const leftNum = spread * 2 + 1;
-  const rightNum = spread * 2 + 2;
-  const leftPage = pages[leftNum - 1];
-  const rightPage = pages[rightNum - 1];
-
-  const renderBook = (book: BookMeta) => {
+  const renderCard = (book: BookMeta) => {
     const available = book.status === "available";
     const progress = book.progress ?? 0;
     const isNew = isBookUpdated(book, seen);
-    const tooltip = available
-      ? isNew
-        ? `有更新！点击阅读《${book.title}》`
-        : `点击阅读《${book.title}》`
-      : progress
-        ? `编写中 · ${progress}%`
-        : "正在编写中，敬请期待";
-    const inner = (
+    const count = book.shots ?? 0;
+    return (
       <Box
-        className={`${styles.book} ${
-          available ? styles.available : styles.locked
-        }`}
-        style={{ backgroundColor: book.color, height: `${book.height}px` }}
+        as="button"
+        type="button"
+        key={book.id}
+        className={`${styles.card} ${available ? "" : styles.cardLocked}`}
+        onClick={() => void openTutorial(book)}
+        aria-label={`打开教程《${book.title}》`}
+        textAlign="left"
       >
-        {isNew && (
-          <Box className={styles.newBadge}>
-            <Icon as={LuSparkles} boxSize={2.5} />
-          </Box>
-        )}
-        <Text className={styles.bookTitle}>{book.title}</Text>
-        {!available && (
-          <Center className={styles.lockBadge}>
-            <Icon as={LuLock} boxSize={3} />
-            <span>{progress ? `编写中 ${progress}%` : "敬请期待"}</span>
-            {progress > 0 && (
-              <Box className={styles.spineProgress}>
-                <Box
-                  className={styles.spineProgressFill}
-                  style={{ width: `${Math.min(100, progress)}%` }}
-                />
-              </Box>
-            )}
-          </Center>
-        )}
+        <Box
+          className={styles.cardCover}
+          style={book.color ? { backgroundColor: book.color } : undefined}
+        >
+          {book.cover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={book.cover} alt="" className={styles.cardCoverImg} />
+          ) : (
+            <Icon as={LuImages} boxSize={7} color="whiteAlpha.700" />
+          )}
+          {isNew && available && <Box className={styles.newBadge}>NEW</Box>}
+          {!available && (
+            <Box className={styles.lockBadge}>
+              <Icon as={LuLock} boxSize={3.5} />
+              {progress ? `${progress}%` : "编写中"}
+            </Box>
+          )}
+        </Box>
+        <Box className={styles.cardBody}>
+          <Text className={styles.cardTitle}>{book.title}</Text>
+          <Text className={styles.cardMeta}>
+            {available
+              ? count
+                ? `${count} 张图`
+                : "点击查看"
+              : progress
+                ? `编写中 · ${progress}%`
+                : "敬请期待"}
+          </Text>
+          {!available && progress > 0 && (
+            <Box className={styles.progress}>
+              <Box
+                className={styles.progressFill}
+                style={{ width: `${Math.min(100, progress)}%` }}
+              />
+            </Box>
+          )}
+        </Box>
       </Box>
     );
-    return (
-      <Tooltip key={book.id} label={tooltip} placement="top" hasArrow>
-        <Box
-          as="button"
-          type="button"
-          onClick={() => void openBook(book)}
-          aria-label={tooltip}
-          p={0}
-          bg="transparent"
-          border="none"
-          cursor={available ? "pointer" : "not-allowed"}
-        >
-          {inner}
-        </Box>
-      </Tooltip>
-    );
   };
-
-  // 目录未加载完成时先给书架占位，避免版面跳动
-  const shelves: (BookMeta | null)[][] = useMemo(() => {
-    const perShelf = 4;
-    const total = 8;
-    const list: (BookMeta | null)[] = books
-      ? [
-          ...books,
-          ...Array.from(
-            { length: Math.max(0, total - books.length) },
-            () => null
-          ),
-        ]
-      : Array.from({ length: total }, () => null);
-    const out: (BookMeta | null)[][] = [];
-    for (let i = 0; i < list.length; i += perShelf)
-      out.push(list.slice(i, i + perShelf));
-    return out;
-  }, [books]);
 
   return (
     <Flex direction="column" minH="100%">
@@ -362,11 +281,10 @@ const TutorialPage = () => {
             {t("HeadNavBar.navList.tutorial")}
           </Text>
           <Text fontSize="sm" className="secondary-text" mt={1}>
-            想入坑 Minecraft 却不知从何下手？点击书架上发光的书本开始阅读；
-            带进度条的书正在由社区编写，写完就会自动出现在你的书架上。
+            点开任意一篇就是完整的一叠步骤图，按顺序往下滑即可；点图可以看原图。
           </Text>
         </Box>
-        <Tooltip label="到书籍仓库提交你的教程" placement="left" hasArrow>
+        <Tooltip label="到教程仓库投稿" placement="left" hasArrow>
           <Box
             as="button"
             type="button"
@@ -374,101 +292,143 @@ const TutorialPage = () => {
             onClick={() => window.open(BOOKS_REPO_URL, "_blank")}
           >
             <Icon as={LuPenLine} boxSize={4} />
-            想写书？
+            想投稿？
           </Box>
         </Tooltip>
       </Flex>
 
-      <Box className={styles.bookcase}>
-        {shelves.map((shelf, shelfIndex) => (
-          <Box className={styles.shelf} key={shelfIndex}>
-            <Flex className={styles.books}>
-              {shelf.map((book, i) =>
-                book ? (
-                  renderBook(book)
-                ) : (
-                  <Box
-                    key={`placeholder-${shelfIndex}-${i}`}
-                    className={styles.emptySlot}
-                  />
-                )
-              )}
-            </Flex>
-            <Box className={styles.plank} />
-          </Box>
-        ))}
-      </Box>
+      <Grid
+        className={styles.grid}
+        templateColumns="repeat(auto-fill, minmax(232px, 1fr))"
+        gap={4}
+      >
+        {books
+          ? books.map(renderCard)
+          : Array.from({ length: 4 }, (_, i) => (
+              <Box key={i} className={styles.cardSkeleton} />
+            ))}
+      </Grid>
 
-      {/* 「书与笔」式阅读弹窗：深红棕封面框 + 羊皮纸双页 */}
+      {/* 图册：点开就是好几张图，纵向排布，图片按原始比例完整显示 */}
       <Modal
         isOpen={isOpen}
         onClose={() => {
           setZoom(null);
           onClose();
         }}
+        closeOnEsc={false}
+        size="full"
         scrollBehavior="inside"
       >
-        <ModalOverlay bg="blackAlpha.700" />
+        <ModalOverlay bg="blackAlpha.800" />
         <ModalContent
-          bg="transparent"
+          display="flex"
+          flexDirection="column"
+          bg="#100e0b"
+          color="#f2ecd9"
           boxShadow="none"
-          maxWidth="780px"
-          width="min(780px, 94vw)"
-          my="auto"
-          overflow="visible"
         >
-          <ModalCloseButton color="#f2ecd9" />
-          <ModalBody p={0}>
-            <Box className={styles.mcBook}>
-              <Box className={styles.mcSpread}>
-                <BookPage
-                  page={leftPage}
-                  num={leftNum}
-                  total={pages.length}
-                  bookTitle={activeBook?.title}
-                  onJump={jumpToPage}
-                  onZoom={(src) => setZoom({ src })}
-                />
-                <BookPage
-                  page={rightPage}
-                  num={rightNum}
-                  total={pages.length}
-                  right
-                  onZoom={(src) => setZoom({ src })}
-                />
+          <Flex className={styles.viewerBar}>
+            <Box minW={0}>
+              <Text className={styles.viewerTitle} noOfLines={1}>
+                {activeBook?.title}
+              </Text>
+              <Text className={styles.viewerSub}>
+                第 {Math.min(current + 1, Math.max(1, shots.length))} /{" "}
+                {shots.length} 张{activeContent?.intro ? " · 按顺序往下滑" : ""}
+              </Text>
+            </Box>
+            <Flex gap={2}>
+              <Box
+                as="button"
+                type="button"
+                className={styles.viewerBtn}
+                onClick={() => scrollToShot(current - 1)}
+                aria-label="上一张"
+                aria-disabled={current === 0}
+              >
+                <Icon as={LuArrowUp} boxSize={4} />
               </Box>
-              <Flex className={styles.mcControls}>
-                <Box
-                  as="button"
-                  type="button"
-                  className={styles.mcBtn}
-                  onClick={prevSpread}
-                  aria-disabled={spread === 0}
-                  aria-label="上一页"
-                >
-                  <Icon as={LuChevronLeft} boxSize={5} />
-                </Box>
-                <Text className={styles.mcSpreadLabel}>
-                  第 {leftNum}
-                  {rightPage ? `–${rightNum}` : ""} 页 / 共 {pages.length} 页
+              <Box
+                as="button"
+                type="button"
+                className={styles.viewerBtn}
+                onClick={() => scrollToShot(current + 1)}
+                aria-label="下一张"
+                aria-disabled={current >= shots.length - 1}
+              >
+                <Icon as={LuArrowDown} boxSize={4} />
+              </Box>
+              <Box
+                as="button"
+                type="button"
+                className={styles.viewerBtn}
+                onClick={() => {
+                  setZoom(null);
+                  onClose();
+                }}
+                aria-label="关闭"
+              >
+                关闭
+              </Box>
+            </Flex>
+          </Flex>
+
+          <ModalBody
+            p={0}
+            ref={bodyRef}
+            onScroll={handleScroll}
+            className={styles.viewerBody}
+          >
+            <Box className={styles.viewerInner}>
+              {activeContent?.intro && (
+                <Text className={styles.viewerIntro}>
+                  {activeContent.intro}
                 </Text>
+              )}
+
+              {shots.map((shot, i) => (
                 <Box
-                  as="button"
-                  type="button"
-                  className={styles.mcBtn}
-                  onClick={nextSpread}
-                  aria-disabled={spread >= spreadCount - 1}
-                  aria-label="下一页"
+                  key={`${shot.src}-${i}`}
+                  ref={(el) => {
+                    shotRefs.current[i] = el;
+                  }}
+                  className={styles.shot}
                 >
-                  <Icon as={LuChevronRight} boxSize={5} />
+                  <Text className={styles.shotTitle}>{shot.title}</Text>
+                  <Box
+                    className={styles.shotFigure}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`查看第 ${i + 1} 张原图`}
+                    onClick={() => setZoom(shot)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setZoom(shot);
+                      }
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={shot.src} alt="" className={styles.shotImg} />
+                  </Box>
+                  {shot.caption && (
+                    <Text className={styles.shotCaption}>{shot.caption}</Text>
+                  )}
                 </Box>
-              </Flex>
+              ))}
+
+              {activeContent?.outro && (
+                <Text className={styles.viewerOutro}>
+                  {activeContent.outro}
+                </Text>
+              )}
             </Box>
           </ModalBody>
         </ModalContent>
       </Modal>
 
-      {/* 插图放大：书页缩略图较窄，点开才能看清界面文字与红圈 */}
+      {/* 原图查看：按图片自身比例完整显示，不再裁切 */}
       {zoom && (
         <Portal>
           <Box className={styles.zoomOverlay} onClick={() => setZoom(null)}>
@@ -478,7 +438,7 @@ const TutorialPage = () => {
             >
               <Box className={styles.zoomFigure}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={zoom.src} alt="插图" className={styles.zoomImg} />
+                <img src={zoom.src} alt="" className={styles.zoomImg} />
               </Box>
               <Text className={styles.zoomHint}>点击空白处关闭</Text>
             </Box>

@@ -9,10 +9,14 @@
 export interface BookMeta {
   id: string;
   title: string;
-  /** 书脊颜色 */
+  /** 卡片主色（封面占位与角标） */
   color: string;
-  /** 书脊高度（px），制造错落的实体书感 */
-  height: number;
+  /** 旧书架的脊高，图册不再使用，保留以兼容旧 manifest */
+  height?: number;
+  /** 封面缩略图（一般取正文第一张图），缺省时用纯色占位 */
+  cover?: string;
+  /** 正文图片数量，列表直接显示「N 张图」，避免为计数去拉正文 */
+  shots?: number;
   /** available = 已上架可读；writing = 编写中 */
   status: "available" | "writing";
   /** 编写进度 0-100，仅 writing 时有意义 */
@@ -57,6 +61,8 @@ export interface BookStep {
 /** 一本书的正文（与内置 first-day.json 的结构一致） */
 export interface BookContent {
   id: string;
+  /** 内容版本号；远端比内置新时，打开后的后台检查会用远端替换 */
+  version?: number;
   intro?: string;
   steps?: BookStep[];
   outro?: string;
@@ -164,19 +170,23 @@ export const loadLocalLibrary = async (): Promise<BookManifest> => {
 };
 
 /**
- * 读取一本书的正文：远端优先（带版本号做缓存击穿），失败回退内置版本。
+ * 读取一本书的正文：内置版本近零延迟，点开立刻渲染；
+ * 远端新版本由调用方在打开后用 loadRemoteBookContent 静默升级，
+ * 避免「离线网络先等 6 秒超时才回退」的卡顿。
  */
-export const loadBookContent = async (book: BookMeta): Promise<BookContent> => {
+export const loadBookContent = async (book: BookMeta): Promise<BookContent> =>
+  fetchJson<BookContent>(`/books/${book.id}.json`);
+
+/** 远端正文（带版本号做缓存击穿），供打开后的后台版本检查 */
+export const loadRemoteBookContent = async (
+  book: BookMeta
+): Promise<BookContent> => {
   const suffix = book.version ? `?v=${book.version}` : "";
-  try {
-    const remote = await fetchJson<BookContent>(
-      `${REMOTE_BASE}/books/${book.id}.json${suffix}`
-    );
-    if (remote?.id === book.id) return remote;
-  } catch {
-    /* 回退内置 */
-  }
-  return fetchJson<BookContent>(`/books/${book.id}.json`);
+  const remote = await fetchJson<BookContent>(
+    `${REMOTE_BASE}/books/${book.id}.json${suffix}`
+  );
+  if (remote?.id !== book.id) throw new Error("book id mismatch");
+  return remote;
 };
 
 /** 某本书是否比用户上次阅读时更新（用于「有新书」角标） */
