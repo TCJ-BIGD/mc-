@@ -1233,7 +1233,7 @@
         },
         "autoDownloadJava": {
           "title": "Auto-download Suitable Java Runtime",
-          "description": "When enabled, if no suitable Java runtime is available when creating a new instance, it will be installed automatically to a dedicated directory"
+          "description": "When enabled, a Mojang runtime is downloaded to a dedicated directory only if no installed Java (same or newer major version) meets the game's requirement; existing Java is reused and never installed twice"
         }
       }
     },

@@ -15,7 +15,7 @@ use crate::launcher_config::models::{JavaInfo, LauncherConfig};
 use crate::resource::helpers::misc::{get_download_api, get_source_priority_list};
 use crate::resource::models::ResourceType;
 use crate::tasks::{PTaskParam, download::DownloadParam};
-use crate::utils::fs::{PermissionOperation, manage_permissions_unix};
+use crate::utils::fs::{PermissionOperation, manage_permissions_unix, validate_sha1};
 
 #[cfg(target_os = "windows")]
 use crate::utils::sys_info::get_all_drive_mount_points;
@@ -536,10 +536,18 @@ pub async fn build_mojang_java_download_params(
     .filter_map(|(path, info)| {
       let raw = info["downloads"]["raw"].as_object()?;
       let (url, sha1) = (raw["url"].as_str()?, raw["sha1"].as_str()?);
+      let dest = runtime_dir.join(path);
+
+      // A Mojang runtime is made of hundreds of files. Reuse the ones that are
+      // already present and intact instead of re-downloading the whole bundle
+      // when the cached Java list is stale or a previous install was cancelled.
+      if validate_sha1(dest.clone(), sha1.to_string()).is_ok() {
+        return None;
+      }
 
       Some(PTaskParam::Download(DownloadParam {
         src: url.parse().ok()?,
-        dest: runtime_dir.join(path),
+        dest,
         filename: None,
         sha1: Some(sha1.into()),
       }))

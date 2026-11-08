@@ -60,7 +60,9 @@ use crate::instance::models::world::{WorldDetails, WorldInfo};
 use crate::launch::helpers::file_validator::{get_invalid_assets, get_invalid_library_files};
 use crate::launch::helpers::jre_selector::{get_minimum_java_version_by_game, select_java_runtime};
 use crate::launch::models::LaunchError;
-use crate::launcher_config::helpers::java::build_mojang_java_download_params;
+use crate::launcher_config::helpers::java::{
+  build_mojang_java_download_params, refresh_and_update_javas,
+};
 use crate::launcher_config::helpers::misc::get_global_game_config;
 use crate::launcher_config::models::{GameConfig, GameDirectory, LauncherConfig};
 use crate::resource::helpers::misc::get_source_priority_list;
@@ -1174,14 +1176,39 @@ pub async fn create_instance(
       .as_ref()
       .map_or(0i32, |version| version.major_version);
 
+    let mut missing_java = false;
     if let Err(err) = select_java_runtime(&app, None, &instance, client_java_version).await
       && err.0 == LaunchError::NoSuitableJava.to_string()
     {
+      missing_java = true;
+    }
+
+    // The Java list is filled by a background scan at startup and only
+    // refreshed again by the frontend after a "with Java" task group finishes.
+    // It can still be a stale snapshot when another instance is created right
+    // after a runtime was installed. Rescan the disk once before deciding to
+    // download a whole Mojang runtime that may already be there.
+    if missing_java {
+      refresh_and_update_javas(&app).await;
+      missing_java = false;
+      if let Err(err) = select_java_runtime(&app, None, &instance, client_java_version).await
+        && err.0 == LaunchError::NoSuitableJava.to_string()
+      {
+        missing_java = true;
+      }
+    }
+
+    if missing_java {
       let minimum_java_version =
         get_minimum_java_version_by_game(&app, &instance, client_java_version, false).await;
       let minimum_java_version = minimum_java_version.to_string();
-      task_params.extend(build_mojang_java_download_params(&app, &minimum_java_version).await?);
-      java_version_to_download = Some(minimum_java_version);
+      let java_tasks = build_mojang_java_download_params(&app, &minimum_java_version).await?;
+      // An intact runtime already on disk resolves to an empty task list; in
+      // that case the client group must not be labelled as "with Java".
+      if !java_tasks.is_empty() {
+        task_params.extend(java_tasks);
+        java_version_to_download = Some(minimum_java_version);
+      }
     }
   }
 
