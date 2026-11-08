@@ -103,10 +103,10 @@ export const DownloadIndicator: React.FC = () => {
       (desc) => desc.status === TaskDescStatusEnums.InProgress
     ) ?? [];
   const currentFileName = inProgressDescs[0]?.payload.filename;
-  const currentSpeed = inProgressDescs.reduce(
-    (sum, desc) => sum + (desc.speed ?? 0),
-    0
-  );
+  // Use the same group-level throughput the download panel shows. Summing the
+  // per-file speeds misses files that finish inside the backend's 1 s report
+  // interval, so the bubble and the panel used to disagree.
+  const currentSpeed = activeGroup?.speed ?? 0;
 
   const finishedCount = tasks.reduce(
     (sum, group) => sum + (group.finishedCount ?? 0),

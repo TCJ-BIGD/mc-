@@ -37,6 +37,12 @@ import {
 import { InstanceService } from "@/services/instance";
 import { RESOURCE_REFRESH_EVENT } from "@/services/resource";
 import { TaskService } from "@/services/task";
+import {
+  ThroughputSample,
+  computeGroupProgress,
+  estimateRemainingSeconds,
+  sampleGroupSpeed,
+} from "@/utils/task-progress";
 
 /** How long progress ticks are batched before hitting React state. */
 const PROGRESS_FLUSH_MS = 250;
@@ -72,6 +78,10 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
   const modLoaderLoadingToastRef = React.useRef<ToastId | null>(null);
   const optifineLoadingToastRef = React.useRef<ToastId | null>(null);
 
+  // Throughput samples are measurement bookkeeping, not rendered state. Keep
+  // them in a ref keyed by group name so concurrent groups never share a rate.
+  const throughputRef = useRef<Map<string, ThroughputSample>>(new Map());
+
   // Recompute the derived counters of a group. `reorder` is skipped for plain
   // progress ticks: the ordering only depends on task status, so sorting the
   // whole list on every tick was pure overhead (and made rows jump around).
@@ -84,40 +94,31 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
         });
       }
 
-      group.finishedCount = group.taskDescs.filter(
-        (t) => t.status === TaskDescStatusEnums.Completed
-      ).length;
+      const metrics = computeGroupProgress(group.taskDescs);
+      group.finishedCount = metrics.finishedCount;
+      group.progress = metrics.progress;
 
-      let knownTotalArr = group.taskDescs.filter((t) => t.total && t.total > 0);
-      let knownTotal = knownTotalArr.reduce((acc, t) => acc + t.total, 0);
-      let knownCurrent = knownTotalArr.reduce(
-        (acc, t) => acc + (t.current || 0),
-        0
+      // The old ETA was the remaining time of a single in-flight file: for a
+      // 4438-file game client that is ~1 s while thousands of files are still
+      // queued. Measure the whole group's byte rate over wall-clock time and
+      // derive the ETA from the bytes that are actually left, so the time and
+      // the speed shown next to it always share the same denominator.
+      const sample = sampleGroupSpeed(
+        throughputRef.current.get(group.taskGroup),
+        metrics.knownCurrent,
+        Date.now()
       );
-      let estimatedTotal;
-      if (knownTotalArr.length > 0) {
-        estimatedTotal =
-          knownTotal +
-          (group.taskDescs.length - knownTotalArr.length) *
-            (knownTotal / knownTotalArr.length); // Estimate unknown task's size based on known tasks' average size
-      } else {
-        estimatedTotal = knownTotal; // Fallback when no known tasks exist
-      }
+      throughputRef.current.set(group.taskGroup, sample);
+      group.speed = sample.speed > 0 ? sample.speed : undefined;
+      const remainingSecs = estimateRemainingSeconds(
+        metrics.remainingBytes,
+        sample.speed
+      );
+      group.estimatedTime = remainingSecs
+        ? { secs: remainingSecs, nanos: 0 }
+        : undefined;
 
-      group.progress = estimatedTotal
-        ? (knownCurrent * 100) / estimatedTotal
-        : 0;
-
-      group.estimatedTime = undefined;
       group.taskDescs.forEach((t) => {
-        if (t.status === TaskDescStatusEnums.InProgress && t.estimatedTime) {
-          if (
-            !group.estimatedTime ||
-            group.estimatedTime.secs < t.estimatedTime.secs
-          ) {
-            group.estimatedTime = t.estimatedTime;
-          }
-        }
         t.progress = t.total ? (t.current * 100) / t.total : 0;
       });
 
@@ -143,6 +144,50 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     []
   );
+
+  // When a transfer stalls the backend stops emitting progress ticks, so the
+  // last (optimistic) ETA would otherwise stay on screen forever. Re-evaluate
+  // active groups once a second; the sampler decays the rate after 3 s and
+  // the row then drops its ETA instead of showing a stale countdown.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTasks((prev) => {
+        if (
+          !prev.some(
+            (g) =>
+              g.status === GTaskEventStatusEnums.Started &&
+              (g.speed || g.estimatedTime)
+          )
+        ) {
+          return prev;
+        }
+        let changed = false;
+        const next = prev.map((group) => {
+          if (
+            group.status !== GTaskEventStatusEnums.Started ||
+            (!group.speed && !group.estimatedTime)
+          ) {
+            return group;
+          }
+          const copy: TaskGroupDesc = {
+            ...group,
+            taskDescs: group.taskDescs.map((t) => ({ ...t })),
+          };
+          updateGroupInfo(copy, false);
+          if (
+            copy.speed === group.speed &&
+            copy.estimatedTime?.secs === group.estimatedTime?.secs
+          ) {
+            return group;
+          }
+          changed = true;
+          return copy;
+        });
+        return changed ? next : prev;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [updateGroupInfo]);
 
   const handleRetrieveProgressTasks = useCallback(() => {
     TaskService.retrieveProgressiveTaskList().then((response) => {
@@ -255,6 +300,7 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
       prev
         .filter((t) => !isActiveGroup(t))
         .forEach((group) => {
+          throughputRef.current.delete(group.taskGroup);
           TaskService.deleteProgressiveTaskGroup(group.taskGroup);
         });
       return prev.filter(isActiveGroup);
@@ -358,6 +404,7 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
       );
 
       removedGroupsRef.current.add(taskGroup);
+      throughputRef.current.delete(taskGroup);
       for (const [id, queued] of pendingProgressRef.current) {
         if (queued.taskGroup === taskGroup)
           pendingProgressRef.current.delete(id);
@@ -604,6 +651,12 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
             removedGroupsRef.current.delete(payload.taskGroup);
           return;
         }
+        // A finished/cancelled/paused group no longer needs its throughput
+        // sample. Starting again measures a fresh window instead of reusing a
+        // rate from before the pause.
+        if (payload.event !== GTaskEventStatusEnums.Started) {
+          throughputRef.current.delete(payload.taskGroup);
+        }
         if (payload.event === GTaskEventStatusEnums.Cancelled) {
           // The backend now emits only one group event for a cancel. Drop
           // anything still queued for this group so late per-task events
@@ -632,6 +685,12 @@ export const TaskContextProvider: React.FC<{ children: React.ReactNode }> = ({
                 updateGroupInfo(task, false);
               }
               task.status = payload.event;
+              // A paused/finished/cancelled group has no live measurement.
+              // Clear it so the floating indicator never shows a stale rate.
+              if (payload.event !== GTaskEventStatusEnums.Started) {
+                task.speed = undefined;
+                task.estimatedTime = undefined;
+              }
               if (payload.event === GTaskEventStatusEnums.Completed) {
                 task.taskDescs.forEach((t) => {
                   if (

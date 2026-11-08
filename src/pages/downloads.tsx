@@ -22,6 +22,7 @@ import {
   LuChevronDown,
   LuChevronRight,
   LuChevronUp,
+  LuClock,
   LuGamepad2,
   LuHaze,
   LuPackage,
@@ -368,10 +369,28 @@ const DownloadTasksView = () => {
                         <Text fontSize="xs" className="secondary-text">
                           {group.finishedCount} / {group.taskDescs.length}
                         </Text>
+                        {/* Both numbers come from the same group-level
+                            throughput measurement: the speed that is displayed
+                            is exactly the denominator of the ETA next to it. */}
                         {group.status === GTaskEventStatusEnums.Started &&
-                          group.estimatedTime && (
-                            <Text fontSize="xs" className="secondary-text">
-                              {formatTimeInterval(group.estimatedTime.secs)}
+                          group.speed &&
+                          group.speed > 0 && (
+                            <Text
+                              fontSize="xs"
+                              className="secondary-text"
+                              whiteSpace="nowrap"
+                              display="inline-flex"
+                              alignItems="center"
+                            >
+                              {formatByteSize(group.speed)}/s
+                              {group.estimatedTime && (
+                                <>
+                                  <Icon as={LuClock} boxSize={3} mx={1} />
+                                  {`≈ ${formatTimeInterval(
+                                    group.estimatedTime.secs
+                                  )}`}
+                                </>
+                              )}
                             </Text>
                           )}
 

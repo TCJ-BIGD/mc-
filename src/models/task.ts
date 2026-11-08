@@ -58,7 +58,8 @@ export interface TaskGroupDesc {
   finishedCount?: number;
   progress?: number;
   reason?: string;
-  estimatedTime?: Duration; // estimated time remaining in seconds
+  estimatedTime?: Duration; // group-level estimated time remaining in seconds
+  speed?: number; // group-level measured download speed in bytes per second
 }
 
 export enum PTaskEventStatusEnums {
