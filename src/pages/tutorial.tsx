@@ -37,11 +37,12 @@ import {
 } from "@/services/tutorial";
 import styles from "@/styles/tutorial.module.css";
 
-/** 一张教程图：标题 + 图片 + 可选说明（红圈与编号已烘焙进图里） */
+/** 一张教程图：标题 + 图片 + 可选说明 + 编号附注（红圈已烘焙进图里） */
 interface TutorialShot {
   src: string;
   title: string;
   caption?: string;
+  notes?: { n: number; text: string }[];
 }
 
 const TutorialPage = () => {
@@ -88,7 +89,7 @@ const TutorialPage = () => {
     };
   }, []);
 
-  /** 一本书的所有图片；`p` 只是给作者看的正文，图册里不占版面 */
+  /** 一本书的所有图片：标题、说明（imgCaption 优先，缺省用 p）与编号附注 */
   const shots = useMemo<TutorialShot[]>(
     () =>
       (activeContent?.steps ?? [])
@@ -96,7 +97,8 @@ const TutorialPage = () => {
         .map((s) => ({
           src: s.img as string,
           title: s.h,
-          caption: s.imgCaption,
+          caption: s.imgCaption ?? s.p,
+          notes: s.notes,
         })),
     [activeContent]
   );
@@ -447,6 +449,16 @@ const TutorialPage = () => {
                   </Box>
                   {shot.caption && (
                     <Text className={styles.shotCaption}>{shot.caption}</Text>
+                  )}
+                  {!!shot.notes?.length && (
+                    <Box className={styles.shotNotes}>
+                      {shot.notes.map((note) => (
+                        <Flex className={styles.noteItem} key={note.n}>
+                          <Text className={styles.noteNum}>{note.n}</Text>
+                          <Text className={styles.noteText}>{note.text}</Text>
+                        </Flex>
+                      ))}
+                    </Box>
                   )}
                 </Box>
               ))}

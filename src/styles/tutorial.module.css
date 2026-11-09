@@ -418,6 +418,39 @@
   color: rgba(246, 239, 224, 0.55);
 }
 
+/* 编号附注：与图里烘焙的红圈编号一一对应 */
+.shotNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.noteItem {
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.noteNum {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 21px;
+  text-align: center;
+  color: #fff;
+  background: #b8342a;
+  border-radius: 50%;
+}
+
+.noteText {
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(246, 239, 224, 0.72);
+}
+
 /* =========================== 原图查看 =========================== */
 
 .zoomOverlay {

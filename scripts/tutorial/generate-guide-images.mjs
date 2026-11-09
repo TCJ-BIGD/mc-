@@ -1,13 +1,20 @@
-// 把「界面截图 + 红圈 + 编号 + 附注」烘焙成一张竖版纯图片手册页。
+// 把「界面截图 + 红圈 + 编号」烘焙成一张纯截图图（不带书页装帧）。
 // 源截图（裸界面）提交在 public/images/tutorial/sdcl-guide/<name>.src.jpg，
 // 输出覆盖同目录 <name>.jpg（书页实际使用的图片）。
-// 红圈坐标 / 附注文字来自 public/books/sdcl-guide.json（steps[].marks / notes）。
-// 改完文案或圈注后，重跑本脚本即可重新生成三张图，无需手动作图。
+// 红圈坐标以百分比存储于 sdcl-guide.json（steps[].marks），与分辨率无关；
+// 编号附注文字（steps[].notes）不烘焙进图，由教程页图册在图下方渲染。
+// 改完圈注后，重跑本脚本即可重新生成三张图，无需手动作图。
 //
 //   node scripts/tutorial/generate-guide-images.mjs
 //
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -17,8 +24,9 @@ const BOOK = JSON.parse(
   readFileSync(join(ROOT, "public", "books", "sdcl-guide.json"), "utf8")
 );
 
-const W = 900;
-const H = 1200;
+// 与源截图一致：1280x800（16:10），红圈按百分比铺满整张图
+const W = 1280;
+const H = 800;
 const PORT = 9358;
 const PROFILE = join(ROOT, ".workbuddy", "tmp", "edgeprof-guide-pure");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,70 +35,32 @@ const esc = (s) =>
 
 const SHOTS = ["home", "instances", "launch"];
 
-const htmlFor = (step, chapter, dataUri) => {
+const htmlFor = (step, dataUri) => {
   const marks = (step.marks ?? [])
-    .map(
-      (m) =>
-        `<div class="mark" style="left:${m.x - m.w / 2}%;top:${m.y - m.h / 2}%;width:${m.w}%;height:${m.h}%"><span class="badge">${m.n}</span></div>`
-    )
-    .join("");
-  const notes = (step.notes ?? [])
-    .map(
-      (n) =>
-        `<div class="note"><span class="num">${n.n}</span><span class="txt">${esc(n.text)}</span></div>`
-    )
+    .map((m) => {
+      // 编号牌压在红圈上缘中点；圈太靠上时往下压，保证不裁出画面
+      const topPct = Math.max(m.y - m.h / 2, 2.6);
+      const leftPct = Math.min(Math.max(m.x, 3.4), 96.6);
+      return `<div class="mark" style="left:${m.x - m.w / 2}%;top:${m.y - m.h / 2}%;width:${m.w}%;height:${m.h}%"><span class="badge" style="top:${topPct}%;left:${leftPct}%">${m.n}</span></div>`;
+    })
     .join("");
 
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:${W}px;height:${H}px;overflow:hidden}
-  body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif;color:#3d2b18;
-    background:linear-gradient(100deg,#efe3c4 0%,#f8f0da 30%,#f2e7cb 100%)}
-  .sheet{width:${W}px;height:${H}px;display:flex;flex-direction:column;
-    padding:32px 40px 26px;position:relative}
-  .sheet:before{content:"";position:absolute;inset:14px;border:2px solid rgba(120,88,48,.28);
-    border-radius:10px;pointer-events:none}
-  .kicker{font-size:18px;letter-spacing:.16em;color:#8d6236;font-weight:700;
-    display:flex;align-items:center;gap:12px}
-  .kicker:after{content:"";flex:1;height:2px;background:rgba(140,98,54,.35)}
-  .head{padding-top:10px}
-  .title{font-size:46px;font-weight:800;line-height:1.2;color:#3a2515;
-    border-left:9px solid #c62a20;padding-left:18px;margin-top:10px}
-  .sub{font-size:21px;line-height:1.5;color:#6a4c2c;padding-left:27px;margin-top:8px}
-  .shot{position:relative;width:820px;height:512px;margin:6px auto 0;
-    border:4px solid #4a3520;border-radius:6px;overflow:hidden;
-    box-shadow:0 8px 20px rgba(60,38,20,.35),inset 0 0 0 2px rgba(255,255,255,.25)}
+  body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+  .shot{position:relative;width:${W}px;height:${H}px;overflow:hidden;background:#0b0f14}
   .shot img{display:block;width:100%;height:100%;object-fit:cover}
-  .mark{position:absolute;border:4px solid #e0342b;
+  .mark{position:absolute;border:5px solid #e0342b;
     border-radius:48% 52% 50% 47% / 52% 47% 53% 48%;
     transform:rotate(-1.5deg);
     box-shadow:0 0 0 3px rgba(255,255,255,.8),0 2px 10px rgba(0,0,0,.5),
       inset 0 0 0 2px rgba(255,255,255,.35)}
-  .badge{position:absolute;top:-19px;left:50%;transform:translateX(-50%);
-    width:36px;height:36px;
-    border-radius:50%;background:#c62a20;color:#fff;font-size:21px;font-weight:800;
-    line-height:36px;text-align:center;box-shadow:0 0 0 3px #fff,0 2px 5px rgba(0,0,0,.45)}
-  .notes{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;
-    margin:22px 0 0;gap:12px}
-  .note{display:flex;gap:16px;align-items:flex-start;
-    background:rgba(255,252,242,.78);border:1px solid rgba(120,80,40,.32);
-    border-left:7px solid #c62a20;border-radius:9px;padding:12px 16px;
-    box-shadow:0 2px 6px rgba(80,52,24,.12)}
-  .num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#b8342a;
-    color:#fff;font-size:21px;font-weight:800;line-height:38px;text-align:center}
-  .txt{font-size:25px;line-height:1.45;font-weight:600;color:#3a2a18}
-  .foot{text-align:center;font-size:18px;color:#8b6a41;letter-spacing:.04em;
-    padding-top:14px}
-  </style></head><body><div class="sheet">
-    <div class="head">
-      <div class="kicker">SDCL 使用手册 &nbsp;·&nbsp; 第 ${chapter} 章</div>
-      <div class="title">${esc(step.h)}</div>
-      <div class="sub">${esc(step.p)}</div>
-    </div>
-    <div class="shot"><img src="${dataUri}" alt="">${marks}</div>
-    <div class="notes">${notes}</div>
-    <div class="foot">红圈编号与下方说明一一对应 &nbsp;·&nbsp; 点击图片可放大查看</div>
-  </div></body></html>`;
+  .badge{position:absolute;transform:translate(-50%,-50%);
+    width:44px;height:44px;
+    border-radius:50%;background:#c62a20;color:#fff;font-size:26px;font-weight:800;
+    line-height:44px;text-align:center;box-shadow:0 0 0 3px #fff,0 2px 5px rgba(0,0,0,.45)}
+  </style></head><body><div class="shot"><img src="${dataUri}" alt="">${marks}</div></body></html>`;
 };
 
 async function main() {
@@ -113,7 +83,7 @@ async function main() {
       "--disable-gpu",
       "--hide-scrollbars",
       "--force-device-scale-factor=1",
-      "--window-size=900,1200",
+      "--window-size=1280,800",
       "--allow-file-access-from-files",
       "about:blank",
     ],
@@ -137,7 +107,9 @@ async function main() {
     }
     if (!version) throw new Error("headless Edge did not start");
 
-    const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+    const list = await (
+      await fetch(`http://127.0.0.1:${PORT}/json/list`)
+    ).json();
     const target = list.find((t) => t.type === "page");
     if (!target) throw new Error("no page target");
 
@@ -178,7 +150,7 @@ async function main() {
       const raw = readFileSync(src);
       const dataUri = `data:image/jpeg;base64,${raw.toString("base64")}`;
       const htmlPath = join(PROFILE, `compose-${name}.html`);
-      writeFileSync(htmlPath, htmlFor(step, idx + 1, dataUri), "utf8");
+      writeFileSync(htmlPath, htmlFor(step, dataUri), "utf8");
       await send("Page.navigate", {
         url: pathToFileURL(resolve(htmlPath)).href,
       });
@@ -195,7 +167,9 @@ async function main() {
       });
       const out = join(IMG_DIR, `${name}.jpg`);
       writeFileSync(out, Buffer.from(shot.data, "base64"));
-      console.log(`${name}: ${raw.length} -> ${readFileSync(out).length} bytes`);
+      console.log(
+        `${name}: ${raw.length} -> ${readFileSync(out).length} bytes`
+      );
     }
   } finally {
     try {
@@ -203,7 +177,9 @@ async function main() {
     } catch {
       /* ignore */
     }
-    spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+    spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
     rmSync(PROFILE, { recursive: true, force: true });
   }
 }
