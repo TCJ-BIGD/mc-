@@ -70,3 +70,7 @@ package-lock.json
 .gemini/
 .cursor/
 .workbuddy/
+
+# code-signing private keys (never commit)
+scripts/sign/*.pfx
+scripts/sign/*.cer
