@@ -1,7 +1,7 @@
 import {
   Box,
+  Center,
   Flex,
-  Grid,
   Icon,
   Modal,
   ModalBody,
@@ -18,9 +18,9 @@ import { useTranslation } from "react-i18next";
 import {
   LuArrowDown,
   LuArrowUp,
-  LuImages,
   LuLock,
   LuPenLine,
+  LuSparkles,
 } from "react-icons/lu";
 import { useToast as useAppToast } from "@/contexts/toast";
 import {
@@ -65,8 +65,8 @@ const TutorialPage = () => {
   /** 后台版本检查用：只替换用户仍停留在的那本书 */
   const activeBookIdRef = useRef<string | null>(null);
 
-  // 列表两级加载：先用本地（缓存/内置）即时渲染，零等待；
-  // 远端 manifest 随后静默覆盖。远端失败时保持现状，绝不清空列表。
+  // 书架两级加载：先用本地（缓存/内置）即时渲染，零等待；
+  // 远端 manifest 随后静默覆盖。远端失败时保持现状，绝不清空书架。
   useEffect(() => {
     let alive = true;
     loadLocalLibrary()
@@ -74,14 +74,14 @@ const TutorialPage = () => {
         if (alive && manifest.books?.length) setBooks(manifest.books);
       })
       .catch(() => {
-        /* 本地都没有（几乎不可能）：保持占位 */
+        /* 本地都没有（几乎不可能）：保持空槽占位 */
       });
     loadLibrary()
       .then(({ manifest }) => {
         if (alive && manifest.books?.length) setBooks(manifest.books);
       })
       .catch(() => {
-        /* 远端失败：保留已渲染的本地列表 */
+        /* 远端失败：保留已渲染的本地书架 */
       });
     return () => {
       alive = false;
@@ -101,14 +101,14 @@ const TutorialPage = () => {
     [activeContent]
   );
 
-  const openTutorial = async (book: BookMeta) => {
+  const openBook = async (book: BookMeta) => {
     if (book.status !== "available") {
       const pct = book.progress ?? 0;
       toast({
         title: "敬请期待",
         description: pct
-          ? `《${book.title}》正在编写中（${pct}%），先看看已经上架的教程吧～`
-          : `《${book.title}》正在编写中，先看看已经上架的教程吧～`,
+          ? `《${book.title}》正在编写中（${pct}%），先看看已经上架的《生存第一天》吧～`
+          : `《${book.title}》正在编写中，先看看已经上架的《生存第一天》吧～`,
         status: "info",
       });
       return;
@@ -144,7 +144,8 @@ const TutorialPage = () => {
     }
   };
 
-  // 欢迎弹窗的「打开使用手册」会带 ?book=<id> 跳进来，列表就绪后自动展开图册。
+  // 欢迎弹窗的「打开使用手册」会带 ?book=<id> 跳进来，书架就绪后自动展开图册。
+  // 远端 manifest 随后覆盖 books 时不重复打开（用户可能已经手动合上了）。
   useEffect(() => {
     const id = router.query.book;
     if (typeof id !== "string" || !books?.length) return;
@@ -152,7 +153,7 @@ const TutorialPage = () => {
     const book = books.find((b) => b.id === id && b.status === "available");
     if (!book) return;
     autoOpenedRef.current = id;
-    void openTutorial(book);
+    void openBook(book);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.query.book, books]);
 
@@ -216,62 +217,85 @@ const TutorialPage = () => {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [isOpen, zoom, current, scrollToShot, onClose]);
 
-  const renderCard = (book: BookMeta) => {
+  const renderBook = (book: BookMeta) => {
     const available = book.status === "available";
     const progress = book.progress ?? 0;
     const isNew = isBookUpdated(book, seen);
-    const count = book.shots ?? 0;
-    return (
+    const tooltip = available
+      ? isNew
+        ? `有更新！点击阅读《${book.title}》`
+        : `点击阅读《${book.title}》`
+      : progress
+        ? `编写中 · ${progress}%`
+        : "正在编写中，敬请期待";
+    const inner = (
       <Box
-        as="button"
-        type="button"
-        key={book.id}
-        className={`${styles.card} ${available ? "" : styles.cardLocked}`}
-        onClick={() => void openTutorial(book)}
-        aria-label={`打开教程《${book.title}》`}
-        textAlign="left"
+        className={`${styles.book} ${
+          available ? styles.available : styles.locked
+        }`}
+        style={{
+          backgroundColor: book.color,
+          height: `${book.height ?? 190}px`,
+        }}
       >
-        <Box
-          className={styles.cardCover}
-          style={book.color ? { backgroundColor: book.color } : undefined}
-        >
-          {book.cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={book.cover} alt="" className={styles.cardCoverImg} />
-          ) : (
-            <Icon as={LuImages} boxSize={7} color="whiteAlpha.700" />
-          )}
-          {isNew && available && <Box className={styles.newBadge}>NEW</Box>}
-          {!available && (
-            <Box className={styles.lockBadge}>
-              <Icon as={LuLock} boxSize={3.5} />
-              {progress ? `${progress}%` : "编写中"}
-            </Box>
-          )}
-        </Box>
-        <Box className={styles.cardBody}>
-          <Text className={styles.cardTitle}>{book.title}</Text>
-          <Text className={styles.cardMeta}>
-            {available
-              ? count
-                ? `${count} 张图`
-                : "点击查看"
-              : progress
-                ? `编写中 · ${progress}%`
-                : "敬请期待"}
-          </Text>
-          {!available && progress > 0 && (
-            <Box className={styles.progress}>
-              <Box
-                className={styles.progressFill}
-                style={{ width: `${Math.min(100, progress)}%` }}
-              />
-            </Box>
-          )}
-        </Box>
+        {isNew && (
+          <Box className={styles.newBadge}>
+            <Icon as={LuSparkles} boxSize={2.5} />
+          </Box>
+        )}
+        <Text className={styles.bookTitle}>{book.title}</Text>
+        {!available && (
+          <Center className={styles.lockBadge}>
+            <Icon as={LuLock} boxSize={3} />
+            <span>{progress ? `编写中 ${progress}%` : "敬请期待"}</span>
+            {progress > 0 && (
+              <Box className={styles.spineProgress}>
+                <Box
+                  className={styles.spineProgressFill}
+                  style={{ width: `${Math.min(100, progress)}%` }}
+                />
+              </Box>
+            )}
+          </Center>
+        )}
       </Box>
     );
+    return (
+      <Tooltip key={book.id} label={tooltip} placement="top" hasArrow>
+        <Box
+          as="button"
+          type="button"
+          onClick={() => void openBook(book)}
+          aria-label={tooltip}
+          p={0}
+          bg="transparent"
+          border="none"
+          cursor={available ? "pointer" : "not-allowed"}
+        >
+          {inner}
+        </Box>
+      </Tooltip>
+    );
   };
+
+  // 目录未加载完成时先给书架占位，避免版面跳动
+  const shelves: (BookMeta | null)[][] = useMemo(() => {
+    const perShelf = 4;
+    const total = 8;
+    const list: (BookMeta | null)[] = books
+      ? [
+          ...books,
+          ...Array.from(
+            { length: Math.max(0, total - books.length) },
+            () => null
+          ),
+        ]
+      : Array.from({ length: total }, () => null);
+    const out: (BookMeta | null)[][] = [];
+    for (let i = 0; i < list.length; i += perShelf)
+      out.push(list.slice(i, i + perShelf));
+    return out;
+  }, [books]);
 
   return (
     <Flex direction="column" minH="100%">
@@ -281,10 +305,11 @@ const TutorialPage = () => {
             {t("HeadNavBar.navList.tutorial")}
           </Text>
           <Text fontSize="sm" className="secondary-text" mt={1}>
-            点开任意一篇就是完整的一叠步骤图，按顺序往下滑即可；点图可以看原图。
+            想入坑 Minecraft 却不知从何下手？点击书架上发光的书本开始阅读；
+            带进度条的书正在由社区编写，写完就会自动出现在你的书架上。
           </Text>
         </Box>
-        <Tooltip label="到教程仓库投稿" placement="left" hasArrow>
+        <Tooltip label="到书籍仓库提交你的教程" placement="left" hasArrow>
           <Box
             as="button"
             type="button"
@@ -292,22 +317,30 @@ const TutorialPage = () => {
             onClick={() => window.open(BOOKS_REPO_URL, "_blank")}
           >
             <Icon as={LuPenLine} boxSize={4} />
-            想投稿？
+            想写书？
           </Box>
         </Tooltip>
       </Flex>
 
-      <Grid
-        className={styles.grid}
-        templateColumns="repeat(auto-fill, minmax(232px, 1fr))"
-        gap={4}
-      >
-        {books
-          ? books.map(renderCard)
-          : Array.from({ length: 4 }, (_, i) => (
-              <Box key={i} className={styles.cardSkeleton} />
-            ))}
-      </Grid>
+      <Box className={styles.bookcase}>
+        {shelves.map((shelf, shelfIndex) => (
+          <Box className={styles.shelf} key={shelfIndex}>
+            <Flex className={styles.books}>
+              {shelf.map((book, i) =>
+                book ? (
+                  renderBook(book)
+                ) : (
+                  <Box
+                    key={`placeholder-${shelfIndex}-${i}`}
+                    className={styles.emptySlot}
+                  />
+                )
+              )}
+            </Flex>
+            <Box className={styles.plank} />
+          </Box>
+        ))}
+      </Box>
 
       {/* 图册：点开就是好几张图，纵向排布，图片按原始比例完整显示 */}
       <Modal

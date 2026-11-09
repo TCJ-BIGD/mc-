@@ -9,14 +9,10 @@
 export interface BookMeta {
   id: string;
   title: string;
-  /** 卡片主色（封面占位与角标） */
+  /** 书脊颜色 */
   color: string;
-  /** 旧书架的脊高，图册不再使用，保留以兼容旧 manifest */
-  height?: number;
-  /** 封面缩略图（一般取正文第一张图），缺省时用纯色占位 */
-  cover?: string;
-  /** 正文图片数量，列表直接显示「N 张图」，避免为计数去拉正文 */
-  shots?: number;
+  /** 书脊高度（px），制造错落的实体书感 */
+  height: number;
   /** available = 已上架可读；writing = 编写中 */
   status: "available" | "writing";
   /** 编写进度 0-100，仅 writing 时有意义 */

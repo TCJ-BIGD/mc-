@@ -11,9 +11,7 @@
       "progress": 100,
       "version": 1,
       "updatedAt": "2026-11-01",
-      "author": "SDCL",
-      "cover": "/images/tutorial/first-day/chop-tree.png",
-      "shots": 5
+      "author": "SDCL"
     },
     {
       "id": "sdcl-guide",
@@ -24,9 +22,7 @@
       "progress": 100,
       "version": 1,
       "updatedAt": "2026-11-08",
-      "author": "SDCL",
-      "cover": "/images/tutorial/sdcl-guide/home.jpg",
-      "shots": 3
+      "author": "SDCL"
     },
     {
       "id": "build-shelter",

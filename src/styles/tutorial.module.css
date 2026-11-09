@@ -1,160 +1,321 @@
-/* 教程图册：列表卡片 + 全屏图片流 + 原图查看。
-   图片一律按自身比例完整显示（height:auto），不做 object-fit:cover 裁切。 */
+/* 新手教程书架 —— 仿 Minecraft 木质书架外观 + 点开即看的图片流 */
 
-.grid {
+/* =========================== 书架 =========================== */
+
+.bookcase {
+  background:
+    /* 竖向木板拼缝 */
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.14) 0 2px,
+      transparent 2px 110px
+    ),
+    /* 横向木纹肌理 */
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0 3px,
+      transparent 3px 9px
+    ),
+    linear-gradient(180deg, #5a3d24 0%, #4a3018 60%, #3e2814 100%);
+  border: 12px solid #6b4423;
+  border-top-color: #7d5430;
+  border-radius: 10px;
+  padding: 20px 16px 12px;
+  box-shadow:
+    inset 0 0 46px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.25);
+  /* 填满页面白板：宽度吃满剩余高度也吃满 */
   width: 100%;
-}
-
-/* ---------- 教程卡片 ---------- */
-.card {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  text-align: left;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 45, 0.1);
-  border-radius: 10px;
+  min-height: 520px;
+}
+
+.shelf {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  min-height: 225px;
+}
+.shelf:last-child {
+  margin-bottom: 8px;
+}
+
+.books {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  /* 紧凑挨着书架左侧墙壁摆放 */
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 8px 0 18px;
+  min-height: 205px;
+}
+
+/* 目录未就绪 / 书籍不足时的空书位 */
+.emptySlot {
+  width: 64px;
+  height: 180px;
+  border-radius: 4px 4px 0 0;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+/* 书脊所在的木板：带木纹与两颗「钉子」 */
+.plank {
+  height: 18px;
+  margin-top: -2px;
+  border-radius: 0 0 4px 4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.12) 0 2px,
+      transparent 2px 74px
+    ),
+    linear-gradient(180deg, #a5753f 0%, #7a4e28 55%, #54341c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 10px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+.plank::before,
+.plank::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c9a874 0%, #4a2f18 70%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.plank::before {
+  left: 14px;
+}
+.plank::after {
+  right: 14px;
+}
+
+/* 单本书的书脊：皮革装帧 + 书页侧边 */
+.book {
+  position: relative;
+  width: 64px;
+  border-radius: 4px 4px 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22px;
   cursor: pointer;
   transition:
     transform 0.16s ease,
     box-shadow 0.16s ease,
-    border-color 0.16s ease;
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(37, 99, 235, 0.45);
-  box-shadow: 0 8px 22px rgba(23, 37, 60, 0.12);
-}
-
-.card:focus-visible {
-  outline: none;
-  border-color: var(--sdcl-accent-strong, #2563eb);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
-}
-
-.cardLocked {
-  cursor: not-allowed;
-  opacity: 0.86;
-}
-
-.cardLocked:hover {
-  transform: none;
-  border-color: rgba(24, 32, 45, 0.1);
-  box-shadow: none;
-}
-
-.cardCover {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background-color: #d9dee6;
-}
-
-.cardCoverImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-}
-
-.newBadge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 1px 7px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+    filter 0.16s ease;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.22),
+    3px 2px 5px rgba(0, 0, 0, 0.3);
   color: #fff;
-  background: var(--sdcl-accent-fill, #3b82f6);
-  border-radius: 999px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  user-select: none;
+  /* 顶部 / 底部的皮革装订带 + 中段微光（backgroundColor 由各书自带） */
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.3) 0 15px,
+      rgba(0, 0, 0, 0.22) 15px 21px,
+      transparent 21px
+    ),
+    linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.32) 0 10px,
+      rgba(255, 255, 255, 0.14) 10px 15px,
+      transparent 15px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.16) 0 4px,
+      transparent 4px 60%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    radial-gradient(
+      120% 60% at 50% 42%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 70%
+    );
+}
+
+/* 书脊右侧露出的书页 */
+.book::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 12px;
+  bottom: 5px;
+  width: 6px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    #efe6cf 0 3px,
+    #cdbfa2 3px 4px
+  );
+  opacity: 0.9;
+}
+
+.book:hover {
+  transform: translateY(-10px);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.22),
+    4px 8px 10px rgba(0, 0, 0, 0.4);
+}
+
+.bookTitle {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1.2;
+  /* 限高到刚好放下 6 个字，禁止换列 */
+  max-height: 118px;
+  overflow: hidden;
+  white-space: nowrap;
+  /* 书名衬一张烫印标牌底 */
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+  padding: 7px 2px;
+}
+
+/* 可阅读的书：蓝色描边 + 缓慢呼吸的光晕，表示已上架 */
+@keyframes bookGlow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+      0 0 0 2px rgba(61, 130, 246, 0.55),
+      0 0 6px rgba(61, 130, 246, 0.2),
+      3px 2px 8px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 0 0 2px rgba(61, 130, 246, 0.9),
+      0 0 16px rgba(61, 130, 246, 0.5),
+      3px 2px 8px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.book.available {
+  animation: bookGlow 2.6s ease-in-out infinite;
+}
+.book.available:hover {
+  animation: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 0 0 3px rgba(61, 130, 246, 0.95),
+    0 0 22px rgba(61, 130, 246, 0.55),
+    4px 10px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 未上架的书：去色、不可点 */
+.book.locked {
+  cursor: not-allowed;
+  filter: grayscale(0.55) brightness(0.85);
+  opacity: 0.82;
+}
+.book.locked:hover {
+  transform: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+    3px 2px 5px rgba(0, 0, 0, 0.3);
 }
 
 .lockBadge {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  padding: 2px 8px;
-  font-size: 11px;
-  color: #fff;
-  background: rgba(15, 20, 28, 0.66);
-  border-radius: 999px;
-}
-
-.cardBody {
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px 12px;
+  align-items: center;
+  gap: 1px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
 }
-
-.cardTitle {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sdcl-ink-800, #1f2937);
-  text-overflow: ellipsis;
+.lockBadge span {
+  font-size: 10px;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
-.cardMeta {
-  font-size: 12px;
-  color: var(--sdcl-ink-500, #6b7280);
-}
-
-.progress {
-  height: 4px;
-  margin-top: 6px;
+/* 编写中的书：书脊底部的迷你进度条 */
+.spineProgress {
+  width: 42px;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 2.5px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
   overflow: hidden;
-  background: rgba(24, 32, 45, 0.1);
-  border-radius: 999px;
 }
-
-.progressFill {
+.spineProgressFill {
   height: 100%;
-  background: var(--sdcl-accent-fill, #3b82f6);
-  border-radius: 999px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8fd98f 0%, #5cb85c 100%);
+  box-shadow: 0 0 3px rgba(120, 220, 120, 0.6);
+  transition: width 0.4s ease;
 }
 
-.cardSkeleton {
-  height: 208px;
-  background: rgba(24, 32, 45, 0.05);
-  border-radius: 10px;
+/* 「有新书」角标：书脊右上角的蓝点星标 */
+.newBadge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #4d94ff 0%, #2563eb 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  z-index: 3;
 }
 
-/* ---------- 投稿入口 ---------- */
+/* 「想写书？」贡献入口：白纸上的 ghost 按钮 */
 .contributeBtn {
   display: inline-flex;
-  gap: 6px;
   align-items: center;
-  flex: none;
-  padding: 7px 12px;
-  font-size: 13px;
-  color: var(--sdcl-ink-700, #374151);
-  background: #fff;
-  border: 1px solid rgba(24, 32, 45, 0.14);
+  gap: 6px;
+  padding: 8px 14px;
   border-radius: 8px;
+  border: 1px solid var(--sdcl-hairline, rgba(15, 23, 42, 0.12));
+  background: transparent;
+  color: var(--sdcl-ink-700, #334155);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
 }
-
 .contributeBtn:hover {
-  background: rgba(37, 99, 235, 0.06);
-  border-color: rgba(37, 99, 235, 0.4);
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.45);
+  color: var(--sdcl-accent-strong, #2563eb);
 }
 
-/* ---------- 图册查看器 ---------- */
+/* =========================== 图册查看器 =========================== */
+/* 点开书本后不再是翻书，而是一叠按顺序排列的步骤图 */
+
 .viewerBar {
   flex: none;
   align-items: center;
@@ -257,7 +418,8 @@
   color: rgba(246, 239, 224, 0.55);
 }
 
-/* ---------- 原图查看 ---------- */
+/* =========================== 原图查看 =========================== */
+
 .zoomOverlay {
   position: fixed;
   inset: 0;
